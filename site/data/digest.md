@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 29 Nov 2026, 20:22 IST. Window: last 30 hours. 14 roles cleared the threshold in the last 30 hours.
+Scan finished 30 Nov 2026, 04:53 IST. Window: last 72 hours. 1 roles cleared the threshold in the last 30 hours.
 
-1. **Wealth - Model Risk Management - Assistant Vice President** · Citi · Delhi NCR
-   Score 87 (Tier 2) · 28h ago · fresh, single source
+1. **Credit Risk Strategy & Analytics  - Vice President** · Citi · Delhi NCR
+   Score 92 (Tier 1) · 2d ago · recent
+   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Gurgaon-Haryana-India/Credit-Risk-Strategy---Analytics----Vice-President_26945658) · [Listing](https://www.linkedin.com/jobs/view/4486925358)
+2. **Wealth - Model Risk Management - Assistant Vice President** · Citi · Delhi NCR
+   Score 85 (Tier 2) · 36h ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4495366514) · [Listing](https://www.linkedin.com/jobs/view/4495366514)
-2. **Quant Model Risk Vice President** · JPMorgan Chase · Mumbai
-   Score 87 (Tier 2) · 30h ago · fresh, single source
+3. **Quant Model Risk Vice President** · JPMorgan Chase · Mumbai
+   Score 85 (Tier 2) · 38h ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4369762306) · [Listing](https://www.linkedin.com/jobs/view/4369762306)
-3. **Quant Model Risk Analyst** · JPMorgan Chase · Mumbai
-   Score 83 (Tier 2) · 29h ago · fresh, single source
+4. **Mortgage Portfolio Risk Analytics - Assistant Vice President** · Citi · Delhi NCR
+   Score 83 (Tier 2) · 2d ago · recent
+   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Gurgaon-Haryana-India/Mortgage-Portfolio-Risk-Analytics---Assistant-Vice-President_26952812) · [Listing](https://www.linkedin.com/jobs/view/4486914604)
+5. **Regulatory Capital Risk Sr. Lead Analyst, Senior Vice President** · Citi · Mumbai
+   Score 83 (Tier 2) · 2d ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4486918640) · [Listing](https://www.linkedin.com/jobs/view/4486918640)
+6. **Counterparty Credit Risk Quant Technology Lead (Python/C++)** · Citi · Pune
+   Score 82 (Tier 2) · 2d ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4486925364) · [Listing](https://www.linkedin.com/jobs/view/4486925364)
+7. **Quant Model Risk Analyst** · JPMorgan Chase · Mumbai
+   Score 81 (Tier 2) · 38h ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4432452093) · [Listing](https://www.linkedin.com/jobs/view/4432452093)
-4. **Assurance - Risk Modeling Services - Origami Risk - Manager** · PwC Acceleration Center India · Bengaluru
-   Score 73 (Tier 3) · 23h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4469771107) · [Listing](https://www.linkedin.com/jobs/view/4469771107)
-5. **Risk Data Management and Reporting - Vice President** · Citi · Delhi NCR
-   Score 66 (Tier 3) · 28h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4495359889) · [Listing](https://www.linkedin.com/jobs/view/4495359889)
-6. **Risk Data Management and Reporting - Assistant Vice President** · Citi · Delhi NCR
-   Score 66 (Tier 3) · 28h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4495371417) · [Listing](https://www.linkedin.com/jobs/view/4495371417)
-7. **Data and AI Engineering/Senior Associate Director, Data and Analytics** · HSBC · Pune
-   Score 61 (Tier 3) · 23h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4485352085) · [Listing](https://www.linkedin.com/jobs/view/4485352085)
-8. **Staff Data Scientist** · PayPal · Bengaluru
-   Score 61 (Tier 3) · 1d ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4488151072) · [Listing](https://www.linkedin.com/jobs/view/4488151072)
-9. **Sr. Consultant - Advanced Analytics** · Deloitte · Bengaluru
-   Score 61 (Tier 3) · 29h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4487313649) · [Listing](https://www.linkedin.com/jobs/view/4487313649)
-10. **Sr. Consultant - Advanced Analytics** · Deloitte · Pune
-   Score 61 (Tier 3) · 30h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4487304718) · [Listing](https://www.linkedin.com/jobs/view/4487304718)
+8. **Vice President, Specialist, Model Validation, Risk Management Group** · DBS Bank · Mumbai
+   Score 81 (Tier 2) · 2d ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4487728983) · [Listing](https://www.linkedin.com/jobs/view/4487728983)
+9. **Senior Wholesale Credit Risk Researcher, SVP (Hybrid)** · Citi · Mumbai
+   Score 77 (Tier 2) · 2d ago · recent
+   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Mumbai-Maharashtra-India/Senior-Wholesale-Credit-Risk-Researcher--SVP--Hybrid-_26991810) · [Listing](https://www.linkedin.com/jobs/view/4486922402)
+10. **Credit Risk Researcher, Vice President** · Citi · Mumbai
+   Score 77 (Tier 2) · 2d ago · recent
+   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Mumbai-Maharashtra-India/Credit-Risk-Researcher--Vice-President_261001233) · [Listing](https://www.linkedin.com/jobs/view/4486905803)
 
-Coverage: LinkedIn 87/223 queries answered, career portals 1/5, Naukri interaction_required.
+Coverage: LinkedIn 26/446 queries answered, career portals 1/5, Naukri interaction_required.
