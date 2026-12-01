@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 30 Nov 2026, 14:46 IST. Window: last 72 hours. 0 roles cleared the threshold in the last 30 hours.
+Scan finished 01 Dec 2026, 07:59 IST. Window: last 72 hours. 4 roles cleared the threshold in the last 30 hours.
 
-1. **Credit Risk Strategy & Analytics  - Vice President** · Citi · Delhi NCR
-   Score 92 (Tier 1) · 2d ago · recent
-   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Gurgaon-Haryana-India/Credit-Risk-Strategy---Analytics----Vice-President_26945658) · [Listing](https://www.linkedin.com/jobs/view/4486925358)
-2. **Wealth - Model Risk Management - Assistant Vice President** · Citi · Delhi NCR
-   Score 85 (Tier 2) · 46h ago · recent
+1. **Wealth - Model Risk Management - Assistant Vice President** · Citi · Delhi NCR
+   Score 83 (Tier 2) · 2d ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4495366514) · [Listing](https://www.linkedin.com/jobs/view/4495366514)
-3. **Quant Model Risk Vice President** · JPMorgan Chase · Mumbai
+2. **Quant Model Risk Vice President** · JPMorgan Chase · Mumbai
    Score 83 (Tier 2) · 2d ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4369762306) · [Listing](https://www.linkedin.com/jobs/view/4369762306)
-4. **Mortgage Portfolio Risk Analytics - Assistant Vice President** · Citi · Delhi NCR
-   Score 83 (Tier 2) · 2d ago · recent
-   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Gurgaon-Haryana-India/Mortgage-Portfolio-Risk-Analytics---Assistant-Vice-President_26952812) · [Listing](https://www.linkedin.com/jobs/view/4486914604)
-5. **Regulatory Capital Risk Sr. Lead Analyst, Senior Vice President** · Citi · Mumbai
-   Score 83 (Tier 2) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4486918640) · [Listing](https://www.linkedin.com/jobs/view/4486918640)
-6. **Counterparty Credit Risk Quant Technology Lead (Python/C++)** · Citi · Pune
-   Score 82 (Tier 2) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4486925364) · [Listing](https://www.linkedin.com/jobs/view/4486925364)
-7. **Quant Model Risk Analyst** · JPMorgan Chase · Mumbai
-   Score 81 (Tier 2) · 48h ago · recent
+3. **Quant Model Risk Analyst** · JPMorgan Chase · Mumbai
+   Score 79 (Tier 2) · 2d ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4432452093) · [Listing](https://www.linkedin.com/jobs/view/4432452093)
-8. **Vice President, Specialist, Model Validation, Risk Management Group** · DBS Bank · Mumbai
-   Score 81 (Tier 2) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4487728983) · [Listing](https://www.linkedin.com/jobs/view/4487728983)
-9. **Senior Wholesale Credit Risk Researcher, SVP (Hybrid)** · Citi · Mumbai
-   Score 77 (Tier 2) · 2d ago · recent
-   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Mumbai-Maharashtra-India/Senior-Wholesale-Credit-Risk-Researcher--SVP--Hybrid-_26991810) · [Listing](https://www.linkedin.com/jobs/view/4486922402)
-10. **Credit Risk Researcher, Vice President** · Citi · Mumbai
-   Score 77 (Tier 2) · 2d ago · recent
-   [Apply](https://citi.wd5.myworkdayjobs.com/2/job/Mumbai-Maharashtra-India/Credit-Risk-Researcher--Vice-President_261001233) · [Listing](https://www.linkedin.com/jobs/view/4486905803)
+4. **Risk Analytics Manager -Home Lending Portfolio Credit Organization** · Wells Fargo · Hyderabad
+   Score 75 (Tier 2) · 9h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4496364938) · [Listing](https://www.linkedin.com/jobs/view/4496364938)
+5. **Assurance - Risk Modeling Services - Origami Risk - Manager** · PwC Acceleration Center India · Bengaluru
+   Score 69 (Tier 3) · 2d ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4469771107) · [Listing](https://www.linkedin.com/jobs/view/4469771107)
+6. **Data Risk Management – AVP** · Barclays · Delhi NCR
+   Score 66 (Tier 3) · 9h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4494563070) · [Listing](https://www.linkedin.com/jobs/view/4494563070)
+7. **Credit Policy Manager** · Fusion Finance Ltd · Delhi NCR
+   Score 65 (Tier 3) · 2d ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4495362550) · [Listing](https://www.linkedin.com/jobs/view/4495362550)
+8. **Senior Lead Securities Quantitatives Analytics Specialist** · Wells Fargo · Bengaluru
+   Score 64 (Tier 3) · 9h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4496378759) · [Listing](https://www.linkedin.com/jobs/view/4496378759)
+9. **Securities Quantitative Analytics Senior Manager - Front Office Quant – Executive Director** · Wells Fargo · Bengaluru
+   Score 64 (Tier 3) · 15h ago · fresh, single source
+   [Apply](https://www.linkedin.com/jobs/view/4496339210) · [Listing](https://www.linkedin.com/jobs/view/4496339210)
+10. **Risk Data Management and Reporting - Vice President** · Citi · Delhi NCR
+   Score 62 (Tier 3) · 2d ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4495359889) · [Listing](https://www.linkedin.com/jobs/view/4495359889)
 
-Coverage: LinkedIn 19/446 queries answered, career portals 1/5, Naukri interaction_required.
+Coverage: LinkedIn 23/446 queries answered, career portals 1/5, Naukri interaction_required.

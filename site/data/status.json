@@ -1,37 +1,37 @@
 {
  "schema": 1,
  "state": "complete",
- "started": "2026-11-30T09:16:11Z",
- "finished": "2026-11-30T09:16:15Z",
- "duration_seconds": 5,
- "trigger": "schedule",
- "run_id": "46384940233",
- "run_url": "https://github.com/sup-gaurav/credit-risk-job-search/actions/runs/46384940233",
+ "started": "2026-12-01T02:29:11Z",
+ "finished": "2026-12-01T02:29:15Z",
+ "duration_seconds": 4,
+ "trigger": "manual",
+ "run_id": "46558236922",
+ "run_url": "https://github.com/sup-gaurav/credit-risk-job-search/actions/runs/46558236922",
  "secondary_window_used": true,
  "phases": [
   {
    "id": 1,
    "name": "LinkedIn company scans",
    "state": "partial",
-   "started": "2026-11-30T09:16:11Z",
+   "started": "2026-12-01T02:29:11Z",
    "seconds": 0.0,
    "queries": 200,
-   "completed": 19,
+   "completed": 23,
    "window_hours": 30,
    "company_filter": 130,
    "keyword_fallback": 70,
-   "attempted": 30,
+   "attempted": 34,
    "outcomes": {
-    "ok": 19,
+    "ok": 23,
     "throttled": 11,
-    "skipped_throttled": 170
+    "skipped_throttled": 166
    }
   },
   {
    "id": 2,
    "name": "LinkedIn skill searches",
    "state": "failed",
-   "started": "2026-11-30T09:16:11Z",
+   "started": "2026-12-01T02:29:11Z",
    "seconds": 0.0,
    "queries": 23,
    "completed": 0,
@@ -45,9 +45,9 @@
    "id": "2b",
    "name": "Secondary window (72h) volume supplement",
    "state": "failed",
-   "started": "2026-11-30T09:16:11Z",
+   "started": "2026-12-01T02:29:11Z",
    "seconds": 0.0,
-   "reason": "only 0 roles cleared the threshold in 30h",
+   "reason": "only 4 roles cleared the threshold in 30h",
    "queries": 223,
    "completed": 0,
    "attempted": 0,
@@ -59,7 +59,7 @@
    "id": 3,
    "name": "Naukri.com",
    "state": "manual",
-   "started": "2026-11-30T09:16:11Z",
+   "started": "2026-12-01T02:29:11Z",
    "seconds": 0.5,
    "source_state": "interaction_required",
    "http": 406,
@@ -69,8 +69,8 @@
    "id": 4,
    "name": "Career-portal (ATS) checks",
    "state": "partial",
-   "started": "2026-11-30T09:16:11Z",
-   "seconds": 4.0,
+   "started": "2026-12-01T02:29:12Z",
+   "seconds": 3.6,
    "portals": 5,
    "responded": 1
   },
@@ -78,20 +78,20 @@
    "id": 5,
    "name": "Deduplication, enrichment and ranking",
    "state": "partial",
-   "started": "2026-11-30T09:16:15Z",
-   "seconds": 0.1,
-   "unique_roles": 4,
+   "started": "2026-12-01T02:29:15Z",
+   "seconds": 0.0,
+   "unique_roles": 16,
    "descriptions": {
     "read": 0,
     "failed": 0,
-    "unread": 98
+    "unread": 47
    }
   },
   {
    "id": 6,
    "name": "Scoring, top-10 digest and publication",
    "state": "ok",
-   "started": "2026-11-30T09:16:15Z",
+   "started": "2026-12-01T02:29:15Z",
    "seconds": 0.0
   }
  ],
@@ -105,18 +105,18 @@
    "details": {
     "read": 0,
     "failed": 0,
-    "unread": 98
+    "unread": 47
    },
    "id_refresh": {
     "attempted": 0,
     "refreshed": 0
    },
    "queries": 446,
-   "ok": 19,
+   "ok": 23,
    "capped": 0,
-   "throttle_events": 38,
+   "throttle_events": 36,
    "aborted": true,
-   "requests": 62,
+   "requests": 74,
    "state": "partial"
   },
   "ats": {
@@ -126,18 +126,18 @@
   }
  },
  "funnel": {
-  "irrelevant_titles": 2,
-  "qualified_primary_before_supplement": 0,
-  "observations": 6,
-  "roles_in_archive": 1972,
-  "published": 349,
-  "dropped_low_relevance": 1623,
-  "qualified_total": 244,
-  "qualified_primary": 0,
-  "qualified_secondary": 33,
+  "irrelevant_titles": 5,
+  "qualified_primary_before_supplement": 4,
+  "observations": 21,
+  "roles_in_archive": 1935,
+  "published": 350,
+  "dropped_low_relevance": 1585,
+  "qualified_total": 246,
+  "qualified_primary": 4,
+  "qualified_secondary": 11,
   "tier1_primary": 0,
-  "tier2_primary": 0,
-  "tier3_primary": 0
+  "tier2_primary": 1,
+  "tier3_primary": 3
  },
  "queries": [
   {
@@ -202,8 +202,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 1,
-   "returned": 0,
+   "pages": 2,
+   "returned": 1,
    "capped": false
   },
   {
@@ -223,8 +223,10 @@
    "employer_id": "bank-of-america",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 3,
+   "capped": false
   },
   {
    "id": "C05",
@@ -241,8 +243,10 @@
    "employer_id": "citi",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 2,
+   "capped": false
   },
   {
    "id": "C06",
@@ -259,8 +263,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 1,
-   "returned": 0,
+   "pages": 2,
+   "returned": 1,
    "capped": false
   },
   {
@@ -280,10 +284,8 @@
    "employer_id": "deutsche-bank",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 1,
-   "returned": 0,
-   "capped": false
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C08",
@@ -321,10 +323,8 @@
    "employer_id": "bnp-paribas",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 2,
-   "returned": 1,
-   "capped": false
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C10",
@@ -365,8 +365,10 @@
    "employer_id": "societe-generale",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C12",
@@ -395,8 +397,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 1,
-   "returned": 0,
+   "pages": 2,
+   "returned": 6,
    "capped": false
   },
   {
@@ -416,10 +418,8 @@
    "employer_id": "standard-chartered",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 2,
-   "returned": 1,
-   "capped": false
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C15",
@@ -439,8 +439,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 1,
-   "returned": 0,
+   "pages": 2,
+   "returned": 5,
    "capped": false
   },
   {
@@ -460,8 +460,10 @@
    "employer_id": "state-street",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 1,
+   "capped": false
   },
   {
    "id": "C17",
@@ -518,10 +520,8 @@
    "employer_id": "sumitomo-mitsui",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 1,
-   "returned": 0,
-   "capped": false
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C20",
@@ -595,7 +595,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 1,
+   "returned": 2,
    "capped": false
   },
   {
@@ -630,8 +630,10 @@
    "employer_id": "commonwealth-bank",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C26",
@@ -648,8 +650,10 @@
    "employer_id": "westpac",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C27",
@@ -665,8 +669,10 @@
    "employer_id": "royal-bank-of-canada",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C28",
@@ -735,8 +741,10 @@
    "employer_id": "emirates-nbd",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C32",
@@ -752,7 +760,7 @@
    "employer_id": "first-abu-dhabi-bank",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -769,7 +777,7 @@
    "employer_id": "abu-dhabi-commercial-bank",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -782,7 +790,7 @@
    "employer_id": "dubai-islamic-bank",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -7183,21 +7191,16 @@
    "previously_verified": false
   },
   "ameriprise-financial": {
-   "state": "capped",
+   "state": "blocked",
    "scope": "workday_sitemap",
-   "listings_read": true,
-   "india_observed": 21,
-   "pages": 1,
-   "indexed": 100,
-   "candidates": 3,
-   "coverage_limit": "sitemap may stop at 100 jobs",
-   "returned": 3,
+   "listings_read": false,
+   "india_observed": null,
+   "error": "HTTP 429",
+   "returned": 0,
    "name": "Ameriprise Financial",
    "type": "public_listings",
-   "requests": 5,
-   "previously_verified": false,
-   "qualified_primary": 0,
-   "qualified_secondary": 0
+   "requests": 1,
+   "previously_verified": false
   },
   "voya-financial": {
    "state": "ok",
@@ -7219,17 +7222,6 @@
  },
  "coverage_note": "Counts reflect what public, logged-out sources returned to this runner. A failed, capped or blocked source is a gap, not zero vacancies.",
  "history": [
-  {
-   "started": "2026-11-15T09:29:56Z",
-   "duration_seconds": 1421,
-   "trigger": "manual",
-   "qualified_primary": 6,
-   "qualified_secondary": 29,
-   "linkedin_ok": 220,
-   "linkedin_queries": 220,
-   "ats_ok": 39,
-   "observations": 2910
-  },
   {
    "started": "2026-11-15T09:58:04Z",
    "duration_seconds": 960,
@@ -7713,6 +7705,17 @@
    "linkedin_queries": 446,
    "ats_ok": 1,
    "observations": 6
+  },
+  {
+   "started": "2026-12-01T02:29:11Z",
+   "duration_seconds": 4,
+   "trigger": "manual",
+   "qualified_primary": 4,
+   "qualified_secondary": 11,
+   "linkedin_ok": 23,
+   "linkedin_queries": 446,
+   "ats_ok": 1,
+   "observations": 21
   }
  ]
 }
