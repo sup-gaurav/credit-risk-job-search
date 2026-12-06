@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 05 Dec 2026, 23:31 IST. Window: last 30 hours. 17 roles cleared the threshold in the last 30 hours.
+Scan finished 06 Dec 2026, 08:39 IST. Window: last 72 hours. 4 roles cleared the threshold in the last 30 hours.
 
 1. **Vice President, Model Development** · BNY · Pune
-   Score 86 (Tier 2) · 1h ago · verified fresh
+   Score 86 (Tier 2) · 10h ago · verified fresh
    [Apply](https://www.linkedin.com/jobs/view/4474195632) · [Listing](https://www.linkedin.com/jobs/view/4474195632)
 2. **Vice President, Model Risk Management** · BNY · Pune
-   Score 85 (Tier 2) · 23h ago · fresh, single source
+   Score 83 (Tier 2) · 32h ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4490597385) · [Listing](https://www.linkedin.com/jobs/view/4490597385)
-3. **C1 - Credit Risk Modeler** · EXL · Delhi NCR
-   Score 79 (Tier 2) · 6h ago · verified fresh
+3. **Analyst - Wholesale Credit Risk Quantitative Research** · JPMorgan Chase · Mumbai
+   Score 81 (Tier 2) · 42h ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4482803839) · [Listing](https://www.linkedin.com/jobs/view/4482803839)
+4. **C1 - Credit Risk Modeler** · EXL · Delhi NCR
+   Score 78 (Tier 2) · 15h ago · fresh, single source
    [Apply](https://www.linkedin.com/jobs/view/4446579522) · [Listing](https://www.linkedin.com/jobs/view/4446579522)
-4. **Credit Officer - Global Credit Analytics Function - AVP/Associate** · Deutsche Bank · Mumbai
-   Score 79 (Tier 2) · 23h ago · fresh, single source
+5. **Credit Officer - Global Credit Analytics Function - AVP/Associate** · Deutsche Bank · Mumbai
+   Score 77 (Tier 2) · 32h ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4498580563) · [Listing](https://www.linkedin.com/jobs/view/4498580563)
-5. **Senior Manager, Corporate Credit Risk (UAE) and Lead Structured and Specialised Corporate Lending** · HSBC · Dubai
-   Score 75 (Tier 2) · 29h ago · fresh, single source
+6. **Wholesale Credit Risk Associate** · JPMorgan Chase · Mumbai
+   Score 74 (Tier 3) · 41h ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4490576346) · [Listing](https://www.linkedin.com/jobs/view/4490576346)
+7. **Basel Measurement & Analytics - Associate** · JPMorgan Chase · Bengaluru
+   Score 74 (Tier 3) · 2d ago · recent
+   [Apply](https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210807440) · [Listing](https://www.linkedin.com/jobs/view/4489946002)
+8. **Senior Manager, Corporate Credit Risk (UAE) and Lead Structured and Specialised Corporate Lending** · HSBC · Dubai
+   Score 73 (Tier 3) · 38h ago · recent
    [Apply](https://www.linkedin.com/jobs/view/4498520943) · [Listing](https://www.linkedin.com/jobs/view/4498520943)
-6. **Manager - Credit Risk** · StoneX Group Inc. · Bengaluru
-   Score 67 (Tier 3) · 9h ago · verified fresh
-   [Apply](https://www.linkedin.com/jobs/view/4472946386) · [Listing](https://www.linkedin.com/jobs/view/4472946386)
-7. **VP-In-Business Risk 1LOD Lead Analyst – Sanctions** · Citi · Mumbai
-   Score 66 (Tier 3) · 24h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4497553286) · [Listing](https://www.linkedin.com/jobs/view/4497553286)
-8. **Data Analytics-AI-Python-Assistant Vice President** · Citi · Delhi NCR
-   Score 66 (Tier 3) · 24h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4489585723) · [Listing](https://www.linkedin.com/jobs/view/4489585723)
-9. **Specialized Analytics Manager AVP** · Citi · Bengaluru
-   Score 66 (Tier 3) · 25h ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4497538746) · [Listing](https://www.linkedin.com/jobs/view/4497538746)
-10. **Assistant Vice President - Data Analytics** · Citi · Chennai
-   Score 65 (Tier 3) · 1d ago · fresh, single source
-   [Apply](https://www.linkedin.com/jobs/view/4497558035) · [Listing](https://www.linkedin.com/jobs/view/4497558035)
+9. **Associate, Credit Risk Manager, Risk Management Group** · DBS Bank · Mumbai
+   Score 73 (Tier 3) · 40h ago · recent
+   [Apply](https://www.linkedin.com/jobs/view/4482131264) · [Listing](https://www.linkedin.com/jobs/view/4482131264)
+10. **Risk Analyst – Data Science & Analytics** · Experian · Mumbai
+   Score 71 (Tier 3) · 42h ago · recent · 111 applicants
+   [Apply](https://jobs.smartrecruiters.com/Experian/744000161283509) · [Listing](https://www.linkedin.com/jobs/view/4490367490)
 
-Coverage: LinkedIn 33/223 queries answered, career portals 1/5, Naukri interaction_required.
+Coverage: LinkedIn 63/446 queries answered, career portals 1/5, Naukri interaction_required.
