@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 10 Dec 2026, 14:46 IST. Window: last 72 hours. 0 roles cleared the threshold in the last 30 hours.
+Scan finished 10 Dec 2026, 21:41 IST. Window: last 30 hours. 23 roles cleared the threshold in the last 30 hours.
 
-1. **Wealth - Loss Forecasting and Stress Testing Analytics - Assistant Vice President** · Citi · Delhi NCR
-   Score 85 (Tier 2) · 34h ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4499068322) · [Listing](https://www.linkedin.com/jobs/view/4499068322)
-2. **Consultant Expert - Credit Risk Modelling Data** · Societe Generale · Bengaluru
-   Score 81 (Tier 2) · 46h ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4497407941) · [Listing](https://www.linkedin.com/jobs/view/4497407941)
-3. **Director - NFR Model Validation** · Standard Chartered · Bengaluru
-   Score 79 (Tier 2) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4499802992) · [Listing](https://www.linkedin.com/jobs/view/4499802992)
-4. **Credit Risk Officer, AVP** · Deutsche Bank · Pune
-   Score 75 (Tier 2) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4499408778) · [Listing](https://www.linkedin.com/jobs/view/4499408778)
-5. **Asset and Wealth Management -CCAR Analyst** · JPMorgan Chase · Mumbai
-   Score 74 (Tier 3) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4499288373) · [Listing](https://www.linkedin.com/jobs/view/4499288373)
-6. **AM- ERM Stress Testing** · Standard Chartered · Bengaluru
-   Score 74 (Tier 3) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4498435074) · [Listing](https://www.linkedin.com/jobs/view/4498435074)
-7. **Assurance – Risk Modelling Services - Treasury Consulting Specialist - Senior Associate** · PwC Acceleration Center India · Bengaluru
-   Score 71 (Tier 3) · 41h ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4481469714) · [Listing](https://www.linkedin.com/jobs/view/4481469714)
-8. **Counterparty Credit Risk Assistant Manager (AVP)** · Barclays · Mumbai
-   Score 71 (Tier 3) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4496492366) · [Listing](https://www.linkedin.com/jobs/view/4496492366)
-9. **Team Member Credit Risk Modelling** · YES BANK · Mumbai
-   Score 70 (Tier 3) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4466389147) · [Listing](https://www.linkedin.com/jobs/view/4466389147)
-10. **Assistant Manager- Credit Policy** · Mashreq Bank · Bengaluru
-   Score 68 (Tier 3) · 2d ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4491291992) · [Listing](https://www.linkedin.com/jobs/view/4491291992)
+1. **VP Stress Testing** · Barclays · Chennai
+   Score 86 (Tier 2) · 5h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4497467369) · [Listing](https://www.linkedin.com/jobs/view/4497467369)
+2. **Principal Financial Engineer- Model Development** · Moody's Analytics · Bengaluru
+   Score 86 (Tier 2) · 5h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4458250028) · [Listing](https://www.linkedin.com/jobs/view/4458250028)
+3. **Head, Stress Testing COO** · Standard Chartered · Bengaluru
+   Score 84 (Tier 2) · 5h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4499655394) · [Listing](https://www.linkedin.com/jobs/view/4499655394)
+4. **Credit Risk Modeler** · Tata Consultancy Services · Bengaluru
+   Score 82 (Tier 2) · 1d ago · fresh, single source
+   [Apply](https://www.linkedin.com/jobs/view/4499332983) · [Listing](https://www.linkedin.com/jobs/view/4499332983)
+5. **Model Risk (Stress testing) (SAS required)** · CRISIL · Delhi NCR
+   Score 81 (Tier 2) · 9h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4500667340) · [Listing](https://www.linkedin.com/jobs/view/4500667340)
+6. **Model Risk (Stress testing) (SAS required)** · CRISIL · Chennai
+   Score 80 (Tier 2) · 9h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4500664424) · [Listing](https://www.linkedin.com/jobs/view/4500664424)
+7. **Vice President- Retail Credit Policy** · Mashreq Bank · Bengaluru
+   Score 79 (Tier 2) · 3h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4492290721) · [Listing](https://www.linkedin.com/jobs/view/4492290721)
+8. **Risk Consulting-Sanctions Screening And Transaction Monitoring Model Validation-Manager** · EY · Other India
+   Score 79 (Tier 2) · 24h ago · fresh, single source
+   [Apply](https://www.linkedin.com/jobs/view/4465512515) · [Listing](https://www.linkedin.com/jobs/view/4465512515)
+9. **Director, Credit Risk Strategy — Returning Channel** · Applied Data Finance · Other India
+   Score 77 (Tier 2) · 2h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4499693413) · [Listing](https://www.linkedin.com/jobs/view/4499693413)
+10. **Director, Portfolio Risk Management, Working Capital** · Payoneer · Delhi NCR
+   Score 76 (Tier 2) · 22h ago · fresh, single source
+   [Apply](https://www.linkedin.com/jobs/view/4479051605) · [Listing](https://www.linkedin.com/jobs/view/4479051605)
 
-Coverage: LinkedIn 4/446 queries answered, career portals 1/5, Naukri interaction_required.
+Coverage: LinkedIn 69/223 queries answered, career portals 1/5, Naukri interaction_required.
