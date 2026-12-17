@@ -1,29 +1,29 @@
 {
  "schema": 1,
  "state": "complete",
- "started": "2026-12-17T06:50:18Z",
- "finished": "2026-12-17T06:50:22Z",
+ "started": "2026-12-17T15:41:13Z",
+ "finished": "2026-12-17T15:41:16Z",
  "duration_seconds": 4,
  "trigger": "schedule",
- "run_id": "49990953097",
- "run_url": "https://github.com/sup-gaurav/credit-risk-job-search/actions/runs/49990953097",
+ "run_id": "50085925345",
+ "run_url": "https://github.com/sup-gaurav/credit-risk-job-search/actions/runs/50085925345",
  "secondary_window_used": true,
  "phases": [
   {
    "id": 1,
    "name": "LinkedIn company scans",
    "state": "partial",
-   "started": "2026-12-17T06:50:18Z",
+   "started": "2026-12-17T15:41:13Z",
    "seconds": 0.0,
    "queries": 200,
-   "completed": 9,
+   "completed": 12,
    "window_hours": 30,
    "company_filter": 130,
    "keyword_fallback": 70,
    "attempted": 22,
    "outcomes": {
-    "throttled": 13,
-    "ok": 9,
+    "throttled": 10,
+    "ok": 12,
     "skipped_throttled": 178
    }
   },
@@ -31,7 +31,7 @@
    "id": 2,
    "name": "LinkedIn skill searches",
    "state": "failed",
-   "started": "2026-12-17T06:50:18Z",
+   "started": "2026-12-17T15:41:13Z",
    "seconds": 0.0,
    "queries": 23,
    "completed": 0,
@@ -45,9 +45,9 @@
    "id": "2b",
    "name": "Secondary window (72h) volume supplement",
    "state": "failed",
-   "started": "2026-12-17T06:50:18Z",
+   "started": "2026-12-17T15:41:13Z",
    "seconds": 0.0,
-   "reason": "only 3 roles cleared the threshold in 30h",
+   "reason": "only 8 roles cleared the threshold in 30h",
    "queries": 223,
    "completed": 0,
    "attempted": 0,
@@ -59,8 +59,8 @@
    "id": 3,
    "name": "Naukri.com",
    "state": "manual",
-   "started": "2026-12-17T06:50:18Z",
-   "seconds": 0.5,
+   "started": "2026-12-17T15:41:13Z",
+   "seconds": 0.4,
    "source_state": "interaction_required",
    "http": 406,
    "note": "Naukri requires an interactive check for automated search; use the launcher links"
@@ -69,8 +69,8 @@
    "id": 4,
    "name": "Career-portal (ATS) checks",
    "state": "partial",
-   "started": "2026-12-17T06:50:19Z",
-   "seconds": 3.3,
+   "started": "2026-12-17T15:41:13Z",
+   "seconds": 2.9,
    "portals": 5,
    "responded": 1
   },
@@ -78,20 +78,20 @@
    "id": 5,
    "name": "Deduplication, enrichment and ranking",
    "state": "partial",
-   "started": "2026-12-17T06:50:22Z",
-   "seconds": 0.0,
-   "unique_roles": 9,
+   "started": "2026-12-17T15:41:16Z",
+   "seconds": 0.1,
+   "unique_roles": 33,
    "descriptions": {
     "read": 0,
     "failed": 0,
-    "unread": 190
+    "unread": 192
    }
   },
   {
    "id": 6,
    "name": "Scoring, top-10 digest and publication",
    "state": "ok",
-   "started": "2026-12-17T06:50:22Z",
+   "started": "2026-12-17T15:41:16Z",
    "seconds": 0.0
   }
  ],
@@ -105,18 +105,18 @@
    "details": {
     "read": 0,
     "failed": 0,
-    "unread": 190
+    "unread": 192
    },
    "id_refresh": {
     "attempted": 0,
     "refreshed": 0
    },
    "queries": 446,
-   "ok": 9,
+   "ok": 12,
    "capped": 0,
-   "throttle_events": 46,
+   "throttle_events": 35,
    "aborted": true,
-   "requests": 63,
+   "requests": 60,
    "state": "partial"
   },
   "ats": {
@@ -126,18 +126,18 @@
   }
  },
  "funnel": {
-  "irrelevant_titles": 1,
-  "qualified_primary_before_supplement": 3,
-  "observations": 10,
-  "roles_in_archive": 815,
-  "published": 149,
-  "dropped_low_relevance": 666,
-  "qualified_total": 111,
-  "qualified_primary": 23,
-  "qualified_secondary": 47,
+  "irrelevant_titles": 6,
+  "qualified_primary_before_supplement": 8,
+  "observations": 39,
+  "roles_in_archive": 839,
+  "published": 152,
+  "dropped_low_relevance": 687,
+  "qualified_total": 110,
+  "qualified_primary": 19,
+  "qualified_secondary": 43,
   "tier1_primary": 0,
-  "tier2_primary": 8,
-  "tier3_primary": 15
+  "tier2_primary": 5,
+  "tier3_primary": 14
  },
  "queries": [
   {
@@ -177,8 +177,10 @@
    "employer_id": "goldman-sachs",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 5,
+   "capped": false
   },
   {
    "id": "C03",
@@ -219,8 +221,10 @@
    "employer_id": "bank-of-america",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 8,
+   "capped": false
   },
   {
    "id": "C05",
@@ -237,10 +241,8 @@
    "employer_id": "citi",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 2,
-   "returned": 9,
-   "capped": false
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C06",
@@ -257,8 +259,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 1,
+   "pages": 1,
+   "returned": 0,
    "capped": false
   },
   {
@@ -315,10 +317,8 @@
    "employer_id": "bnp-paribas",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 1,
-   "returned": 0,
-   "capped": false
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C10",
@@ -359,8 +359,10 @@
    "employer_id": "societe-generale",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 7,
+   "capped": false
   },
   {
    "id": "C12",
@@ -408,8 +410,10 @@
    "employer_id": "standard-chartered",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 8,
+   "capped": false
   },
   {
    "id": "C15",
@@ -428,8 +432,10 @@
    "employer_id": "wells-fargo",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 2,
+   "capped": false
   },
   {
    "id": "C16",
@@ -449,8 +455,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 1,
-   "returned": 0,
+   "pages": 2,
+   "returned": 9,
    "capped": false
   },
   {
@@ -7195,17 +7201,6 @@
  "coverage_note": "Counts reflect what public, logged-out sources returned to this runner. A failed, capped or blocked source is a gap, not zero vacancies.",
  "history": [
   {
-   "started": "2026-11-25T06:24:16Z",
-   "duration_seconds": 4,
-   "trigger": "manual",
-   "qualified_primary": 32,
-   "qualified_secondary": 71,
-   "linkedin_ok": 144,
-   "linkedin_queries": 223,
-   "ats_ok": 1,
-   "observations": 1240
-  },
-  {
    "started": "2026-11-25T16:14:33Z",
    "duration_seconds": 5,
    "trigger": "schedule",
@@ -7688,6 +7683,17 @@
    "linkedin_queries": 446,
    "ats_ok": 1,
    "observations": 10
+  },
+  {
+   "started": "2026-12-17T15:41:13Z",
+   "duration_seconds": 4,
+   "trigger": "schedule",
+   "qualified_primary": 19,
+   "qualified_secondary": 43,
+   "linkedin_ok": 12,
+   "linkedin_queries": 446,
+   "ats_ok": 1,
+   "observations": 39
   }
  ]
 }
