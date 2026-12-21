@@ -67,6 +67,8 @@ jobs:
       ISSUE: ${{ github.event.issue.number }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -101,14 +103,32 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data state
-          if git diff --cached --quiet; then
+          if git diff --quiet -- site/data state && [ -z "$(git ls-files --others --exclude-standard -- site/data state)" ]; then
             echo "No changes"
-          else
-            git commit -m "Scan results $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull --rebase --autostash origin main
-            git push origin HEAD:main
+            exit 0
           fi
+          tmp=$(mktemp -d)
+          cp -a site/data "$tmp/data"
+          cp -a state "$tmp/state"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            rm -rf site/data state
+            cp -a "$tmp/data" site/data
+            cp -a "$tmp/state" state
+            git add site/data state
+            if git diff --cached --quiet; then
+              echo "No changes after syncing with main"
+              exit 0
+            fi
+            git commit -m "Scan results $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another commit (attempt $attempt); retrying..."
+            sleep 3
+          done
+          exit 1
 
       - uses: actions/configure-pages@v5
 
