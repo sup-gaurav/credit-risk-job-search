@@ -247,8 +247,11 @@
    "goldman-sachs",
    "morgan-stanley",
    "mckinsey-company",
+   "mckinsey",
    "boston-consulting-group",
-   "bain-company"
+   "bcg",
+   "bain-company",
+   "bain"
   ],
   "tier1_firm_tiers": [
    "A1",
@@ -313,10 +316,7 @@
     "Mumbai": "mumbai|navi mumbai|thane|bombay|powai|bkc",
     "Bengaluru": "bengaluru|bangalore",
     "Pune": "\\bpune\\b",
-    "Delhi NCR": "gurugram|gurgaon|delhi|noida|\\bncr\\b|faridabad|ghaziabad",
-    "Dubai": "\\bdubai\\b|united arab emirates|\\buae\\b",
-    "Riyadh": "\\briyadh\\b|saudi arabia",
-    "Doha": "\\bdoha\\b|\\bqatar\\b"
+    "Delhi NCR": "gurugram|gurgaon|delhi|noida|\\bncr\\b|faridabad|ghaziabad"
    }
   },
   "secondary": {
@@ -324,12 +324,7 @@
    "cities": {
     "Hyderabad": "hyderabad|secunderabad",
     "Chennai": "chennai|madras",
-    "Kolkata": "kolkata|calcutta",
-    "Abu Dhabi": "abu dhabi",
-    "Jeddah": "\\bjeddah\\b",
-    "Muscat": "\\bmuscat\\b|oman",
-    "Manama": "\\bmanama\\b|bahrain",
-    "Kuwait City": "kuwait city|kuwait"
+    "Kolkata": "kolkata|calcutta"
    }
   },
   "remote": {

@@ -5,11 +5,12 @@
     "company_name_reject": "stadium|plaza|foundation|chapter|lambda|hospital|changers|personal loan|\\bcares\\b|credit cards|\\batm\\b|charitable|university|small businesses|incubator|simpli|wi-?fi|insurance broker|first commonwealth|west state street|bahamas|indonesia|viet ?nam|polska|italia|brasil|france|philippines|sri lanka|canada|\\busa\\b|mobility|acuity, inc|ayco|\\bpage\\b|fort ?,",
     "max_pages_skill": 8,
     "skill_queries": [
-      {"id": "S01", "set": "Core credit risk", "label": "Credit Risk + AVP", "keywords": "\"credit risk\" AND AVP", "locations": ["Dubai, United Arab Emirates", "Riyadh, Saudi Arabia", "Doha, Qatar", "Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India"]},
-      {"id": "S02", "set": "Core credit risk", "label": "Credit Risk + Director", "keywords": "\"credit risk\" AND Director", "locations": ["Dubai, United Arab Emirates", "Riyadh, Saudi Arabia", "Doha, Qatar", "Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India"]},
+      {"id": "S01", "set": "Core credit risk", "label": "Credit Risk + AVP", "keywords": "\"credit risk\" AND AVP", "locations": ["Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India", "Pune, Maharashtra, India", "Gurugram, Haryana, India", "Hyderabad, Telangana, India"]},
+      {"id": "S02", "set": "Core credit risk", "label": "Credit Risk + Director", "keywords": "\"credit risk\" AND Director", "locations": ["Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India", "Pune, Maharashtra, India", "Gurugram, Haryana, India", "Hyderabad, Telangana, India"]},
       {"id": "S03", "set": "Core credit risk", "label": "Credit Risk Modeling + VP", "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\") AND (VP OR \"Vice President\")"},
       {"id": "S04", "set": "Core credit risk", "label": "Risk Analytics + VP / AVP / Director", "keywords": "\"risk analytics\" AND (VP OR AVP OR Director)"},
       {"id": "S05", "set": "Core credit risk", "label": "Model Development + Credit", "keywords": "\"model development\" AND credit"},
+      {"id": "S16", "set": "Core credit risk", "label": "Counterparty Credit Risk", "keywords": "\"counterparty credit risk\" OR (\"counterparty risk\" AND (VP OR AVP OR Director OR senior))"},
       {"id": "S06", "set": "Technical skills", "label": "IFRS 9", "keywords": "\"IFRS 9\" OR IFRS9"},
       {"id": "S07", "set": "Technical skills", "label": "Basel III / Basel IV", "keywords": "\"Basel III\" OR \"Basel IV\" OR \"Basel 3\" OR \"Basel 4\""},
       {"id": "S08", "set": "Technical skills", "label": "PD LGD EAD", "keywords": "PD AND LGD AND EAD"},
@@ -22,7 +23,14 @@
       {"id": "S15", "set": "Functional areas", "label": "Model Validation + Credit", "keywords": "\"model validation\" AND credit"}
     ]
   },
-  "ats": {"search_terms": ["credit risk", "risk model", "risk analytics", "model validation", "IFRS 9"], "max_pages": 2, "max_details_per_employer": 12},
+  "ats": {
+    "search_terms": ["credit risk", "risk model", "risk analytics", "model validation", "IFRS 9", "counterparty risk"],
+    "workday_search_terms": ["credit risk", "risk analytics", "model risk"],
+    "max_pages": 2,
+    "workday_max_pages": 1,
+    "max_details_per_employer": 12,
+    "workday_max_details": 6
+  },
   "naukri": {
     "skill_searches": [
       {"label": "Credit Risk AVP, Mumbai, 10-15 yrs, 25-50 LPA", "k": "credit risk avp", "l": "mumbai", "experience": 10, "ctc": ["25to50"]},
@@ -34,7 +42,8 @@
       {"label": "Stress Testing", "k": "stress testing credit risk"},
       {"label": "Model Risk Management", "k": "model risk management"},
       {"label": "Model Validation", "k": "model validation credit risk"},
-      {"label": "Risk Analytics VP / Director", "k": "risk analytics vice president director", "experience": 10}
+      {"label": "Risk Analytics VP / Director", "k": "risk analytics vice president director", "experience": 10},
+      {"label": "Counterparty Credit Risk", "k": "counterparty credit risk"}
     ]
   },
   "manual_platforms": [

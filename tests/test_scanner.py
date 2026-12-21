@@ -197,6 +197,119 @@ class AtsTests(unittest.TestCase):
         rows, status = ats.scan_employer(Boom(), emp, ["credit risk"], {}, common.Budget(60))
         self.assertEqual((rows, status["state"]), ([], "error"))
 
+    def test_ashby_filters_india_and_relevance(self):
+        payload = {"jobs": [
+            {"id": "a1", "title": "Senior Credit Risk Analyst", "location": "Bengaluru, India", "secondaryLocations": [],
+             "publishedAt": "2026-11-15T06:00:00Z", "jobUrl": "https://jobs.ashbyhq.com/oaknorth/a1",
+             "applyUrl": "https://jobs.ashbyhq.com/oaknorth/a1/application", "descriptionPlain": "IFRS 9 PD LGD EAD modeling"},
+            {"id": "a2", "title": "Credit Risk Director", "location": "New York, NY", "secondaryLocations": [],
+             "publishedAt": "2026-11-15T06:00:00Z", "jobUrl": "https://jobs.ashbyhq.com/oaknorth/a2"},
+            {"id": "a3", "title": "Office Manager", "location": "Gurugram, India", "secondaryLocations": [],
+             "publishedAt": "2026-11-15T06:00:00Z", "jobUrl": "https://jobs.ashbyhq.com/oaknorth/a3"},
+        ]}
+
+        class FakeHttp:
+            def get(self, url, **kw):
+                return AtsTests.FakeResp(payload)
+
+        emp = {"name": "OakNorth", "ats": {"type": "ashby", "board": "oaknorth"}}
+        rows, status = ats.scan_employer(FakeHttp(), emp, ["credit risk"], {}, common.Budget(60))
+        self.assertEqual(status["state"], "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["a1"])
+        self.assertEqual(rows[0]["platform"], "ashby")
+        self.assertEqual(ats.posted_from_row(rows[0], T0)[3], "hour")
+
+    def test_strict_india_regex_rejects_indiana_and_english_in(self):
+        for loc in ("Indianapolis, IN", "Remote in United States", "Dubai, UAE", "Riyadh, Saudi Arabia", "London, UK"):
+            self.assertIsNone(ats.INDIA.search(loc), loc)
+        for loc in ("Bengaluru, Karnataka, India", "Mumbai", "Pune", "GIFT City", "Hyderabad", "Gurugram"):
+            self.assertIsNotNone(ats.INDIA.search(loc), loc)
+
+    def test_non_india_middle_east_excluded(self):
+        for city in ("Dubai, United Arab Emirates", "Riyadh, Saudi Arabia", "Doha, Qatar", "Abu Dhabi, UAE"):
+            job = score("VP Credit Risk Modeling", "Barclays", city, description=RICH)
+            self.assertEqual(job["excluded"], "non_india", city)
+
+    def test_http_vendor_pacing_and_429_handling(self):
+        from types import SimpleNamespace
+        http = common.Http(min_gap=0.0, max_gap=0.0, retry_429=True)
+        self.assertEqual(http._pace_key("barclays.wd3.myworkdayjobs.com"), "myworkdayjobs.com")
+        self.assertEqual(http._pace_key("citi.wd5.myworkdayjobs.com"), "myworkdayjobs.com")
+        self.assertEqual(http._pace_key("boards-api.greenhouse.io"), "boards-api.greenhouse.io")
+
+        # Cloudflare challenge fails immediately with challenge=True (never retried)
+        calls = []
+
+        def fake_challenge(method, url, **kw):
+            calls.append(1)
+            return SimpleNamespace(status_code=429, headers={"Cf-Mitigated": "challenge"})
+
+        with patch.object(http.session, "request", side_effect=fake_challenge):
+            with self.assertRaises(common.Throttled) as ctx:
+                http.post("https://barclays.wd3.myworkdayjobs.com/wday/cxs/barclays/site/jobs")
+        self.assertTrue(ctx.exception.challenge)
+        self.assertEqual(len(calls), 1)
+
+        # scan_employer maps Cloudflare challenge to state='blocked'
+        emp = {"name": "Barclays", "ats": {"type": "workday", "host": "barclays.wd3.myworkdayjobs.com", "site": "s"}}
+        class ChallHttp:
+            def post(self, *a, **k):
+                raise common.Throttled("HTTP 429 (Cloudflare challenge)", challenge=True)
+        _, status = ats.scan_employer(ChallHttp(), emp, ["credit risk"], {}, common.Budget(60))
+        self.assertEqual((status["state"], status["challenge"]), ("blocked", True))
+
+        # Non-challenge 429 backs off and retries when retry_429=True
+        seq = [SimpleNamespace(status_code=429, headers={"Retry-After": "1"}), SimpleNamespace(status_code=200, headers={})]
+        with patch.object(http.session, "request", side_effect=seq), patch.object(common.time, "sleep") as slept:
+            resp = http.get("https://boards-api.greenhouse.io/v1/boards/stripe/jobs")
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(slept.called)
+
+    def test_workday_circuit_breaker_preserves_other_vendors(self):
+        from concurrent.futures import ThreadPoolExecutor as RealPool
+        from types import SimpleNamespace
+        from scanner import pipeline as pl
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.multiple(pl, DATA=Path(tmp) / "data", ARCHIVE=Path(tmp) / "state" / "archive.json"):
+                scan = pl.Scan(SimpleNamespace(max_queries=0))
+                scan.employers = {"categories": {}, "tiers": {}, "employers": [
+                    {"n": i, "id": f"wd-{i}", "name": f"WD {i}", "aliases": [f"WD {i}"],
+                     "ats": {"type": "workday", "host": f"w{i}.wd1.myworkdayjobs.com", "site": "s", "verified": True}}
+                    for i in range(1, 6)
+                ] + [
+                    {"n": 99, "id": "gh-ok", "name": "GH OK", "aliases": ["GH OK"],
+                     "ats": {"type": "greenhouse", "board": "ok", "verified": True}}
+                ]}
+                called = []
+
+                def fake_scan(http, emp, terms, settings, budget):
+                    called.append(emp["id"])
+                    if emp["ats"]["type"] == "workday":
+                        return [], {"state": "blocked", "error": "Cloudflare challenge", "challenge": True}
+                    return [], {"state": "ok", "returned": 0}
+
+                with patch.object(pl, "load_json", return_value=[]), patch.object(ats, "scan_employer", side_effect=fake_scan), \
+                        patch.object(pl, "ThreadPoolExecutor", lambda max_workers=None: RealPool(max_workers=1)):
+                    scan.run_ats(common.Budget(60))
+                self.assertEqual(scan.ats_status["gh-ok"]["state"], "ok")
+                states = [scan.ats_status[f"wd-{i}"]["state"] for i in range(1, 6)]
+                self.assertEqual(states.count("blocked"), 3)
+                self.assertEqual(states.count("skipped_throttled"), 2)
+
+    def test_active_registry_india_only_and_100_plus_ats(self):
+        ids = [e["id"] for e in ACTIVE_EMPLOYERS["employers"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual([e["n"] for e in ACTIVE_EMPLOYERS["employers"]], list(range(1, len(ids) + 1)))
+        ats_emps = [e for e in ACTIVE_EMPLOYERS["employers"] if e.get("ats")]
+        self.assertGreaterEqual(len(ats_emps), 100)
+        gulf = {"Dubai", "Riyadh", "Doha", "Abu Dhabi", "Jeddah", "Muscat", "Manama", "Kuwait City"}
+        self.assertFalse(gulf & set(SCORING["location"]["primary"]["cities"]))
+        self.assertFalse(gulf & set(SCORING["location"]["secondary"]["cities"]))
+        search = common.load_json(common.CONFIG / "search.json")
+        for q in search["linkedin"]["skill_queries"]:
+            for loc in q.get("locations") or []:
+                self.assertIn("India", loc)
+
 
 class NaukriTests(unittest.TestCase):
     def test_search_url(self):

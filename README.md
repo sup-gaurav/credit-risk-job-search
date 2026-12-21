@@ -14,7 +14,7 @@ Each scan follows the six phases of the master prompt.
 | 2 | The 15 skill queries (core credit risk, technical skills, functional areas), India, last 30 hours, up to 8 pages | LinkedIn public job search |
 | 2b | Phases 1 and 2 again over 72 hours, only when fewer than 10 roles cleared the threshold in 30 hours after their descriptions were read | LinkedIn public job search |
 | 3 | One probe. Naukri asks automated clients for an interactive check, so the scanner records that and stops; the dashboard provides one-click "posted today" searches instead | Naukri.com |
-| 4 | Public job feeds for employers that expose one, searched for credit risk terms and filtered to India | Workday, Oracle HCM, Greenhouse, Lever, SmartRecruiters |
+| 4 | Public job feeds for 137 India-based GCC and MNC employers (Oracle HCM, Greenhouse, Lever, SmartRecruiters, Ashby, Workday CXS, and Voya India's public vacancy table), searched for credit risk terms and filtered strictly to India | Workday, Oracle HCM, Greenhouse, Lever, SmartRecruiters, Ashby, public listings |
 | 5 | Cross-platform deduplication on employer + normalised title + city; LinkedIn is the source of truth for posting time. Descriptions, applicant counts and apply links are read for the most promising unread roles | LinkedIn job pages |
 | 6 | Scoring, tiering, top-10 digest, publication | — |
 
@@ -22,8 +22,8 @@ Failed, capped, rate-limited or blocked sources are recorded as coverage gaps an
 
 ## Dashboard
 
-- **Shortlist** — KPIs, the top 10 to apply to, and every scored role with filters for posting window (30h, 72h, 7 days, all), tier, employer category, city, platform, target employers and verified-fresh roles. Each role opens a panel with its score breakdown, freshness evidence, matched keywords and source links. Saved, Applied and Skip marks are stored in the browser. CSV export.
-- **Employers** — all 95 entries in the target universe by category and tier, with roles found in 30h and 72h, career-portal feed status, and one-click LinkedIn (past 24 hours), Naukri (posted today) and careers-page searches.
+- **Shortlist** — KPIs, the top 10 to apply to, and every scored role with filters for posting window (30h, 72h, 7 days, all), tier, employer category, city, platform, **India only** (on by default), target employers and verified-fresh roles. Each role opens a panel with its score breakdown, freshness evidence, matched keywords and source links. Saved, Applied and Skip marks are stored in the browser. CSV export.
+- **Employers** — all 190 India-targeted GCC, MNC, and domestic BFSI/risk employers (137 with configured ATS feeds) by category and tier, with roles found in 30h and 72h, career-portal feed status, and one-click LinkedIn (past 24 hours), Naukri (posted today) and careers-page searches.
 - **Search launcher** — the 15 LinkedIn skill queries with last-scan results, Naukri advanced searches, and the weekly and monthly manual platforms (iimjobs, eFinancialCareers, Instahyre, Wellfound, Cutshort) with due reminders.
 - **Coverage** — phase timings, per-query and per-portal outcomes, and run history.
 - **Bulk tracking** — check individual rows or **Select all matching jobs**, then mark them **Applied**, **Skip**, **Saved**, or **Reset to New** together. Select all includes rows behind “Show more”, but never jobs outside the current filters. Tracking stays in this browser; it does not submit job applications.
@@ -58,31 +58,20 @@ LinkedIn time for optional ID lookups (at most five employers; stop starting
 lookups after one minute or on a lookup error). Results update the next scan's
 cache. An offline dashboard rescore preserves the original request counters.
 
-### Additional careers pages
+### Career-portal (ATS) coverage and throttling
 
-Five additional parent companies are configured separately in
-`config/gcc_listing_sources.json`. The scheduled scanner reads these sources in
-its existing ATS phase. They are not added to the scoring registry or LinkedIn
-queries; India, freshness, deduplication, score, ranking and digest rules remain
-unchanged. The requested 200-addition expansion is **not complete**: the pilot has
-three capped sources, so expansion is paused. See `audit/gcc_employers.md` for
-public evidence and `audit/gcc_pilot.json` for live coverage counts.
+`config/gcc_employers.json` is the active employer registry and now holds **190 strictly India-focused employers** (Global Capability Centres of foreign banks, consulting/Big 4 firms, analytics/risk-tech/enterprise MNC GCCs, credit bureaus, rating agencies, fintechs, asset managers, and Indian banks/NBFCs). **137 of them** have live-verified public ATS feeds configured directly:
 
-Re-run only portal discovery and the recommendation path with temporary state:
+- **Greenhouse** (62), **Workday CXS** (38), **Ashby** (15), **SmartRecruiters** (9), **Lever** (7), **Oracle HCM** (5), **Voya India public table** (1).
+- Gulf/Middle East banks and non-India-only entries have been removed from the active registry, scoring cities, and LinkedIn skill search locations so the system targets **India only**.
+- Previously, only 5 pilot portals ran because `config/gcc_employers.json` had `"ats": null` for every row (overriding `config/employers.json`), and only 1 of 5 responded because 3 Workday sitemap sources hit Cloudflare `HTTP 429` challenges under unpaced parallel requests while Synchrony's featured-cards HTML changed.
+- `run_ats()` now shares one vendor-paced `Http` client across workers (grouping all `*.myworkdayjobs.com` subdomains under one shared pacing lock and retry/cooldown policy), interleaves vendors round-robin, distinguishes Cloudflare challenges (`blocked`) from retryable rate limits (`throttled`), and uses a Workday circuit breaker so Workday challenges never block Greenhouse, Oracle, Lever, SmartRecruiters, or Ashby scans.
+
+Run a quick ATS-only smoke test (without touching production state):
 
 ```sh
-python -m scanner.pilot --output audit/gcc_pilot.json
+CRJS_DATA_DIR=/tmp/crjs-data CRJS_STATE_DIR=/tmp/crjs-state python -m scanner.pipeline --ats-only --max-queries 10
 ```
-
-The pilot does not call LinkedIn or Naukri, and does not overwrite dashboard or
-archive files. Its India counts are observations from the specified index, not
-a guarantee of total vacancies. A missing date stays unknown; first seen and
-page update timestamps are never substituted for job publication dates by the
-new adapters. Capped, blocked, unsupported and failed sources are coverage gaps.
-
-The four-hour schedule takes effect only after the workflow is published on the
-repository's default branch and Actions is enabled. No commit or push is done
-by this local task.
 
 ## Scoring formula
 

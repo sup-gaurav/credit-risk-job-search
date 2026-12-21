@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os as _os
 import random
 import re
 import threading
@@ -15,14 +16,13 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
-import os as _os
 
 DATA = Path(_os.environ.get("CRJS_DATA_DIR") or ROOT / "site" / "data")
 STATE = Path(_os.environ.get("CRJS_STATE_DIR") or ROOT / "state")
 
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/130.0.0.0 Safari/537.36"
+    "Chrome/131.0.0.0 Safari/537.36"
 )
 
 
@@ -63,6 +63,10 @@ def parse_iso(value) -> datetime | None:
 
 class Throttled(Exception):
     """The source is rate limiting or blocking this runner."""
+
+    def __init__(self, message: str = "throttled", *, challenge: bool = False):
+        super().__init__(message)
+        self.challenge = challenge
 
 
 class Budget:
@@ -107,27 +111,45 @@ class Budget:
 class Http:
     """Small polite client: per-host pacing, bounded retries, no bypass tricks."""
 
-    def __init__(self, min_gap=1.2, max_gap=2.6, timeout=25):
+    def __init__(self, min_gap=1.2, max_gap=2.6, timeout=25, *, vendor_gaps=None, retry_429=False):
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"})
         self.min_gap, self.max_gap, self.timeout = min_gap, max_gap, timeout
+        self.vendor_gaps = dict(vendor_gaps or {})
+        self.retry_429 = retry_429
         self._locks: dict[str, threading.Lock] = {}
         self._next: dict[str, float] = {}
         self._guard = threading.Lock()
         self.requests = 0
         self.failures = 0
 
+    def _pace_key(self, host: str) -> str:
+        h = host.split(":")[0].lower()
+        if h == "myworkdayjobs.com" or h.endswith(".myworkdayjobs.com"):
+            return "myworkdayjobs.com"
+        return h
+
     def _pace(self, host: str):
+        key = self._pace_key(host)
         with self._guard:
-            lock = self._locks.setdefault(host, threading.Lock())
+            lock = self._locks.setdefault(key, threading.Lock())
+        lo, hi = self.vendor_gaps.get(key, (self.min_gap, self.max_gap))
         with lock:
-            wait = self._next.get(host, 0) - time.monotonic()
+            wait = self._next.get(key, 0.0) - time.monotonic()
             if wait > 0:
                 time.sleep(wait)
-            self._next[host] = time.monotonic() + random.uniform(self.min_gap, self.max_gap)
+            self._next[key] = time.monotonic() + random.uniform(lo, hi)
 
-    def request(self, method, url, *, retries=2, throttle_codes=(429, 999), **kwargs):
+    def cooldown(self, host: str, seconds: float):
+        key = self._pace_key(host)
+        with self._guard:
+            lock = self._locks.setdefault(key, threading.Lock())
+        with lock:
+            self._next[key] = max(self._next.get(key, 0.0), time.monotonic() + float(seconds))
+
+    def request(self, method, url, *, retries=2, throttle_codes=(429, 999), retry_429=None, **kwargs):
         host = re.sub(r"^https?://([^/]+).*$", r"\1", url)
+        use_retry_429 = self.retry_429 if retry_429 is None else retry_429
         last = None
         for attempt in range(retries + 1):
             self._pace(host)
@@ -140,8 +162,25 @@ class Http:
                 time.sleep(2 + attempt * 3)
                 continue
             if resp.status_code in throttle_codes:
+                is_challenge = (resp.headers.get("Cf-Mitigated") or "").strip().lower() == "challenge"
                 self.failures += 1
-                raise Throttled(f"HTTP {resp.status_code}")
+                if is_challenge:
+                    raise Throttled(f"HTTP {resp.status_code} (Cloudflare challenge)", challenge=True)
+                if use_retry_429 and attempt < retries:
+                    retry_after = resp.headers.get("Retry-After")
+                    wait = None
+                    if retry_after:
+                        try:
+                            val = float(retry_after)
+                            if val > 0:
+                                wait = min(25.0, max(2.0, val))
+                        except ValueError:
+                            wait = None
+                    if wait is None:
+                        wait = min(25.0, 3.0 * (2 ** attempt) + random.uniform(0.5, 1.5))
+                    time.sleep(wait)
+                    continue
+                raise Throttled(f"HTTP {resp.status_code}", challenge=False)
             if resp.status_code >= 500 and attempt < retries:
                 self.failures += 1
                 time.sleep(3 + attempt * 4)
@@ -182,6 +221,8 @@ def norm_title(title: str) -> str:
     text = re.sub(r"\bmodelling\b", "modeling", text)
     text = re.sub(r"\bvice president\b", "vp", text)
     text = re.sub(r"\bassistant vp\b|\bassociate vp\b", "avp", text)
+    text = re.sub(r"\bquantitative\b", "quant", text)
+    text = re.sub(r"\bmanaging director\b", "md", text)
     return text
 
 

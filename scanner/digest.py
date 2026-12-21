@@ -28,8 +28,15 @@ def write_digest(jobs, status, scoring, now):
         picks, window = primary + extra, windows["secondary_hours"]
     picks = sorted(picks, key=lambda j: (-j["score"]["total"], j["_age"]))[:10]
     stamp = now.astimezone(IST).strftime("%d %b %Y, %H:%M IST")
+
+    # Tier breakdown for the primary window
+    t1 = sum(1 for j in primary if j.get("band") == "Tier 1")
+    t2 = sum(1 for j in primary if j.get("band") == "Tier 2")
+    t3 = sum(1 for j in primary if j.get("band") == "Tier 3")
+    tier_note = f"Tier 1: {t1} · Tier 2: {t2} · Tier 3: {t3}" if primary else "No qualified roles in primary window"
+
     lines = [f"# Top {len(picks)} credit risk roles", "", f"Scan finished {stamp}. Window: last {window} hours. "
-             f"{len(primary)} roles cleared the threshold in the last {windows['primary_hours']} hours.", ""]
+             f"{len(primary)} roles cleared the threshold in the last {windows['primary_hours']} hours. {tier_note}.", ""]
     if not picks:
         lines.append("No role cleared the threshold in this window. Check source coverage on the dashboard before treating this as a quiet day.")
     for rank, job in enumerate(picks, 1):
@@ -37,9 +44,10 @@ def write_digest(jobs, status, scoring, now):
         fresh = "verified fresh" if verified and job["_age"] <= windows["primary_hours"] else "fresh, single source" if job["_age"] <= windows["primary_hours"] else "recent"
         link = job.get("apply_url") or job["sources"][0]["url"]
         listing = next((s["url"] for s in job["sources"] if s["platform"] == "linkedin"), job["sources"][0]["url"])
+        band_label = f" · {job['band']}" if job.get("band") else ""
         lines += [
             f"{rank}. **{job['title']}** · {job['company']} · {job['city']}",
-            f"   Score {job['score']['total']} ({job['band']}) · {_age(job['_age'], job.get('precision'))} · {fresh}"
+            f"   Score {job['score']['total']}{band_label} · {_age(job['_age'], job.get('precision'))} · {fresh}"
             + (f" · {job['applicants_text']}" if job.get("applicants_text") else ""),
             f"   [Apply]({link}) · [Listing]({listing})",
         ]
@@ -50,4 +58,5 @@ def write_digest(jobs, status, scoring, now):
     for job in live:
         job.pop("_age", None)
     (DATA / "digest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    save_json(DATA / "digest.json", {"generated_at": status.get("finished") or status.get("started"), "window_hours": window, "ids": [j["id"] for j in picks]})
+    save_json(DATA / "digest.json", {"generated_at": status.get("finished") or status.get("started"), "window_hours": window, "ids": [j["id"] for j in picks],
+                                     "tier1": t1, "tier2": t2, "tier3": t3, "primary_count": len(primary)})

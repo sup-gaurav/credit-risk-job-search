@@ -49,7 +49,7 @@ jobs:
     uses: ./.github/workflows/linkedin-shard.yml
     with:
       slice: '4'
-      bounds: '150 200 18 23'
+      bounds: '150 200 18 25'
       prior_guard: ${{ needs.shard3.outputs.guard }}
   scan:
     needs: [shard1, shard2, shard3, shard4]
@@ -93,6 +93,7 @@ jobs:
       - name: Aggregate primary searches and finish scan
         env:
           LINKEDIN_MINUTES: ${{ github.event_name == 'workflow_dispatch' && '120' || '40' }}
+          ATS_MINUTES: '12'
           SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'issues' && 'dashboard request' || 'manual' }}
         run: python -m scanner.pipeline --linkedin-shards-in 'linkedin-shards/*.json'
 

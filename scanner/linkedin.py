@@ -99,7 +99,12 @@ def parse_cards(markup: str) -> list[dict]:
 
 def looks_blocked(markup: str) -> bool:
     low = (markup or "")[:6000].lower()
-    return "authwall" in low or "sign in to linkedin" in low or "captcha" in low
+    return (
+        "authwall" in low
+        or "sign in to linkedin" in low
+        or "captcha" in low
+        or "linkedin.com/checkpoint" in low
+    )
 
 
 def search(http: Http, keywords: str, location: str, seconds: int, max_pages: int, budget: Budget, company_ids=None):

@@ -11,6 +11,7 @@ import glob
 import json
 import os
 import re
+import threading
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -27,6 +28,23 @@ ARCHIVE = STATE / "archive.json"
 
 
 IDS_RULE = 2  # bump to re-resolve LinkedIn company ids after the matching rule changes
+
+
+class _CountingHttp:
+    """Per-employer proxy around a shared vendor-paced Http client."""
+
+    def __init__(self, inner):
+        self._inner = inner
+        self.requests = 0
+
+    def get(self, url, **kwargs):
+        self.requests += 1
+        return self._inner.get(url, **kwargs)
+
+    def post(self, url, **kwargs):
+        self.requests += 1
+        return self._inner.post(url, **kwargs)
+
 
 class Scan:
     def __init__(self, args):
@@ -192,19 +210,73 @@ class Scan:
     # ------------------------------------------------------------ ATS
     def run_ats(self, budget):
         targets = [e for e in self.employers["employers"] if e.get("ats") and not e.get("same_as")]
-        # Discovery only: new sources must not change employer scoring or LinkedIn queries.
-        targets.extend(load_json(CONFIG / "gcc_listing_sources.json", []))
+        seen_ids = {e["id"] for e in targets}
+        for extra in load_json(CONFIG / "gcc_listing_sources.json", []) or []:
+            if extra.get("id") not in seen_ids:
+                targets.append(extra)
+                seen_ids.add(extra["id"])
+
+        # Interleave by ATS vendor so parallel workers and --max-queries sample spread load across vendors.
+        order = ("oracle", "greenhouse", "lever", "smartrecruiters", "ashby", "public_listings", "workday")
+        buckets = {k: [] for k in order}
+        other = []
+        for emp in targets:
+            t = emp["ats"]["type"]
+            if t in buckets:
+                buckets[t].append(emp)
+            else:
+                other.append(emp)
+        interleaved = []
+        while any(buckets.values()):
+            for k in order:
+                if buckets[k]:
+                    interleaved.append(buckets[k].pop(0))
+        interleaved.extend(other)
+        targets = interleaved
+
         if self.args.max_queries:
             targets = targets[: self.args.max_queries]
         settings, terms = self.search["ats"], self.search["ats"]["search_terms"]
 
+        shared_http = Http(
+            min_gap=0.35,
+            max_gap=0.75,
+            timeout=20,
+            retry_429=True,
+            vendor_gaps={
+                "myworkdayjobs.com": (2.5, 4.0),
+                "boards-api.greenhouse.io": (0.2, 0.45),
+                "api.lever.co": (0.25, 0.5),
+                "api.smartrecruiters.com": (0.3, 0.6),
+                "api.ashbyhq.com": (0.25, 0.5),
+            },
+        )
+        wd_lock = threading.Lock()
+        wd_state = {"strikes": 0, "aborted": False}
+
         def work(emp):
-            http = Http(min_gap=0.5, max_gap=1.1, timeout=20)
+            emp_type = emp["ats"]["type"]
+            if emp_type == "workday":
+                with wd_lock:
+                    aborted = wd_state["aborted"]
+                if aborted:
+                    return emp, [], {"state": "skipped_throttled", "error": "Workday throttled/challenged on this runner"}, now_utc(), 0
+            http = _CountingHttp(shared_http)
             seen_at = now_utc()
             rows, status = ats.scan_employer(http, emp, terms, settings, budget)
+            if emp_type == "workday":
+                with wd_lock:
+                    if status["state"] == "ok":
+                        wd_state["strikes"] = 0
+                    elif status["state"] in ("blocked", "throttled"):
+                        wd_state["strikes"] += 1
+                        if wd_state["strikes"] >= 3:
+                            wd_state["aborted"] = True
+                        else:
+                            shared_http.cooldown("myworkdayjobs.com", 15.0)
             return emp, rows, status, seen_at, http.requests
 
-        with ThreadPoolExecutor(max_workers=10) as pool:
+        with ThreadPoolExecutor(max_workers=8) as pool:
             for emp, rows, status, seen_at, requests_made in pool.map(work, targets):
                 status.update(name=emp["name"], type=emp["ats"]["type"], requests=requests_made,
                               previously_verified=bool(emp["ats"].get("verified")))
@@ -542,59 +614,61 @@ class Scan:
         primary, secondary = self.windows["primary_hours"], self.windows["secondary_hours"]
         li_budget = Budget(args.linkedin_minutes * 60)
         detail_budget = Budget(args.detail_minutes * 60)
+        ats_only = bool(getattr(args, "ats_only", False))
 
-        outcomes = self.read_shards(args.linkedin_shards_in) if args.linkedin_shards_in else None
-        if args.linkedin_shard_out and os.environ.get("LINKEDIN_PRIOR_GUARD"):
-            prior = json.loads(os.environ["LINKEDIN_PRIOR_GUARD"])
-            for key in ("aborted", "cooled", "strikes", "events"):
-                setattr(self.guard, key, prior[key])
+        if not ats_only:
+            outcomes = self.read_shards(args.linkedin_shards_in) if args.linkedin_shards_in else None
+            if args.linkedin_shard_out and os.environ.get("LINKEDIN_PRIOR_GUARD"):
+                prior = json.loads(os.environ["LINKEDIN_PRIOR_GUARD"])
+                for key in ("aborted", "cooled", "strikes", "events"):
+                    setattr(self.guard, key, prior[key])
 
-        def primary_search(queries):
-            if outcomes is None:
-                return self.run_linkedin(queries, primary, li_budget)
-            for q in queries:
-                self.queries.append(outcomes.get(q["id"], {**q, "window_hours": primary, "state": "skipped_missing_shard", "returned": 0}))
-            return sum(outcomes.get(q["id"], {}).get("state") == "ok" for q in queries)
+            def primary_search(queries):
+                if outcomes is None:
+                    return self.run_linkedin(queries, primary, li_budget)
+                for q in queries:
+                    self.queries.append(outcomes.get(q["id"], {**q, "window_hours": primary, "state": "skipped_missing_shard", "returned": 0}))
+                return sum(outcomes.get(q["id"], {}).get("state") == "ok" for q in queries)
 
-        p1 = self.phase(1, "LinkedIn company scans")
-        with li_budget:
-            resolved = self.prepare_companies(company)
-            done = primary_search(company)
-        self.close(p1, "ok" if done == len(company) else "partial" if done else "failed", queries=len(company), completed=done,
-                   window_hours=primary, company_filter=resolved, keyword_fallback=len(company) - resolved, **self.search_counts(len(company)))
-
-        p2 = self.phase(2, "LinkedIn skill searches")
-        with li_budget:
-            done = primary_search(skill)
-        self.close(p2, "ok" if done == len(skill) else "partial" if done else "failed", queries=len(skill), completed=done, window_hours=primary,
-                   **self.search_counts(len(skill)))
-
-        if args.linkedin_shard_out:
-            self.write_shard(args.linkedin_shard_out)
-            return
-
-        self.merge()
-        with detail_budget:
-            self.enrich(detail_budget)
-        found = self.qualified_in_window(primary)
-        self.funnel["qualified_primary_before_supplement"] = found
-        if found < self.windows["secondary_trigger_below"] and not args.no_secondary:
-            self.secondary_used = True
-            p2b = self.phase("2b", f"Secondary window ({secondary}h) volume supplement")
+            p1 = self.phase(1, "LinkedIn company scans")
             with li_budget:
-                done = self.run_linkedin(skill + company, secondary, li_budget)
-            self.close(p2b, "ok" if done == len(skill) + len(company) else "partial" if done else "failed",
-                       reason=f"only {found} roles cleared the threshold in {primary}h", queries=len(skill) + len(company), completed=done,
-                       **self.search_counts(len(skill) + len(company)))
+                resolved = self.prepare_companies(company)
+                done = primary_search(company)
+            self.close(p1, "ok" if done == len(company) else "partial" if done else "failed", queries=len(company), completed=done,
+                       window_hours=primary, company_filter=resolved, keyword_fallback=len(company) - resolved, **self.search_counts(len(company)))
 
-        p3 = self.phase(3, "Naukri.com")
-        rows, nk = naukri.canary(Http(min_gap=1, max_gap=2))
-        seen_at = now_utc()
-        for row in rows:
-            bounds = row.pop("_bounds", None)
-            self.observe(row, seen_at, posted_estimate(seen_at, bounds, 24), "naukri", assume_india=True)
-        self.sources["naukri"] = nk
-        self.close(p3, "ok" if nk["state"] == "ok" else "manual", **{("source_state" if k == "state" else k): v for k, v in nk.items()})
+            p2 = self.phase(2, "LinkedIn skill searches")
+            with li_budget:
+                done = primary_search(skill)
+            self.close(p2, "ok" if done == len(skill) else "partial" if done else "failed", queries=len(skill), completed=done, window_hours=primary,
+                       **self.search_counts(len(skill)))
+
+            if args.linkedin_shard_out:
+                self.write_shard(args.linkedin_shard_out)
+                return
+
+            self.merge()
+            with detail_budget:
+                self.enrich(detail_budget)
+            found = self.qualified_in_window(primary)
+            self.funnel["qualified_primary_before_supplement"] = found
+            if found < self.windows["secondary_trigger_below"] and not args.no_secondary:
+                self.secondary_used = True
+                p2b = self.phase("2b", f"Secondary window ({secondary}h) volume supplement")
+                with li_budget:
+                    done = self.run_linkedin(skill + company, secondary, li_budget)
+                self.close(p2b, "ok" if done == len(skill) + len(company) else "partial" if done else "failed",
+                           reason=f"only {found} roles cleared the threshold in {primary}h", queries=len(skill) + len(company), completed=done,
+                           **self.search_counts(len(skill) + len(company)))
+
+            p3 = self.phase(3, "Naukri.com")
+            rows, nk = naukri.canary(Http(min_gap=1, max_gap=2))
+            seen_at = now_utc()
+            for row in rows:
+                bounds = row.pop("_bounds", None)
+                self.observe(row, seen_at, posted_estimate(seen_at, bounds, 24), "naukri", assume_india=True)
+            self.sources["naukri"] = nk
+            self.close(p3, "ok" if nk["state"] == "ok" else "manual", **{("source_state" if k == "state" else k): v for k, v in nk.items()})
 
         p4 = self.phase(4, "Career-portal (ATS) checks")
         with Budget(args.ats_minutes * 60) as ats_budget:
@@ -604,11 +678,15 @@ class Scan:
 
         p5 = self.phase(5, "Deduplication, enrichment and ranking")
         touched = self.merge()
-        with detail_budget:
-            detail = self.enrich(detail_budget)
-        with li_budget, Budget(min(60, li_budget.left)) as lookup_budget:
-            refresh = self.refresh_company_ids(company, lookup_budget)
-        self.sources["linkedin"] = {"details": detail, "id_refresh": refresh}
+        if ats_only:
+            detail = dict(self.details)
+            self.sources["linkedin"] = {"details": detail, "id_refresh": {"attempted": 0, "refreshed": 0}}
+        else:
+            with detail_budget:
+                detail = self.enrich(detail_budget)
+            with li_budget, Budget(min(60, li_budget.left)) as lookup_budget:
+                refresh = self.refresh_company_ids(company, lookup_budget)
+            self.sources["linkedin"] = {"details": detail, "id_refresh": refresh}
         self.close(p5, "ok" if not detail["failed"] and not detail["unread"] else "partial", unique_roles=len(touched), descriptions=detail)
 
         p6 = self.phase(6, "Scoring, top-10 digest and publication")
@@ -631,9 +709,10 @@ def main():
     parser.add_argument("--max-queries", type=int, default=0, help="limit queries per phase (smoke test")
     parser.add_argument("--max-details", type=int, default=int(os.environ.get("MAX_DETAILS", 220)))
     parser.add_argument("--no-secondary", action="store_true")
+    parser.add_argument("--ats-only", action="store_true", help="skip LinkedIn and Naukri; run only career-portal (ATS) checks")
     parser.add_argument("--linkedin-minutes", type=float, default=float(os.environ.get("LINKEDIN_MINUTES", 40)))
     parser.add_argument("--detail-minutes", type=float, default=float(os.environ.get("DETAIL_MINUTES", 15)))
-    parser.add_argument("--ats-minutes", type=float, default=float(os.environ.get("ATS_MINUTES", 8)))
+    parser.add_argument("--ats-minutes", type=float, default=float(os.environ.get("ATS_MINUTES", 12)))
     for kind in ("employer", "skill"):
         parser.add_argument(f"--{kind}-start", type=int, default=0, help="inclusive index")
         parser.add_argument(f"--{kind}-end", type=int, default=None, help="exclusive index")
@@ -645,8 +724,8 @@ def main():
         start, end = getattr(args, f"{kind}_start"), getattr(args, f"{kind}_end")
         if start < 0 or (end is not None and end < start):
             parser.error(f"{kind} range must satisfy 0 <= start <= end")
-    if (args.linkedin_shard_out or args.linkedin_shards_in) and (args.init or args.rescore):
-        parser.error("shard modes cannot be combined with --init or --rescore")
+    if (args.linkedin_shard_out or args.linkedin_shards_in) and (args.init or args.rescore or args.ats_only):
+        parser.error("shard modes cannot be combined with --init, --rescore, or --ats-only")
     Scan(args).run()
 
 

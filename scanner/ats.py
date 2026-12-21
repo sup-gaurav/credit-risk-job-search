@@ -9,11 +9,14 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta, timezone
 
-from .common import Budget, Http, clean_text, iso, now_utc, parse_iso, relative_bounds
+from .common import Budget, Http, Throttled, clean_text, iso, now_utc, parse_iso, relative_bounds
 
 INDIA = re.compile(
-    r"india|mumbai|bengaluru|bangalore|pune|gurugram|gurgaon|delhi|noida|hyderabad|chennai|kolkata|"
-    r"ahmedabad|gandhinagar|gift city|jaipur|kochi|coimbatore|indore|chandigarh|thane|powai|\bIN\b",
+    r"\bindia\b|mumbai|navi mumbai|thane|powai|bengaluru|bangalore|\bpune\b|gurugram|gurgaon|"
+    r"\bdelhi\b|\bnoida\b|\bncr\b|hyderabad|secunderabad|chennai|kolkata|ahmedabad|gandhinagar|"
+    r"gift city|jaipur|kochi|coimbatore|indore|chandigarh|mohali|vadodara|nagpur|lucknow|"
+    r"bhubaneswar|thiruvananthapuram|trivandrum|mysuru|mysore|surat|visakhapatnam|"
+    r"maharashtra|karnataka|tamil nadu|telangana|haryana|uttar pradesh|west bengal|gujarat|rajasthan|kerala",
     re.I,
 )
 RELEVANT = re.compile(
@@ -45,18 +48,27 @@ def workday(http: Http, emp: dict, cfg: dict, terms: list[str], settings: dict, 
     seen_paths, rows = {}, []
     india_only = cfg.get("india_only")
     facet_ok = not india_only
-    for term in terms:
-        for page in range(settings.get("max_pages", 2)):
+    wd_terms = settings.get("workday_search_terms") or terms[:3]
+    wd_pages = min(settings.get("max_pages", 2), settings.get("workday_max_pages", 1))
+    wd_details = settings.get("workday_max_details", settings.get("max_details_per_employer", 6))
+    wd_headers = {
+        "Accept": "application/json",
+        "Origin": f"https://{host}",
+        "Referer": f"https://{host}/{site}",
+    }
+    wd_post_headers = {**wd_headers, "Content-Type": "application/json"}
+    for term in wd_terms:
+        for page in range(wd_pages):
             if budget.spent:
                 return rows, "budget_exhausted"
             body = {"appliedFacets": {}, "limit": 20, "offset": page * 20, "searchText": term}
             if facet_ok:
                 body["appliedFacets"] = {"locationCountry": [WORKDAY_INDIA]}
-            resp = http.post(root + "/jobs", json=body, headers={"Content-Type": "application/json", "Accept": "application/json"})
+            resp = http.post(root + "/jobs", json=body, headers=wd_post_headers)
             if resp.status_code in (400, 422) and facet_ok:
                 facet_ok = False  # this tenant names its country facet differently
                 body["appliedFacets"] = {}
-                resp = http.post(root + "/jobs", json=body, headers={"Content-Type": "application/json", "Accept": "application/json"})
+                resp = http.post(root + "/jobs", json=body, headers=wd_post_headers)
             if resp.status_code != 200:
                 return rows, f"http_{resp.status_code}"
             data = resp.json()
@@ -85,11 +97,13 @@ def workday(http: Http, emp: dict, cfg: dict, terms: list[str], settings: dict, 
                 )
             if len(postings) < 20:
                 break
-    for row in rows[: settings.get("max_details_per_employer", 12)]:
+    for row in rows[:wd_details]:
         if budget.spent:
             break
         try:
-            info = http.get(row["_detail"], headers={"Accept": "application/json"}).json().get("jobPostingInfo", {})
+            info = http.get(row["_detail"], headers=wd_headers).json().get("jobPostingInfo", {})
+        except Throttled:
+            break
         except Exception:  # detail is an enrichment; the listing itself stands
             continue
         row["description"] = clean_text(info.get("jobDescription", ""))
@@ -129,8 +143,9 @@ def lever(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     for job in resp.json():
         cats = job.get("categories") or {}
         location = cats.get("location") or ""
-        every = " ".join(cats.get("allLocations") or []) + " " + location + " " + (job.get("country") or "")
-        if not RELEVANT.search(job.get("text", "")) or not INDIA.search(every):
+        every = " ".join(cats.get("allLocations") or []) + " " + location
+        in_india = (job.get("country") or "").strip().upper() == "IN" or bool(INDIA.search(every))
+        if not RELEVANT.search(job.get("text", "")) or not in_india:
             continue
         created = job.get("createdAt")
         rows.append(
@@ -190,7 +205,35 @@ def oracle(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     return rows, "ok"
 
 
-ADAPTERS = {"workday": workday, "greenhouse": greenhouse, "lever": lever, "smartrecruiters": smartrecruiters, "oracle": oracle}
+def ashby(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    resp = http.get(f"https://api.ashbyhq.com/posting-api/job-board/{cfg['board']}", headers={"Accept": "application/json"})
+    if resp.status_code != 200:
+        return [], f"http_{resp.status_code}"
+    rows = []
+    for job in resp.json().get("jobs", []):
+        if not RELEVANT.search(job.get("title") or ""):
+            continue
+        location = job.get("location") or ""
+        secondary = " ".join((s.get("location") or "") for s in (job.get("secondaryLocations") or []))
+        addr = ((job.get("address") or {}).get("postalAddress") or {})
+        country = str(addr.get("addressCountry") or "").strip().upper()
+        addr_text = " ".join(str(addr.get(k) or "") for k in ("addressLocality", "addressRegion", "addressCountry"))
+        every = f"{location} {secondary} {addr_text}"
+        if country not in ("IN", "INDIA") and not INDIA.search(every):
+            continue
+        rows.append(
+            _row(
+                emp["name"], job.get("title"), location or "India",
+                job.get("jobUrl") or job.get("applyUrl"), job.get("id"), "ashby",
+                description=clean_text(job.get("descriptionPlain") or job.get("descriptionHtml") or ""),
+                posted_iso=job.get("publishedAt"),
+                apply_url=job.get("applyUrl"),
+            )
+        )
+    return rows, "ok"
+
+
+ADAPTERS = {"workday": workday, "greenhouse": greenhouse, "lever": lever, "smartrecruiters": smartrecruiters, "oracle": oracle, "ashby": ashby}
 
 
 def posted_from_row(row: dict, seen: datetime):
@@ -224,6 +267,9 @@ def scan_employer(http: Http, emp: dict, terms: list[str], settings: dict, budge
     started = now_utc()
     try:
         rows, state = adapter(http, emp, cfg, terms, settings, budget)
+    except Throttled as exc:
+        state = "blocked" if getattr(exc, "challenge", False) else "throttled"
+        return [], {"state": state, "error": str(exc)[:160], "challenge": bool(getattr(exc, "challenge", False))}
     except Exception as exc:  # network, JSON shape, throttling: all are gaps
         return [], {"state": "error", "error": f"{type(exc).__name__}: {exc}"[:160]}
     return rows, {"state": state, "returned": len(rows), "seconds": round((now_utc() - started).total_seconds(), 1)}

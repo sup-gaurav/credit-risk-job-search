@@ -43,7 +43,7 @@ const store = (() => {
 
 const S = {
   tab: 'shortlist', jobs: [], status: null, cfg: null, loadError: null, loaded: false, run: null,
-  f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, hideDone: true, excluded: false, q: ''},
+  f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, excluded: false, q: ''},
   sort: {key: 'score', dir: -1}, limit: 50,
   marks: store.get('marks', {}), checks: store.get('checks', {}),
   selected: new Set(),
@@ -94,7 +94,7 @@ function live(j) {
 const bandCls = b => b === 'Tier 1' ? 't1' : b === 'Tier 2' ? 't2' : b === 'Tier 3' ? 't3' : 'x';
 const scoreBox = (j, L) => `<span class="score ${bandCls(L.band)}" title="${esc(L.band || 'Filtered out')}">${L.total}<small>${L.band ? L.band.replace('Tier ', 'T') : 'OUT'}</small></span>`;
 const applyUrl = j => safeUrl(j.apply_url) || safeUrl((j.sources.find(s => s.platform === 'linkedin') || j.sources[0] || {}).url);
-const PLATFORM = {linkedin: 'LinkedIn', naukri: 'Naukri', workday: 'Workday', greenhouse: 'Greenhouse', lever: 'Lever', smartrecruiters: 'SmartRecruiters', oracle: 'Oracle HCM'};
+const PLATFORM = {linkedin: 'LinkedIn', naukri: 'Naukri', workday: 'Workday', greenhouse: 'Greenhouse', lever: 'Lever', smartrecruiters: 'SmartRecruiters', oracle: 'Oracle HCM', ashby: 'Ashby', career_portal: 'Career Portal'};
 const pname = p => PLATFORM[p] || p;
 const exLabel = id => id === 'irrelevant' ? 'Not relevant' : ((S.cfg.scoring.exclusions.find(x => x.id === id) || {}).label || id);
 const emp = id => S.cfg.employers.find(e => e.id === id);
@@ -184,10 +184,12 @@ function renderTabs() {
 
 /* ---------------------------------------------------------------- shortlist */
 function shortlistBase() { return S.jobs.filter(j => !j.closed).map(j => ({j, L: live(j)})); }
+const NON_INDIA_CITIES = new Set(['Outside India', 'Dubai', 'Riyadh', 'Doha', 'Abu Dhabi', 'Jeddah', 'Muscat', 'Manama', 'Kuwait City']);
 function filtered() {
   const f = S.f, q = f.q.trim().toLowerCase();
   let rows = shortlistBase().filter(({j, L}) => {
     if (!f.excluded && L.excluded) return false;
+    if (f.indiaOnly && (j.city_group === 'none' || NON_INDIA_CITIES.has(j.city))) return false;
     if (f.window && (L.age == null || L.age > f.window)) return false;
     if (f.bands.size && !f.bands.has(L.band)) return false;
     if (f.category && j.category !== f.category) return false;
@@ -283,6 +285,7 @@ function viewShortlist() {
     <select data-f="city" data-testid="filter-city" aria-label="City"><option value="">All cities</option>${cities.map(c => `<option${f.city === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <select data-f="platform" data-testid="filter-platform" aria-label="Platform"><option value="">All platforms</option>${plats.map(p => `<option value="${esc(p)}"${f.platform === p ? ' selected' : ''}>${esc(pname(p))}</option>`).join('')}</select>
     <div class="grow"><label class="sr" for="q">Search roles</label><input type="search" id="q" data-testid="input-search" placeholder="Search title, company, skill" value="${esc(f.q)}"></div>
+    <label class="check"><input type="checkbox" data-t="indiaOnly" data-testid="toggle-india-only"${f.indiaOnly ? ' checked' : ''}>India only</label>
     <label class="check"><input type="checkbox" data-t="target" data-testid="toggle-target"${f.target ? ' checked' : ''}>Target employers</label>
     <label class="check"><input type="checkbox" data-t="verified" data-testid="toggle-verified"${f.verified ? ' checked' : ''}>Verified fresh</label>
     <label class="check"><input type="checkbox" data-t="hideDone" data-testid="toggle-hide-done"${f.hideDone ? ' checked' : ''}>Hide applied and skipped</label>
@@ -350,7 +353,11 @@ function viewEmployers() {
     if (!e.ats_type) return '<span class="tag" title="No public job feed configured; use the careers link">Manual</span>';
     const a = ats[e.id];
     if (!a) return `<span class="tag">${esc(pname(e.ats_type))} · pending</span>`;
-    return a.state === 'ok' ? `<span class="tag good" title="${esc(pname(e.ats_type))} feed answered">${ico('check')}${a.returned} relevant</span>` : `<span class="tag warn" title="${esc(a.error || a.state)}">${ico('alert')}No answer</span>`;
+    if (a.state === 'ok') return `<span class="tag good" title="${esc(pname(e.ats_type))} feed answered">${ico('check')}${a.returned} relevant</span>`;
+    if (a.state === 'capped') return `<span class="tag warn" title="${esc(a.coverage_limit || 'Partial coverage')}">${ico('alert')}${a.returned ?? 0} (capped)</span>`;
+    if (a.state === 'blocked') return `<span class="tag warn" title="${esc(a.error || 'Blocked by bot challenge')}">${ico('alert')}Blocked</span>`;
+    if (a.state === 'throttled' || a.state === 'skipped_throttled') return `<span class="tag warn" title="${esc(a.error || 'Rate limited')}">${ico('alert')}Throttled</span>`;
+    return `<span class="tag warn" title="${esc(a.error || a.state)}">${ico('alert')}No answer</span>`;
   };
   let body = '';
   for (const [cat, catName] of Object.entries(S.cfg.categories)) {
@@ -451,7 +458,7 @@ function viewLogic() {
       <li><b>LinkedIn company scans.</b> One query per employer, restricted to that employer with LinkedIn’s company filter, for any of ${se.linkedin.company_terms.map(t => `“${esc(t)}”`).join(', ')}. Location India, most recent first, up to ${se.linkedin.max_pages_company} pages. An employer LinkedIn cannot identify falls back to a keyword match and is flagged under Coverage.</li>
       <li><b>LinkedIn skill searches.</b> The 15 aggregated queries in three sets, up to ${se.linkedin.max_pages_skill} pages each.</li>
       <li><b>Naukri.com.</b> One probe per scan. Naukri requires an interactive check, so its searches open from the Search launcher instead.</li>
-      <li><b>Career portals.</b> Public job feeds on Workday, Oracle, Greenhouse, Lever and SmartRecruiters for employers that expose one, searched for ${se.ats.search_terms.map(t => `“${esc(t)}”`).join(', ')}.</li>
+      <li><b>Career portals.</b> Public job feeds on Workday, Oracle, Greenhouse, Lever, SmartRecruiters and Ashby for employers that expose one, searched for ${se.ats.search_terms.map(t => `“${esc(t)}”`).join(', ')}.</li>
       <li><b>Deduplication and enrichment.</b> Listings merge on employer, normalised title and city. LinkedIn is the source of truth for posting time. The most promising unread roles get their description, applicant count and apply link read.</li>
       <li><b>Scoring and digest.</b> Every role is scored, the top 10 are written to a digest and the dashboard is republished.</li>
     </ol>
@@ -572,7 +579,7 @@ document.addEventListener('click', async e => {
     case 'refresh': return openRefresh();
     case 'more': S.limit += 50; return render();
     case 'clear-selection': S.selected.clear(); return syncSelection();
-    case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, hideDone: false, excluded: false, q: ''}; return render();
+    case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: false, hideDone: false, excluded: false, q: ''}; return render();
     case 'csv': return csv();
     case 'close-drawer': return $('#drawer').close();
     case 'close-modal': return $('#modal').close();
