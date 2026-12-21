@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 21 Dec 2026, 07:09 IST. Window: last 30 hours. 11 roles cleared the threshold in the last 30 hours.
+Scan finished 21 Dec 2026, 11:53 IST. Window: last 72 hours. 9 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 4 · Tier 3: 5.
 
-1. **FS-RISK CONSULTING-FSRM - QTB-Senior** · EY · Pune
-   Score 82 (Tier 2) · 10h ago · verified fresh · 126 applicants
+1. **Vice President, Specialist, Model Validation, Risk Management Group** · DBS Bank · Mumbai
+   Score 94 · Tier 1 · 44h ago · recent · 184 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4487728983) · [Listing](https://www.linkedin.com/jobs/view/4487728983)
+2. **AWM Credit Risk Vice President** · JPMorgan Chase · Mumbai
+   Score 87 · Tier 2 · 37h ago · recent · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4504354948) · [Listing](https://www.linkedin.com/jobs/view/4504354948)
+3. **AVP - Impairment** · Barclays · Delhi NCR
+   Score 84 · Tier 2 · 2d ago · recent · 44 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4502062723) · [Listing](https://www.linkedin.com/jobs/view/4502062723)
+4. **FS-RISK CONSULTING-FSRM - QTB-Senior** · EY · Pune
+   Score 81 · Tier 2 · 14h ago · fresh, single source · 126 applicants
    [Apply](https://www.linkedin.com/jobs/view/4423628387) · [Listing](https://www.linkedin.com/jobs/view/4423628387)
-2. **Fixed Income Division - Vice President, Financial Resource Management (Mumbai)** · Morgan Stanley · Mumbai
-   Score 80 (Tier 2) · 19h ago · fresh, single source · Be among the first 25 applicants
+5. **Counterparty Credit Risk Manager (VP)** · Barclays · Mumbai
+   Score 81 · Tier 2 · 2d ago · recent · 47 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4502077178) · [Listing](https://www.linkedin.com/jobs/view/4502077178)
+6. **Fixed Income Division - Vice President, Financial Resource Management (Mumbai)** · Morgan Stanley · Mumbai
+   Score 80 · Tier 2 · 24h ago · fresh, single source · Be among the first 25 applicants
    [Apply](https://www.linkedin.com/jobs/view/4503602211) · [Listing](https://www.linkedin.com/jobs/view/4503602211)
-3. **Fixed Income Division - Manager/ Senior Manager, Financial Resource Management (Mumbai)** · Morgan Stanley · Mumbai
-   Score 79 (Tier 2) · 19h ago · fresh, single source · Be among the first 25 applicants
+7. **Senior Wholesale Credit Risk Researcher, SVP (Hybrid)** · Citi · Mumbai
+   Score 80 · Tier 2 · 37h ago · recent · 91 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4486922402) · [Listing](https://www.linkedin.com/jobs/view/4486922402)
+8. **FS-RISK CONSULTING-FSRM - QTB-Senior** · EY · Delhi NCR
+   Score 80 · Tier 2 · 1d ago · recent · 92 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4423620540) · [Listing](https://www.linkedin.com/jobs/view/4423620540)
+9. **Fixed Income Division - Manager/ Senior Manager, Financial Resource Management (Mumbai)** · Morgan Stanley · Mumbai
+   Score 79 · Tier 2 · 24h ago · fresh, single source · Be among the first 25 applicants
    [Apply](https://www.linkedin.com/jobs/view/4503603191) · [Listing](https://www.linkedin.com/jobs/view/4503603191)
-4. **National Lead - Risk** · Bajaj Finserv · Pune
-   Score 74 (Tier 3) · 28h ago · fresh, single source · 35 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4504375677) · [Listing](https://www.linkedin.com/jobs/view/4504375677)
-5. **Senior Specialist, Risk Modeling** · BNY · Pune
-   Score 73 (Tier 3) · 10h ago · verified fresh · Over 200 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4471861543) · [Listing](https://www.linkedin.com/jobs/view/4471861543)
-6. **Quant Model Risk Analyst** · JPMorgan Chase · Mumbai
-   Score 73 (Tier 3) · 17h ago · fresh, single source · Over 200 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4432452093) · [Listing](https://www.linkedin.com/jobs/view/4432452093)
-7. **Assurance - Risk Modeling Services - Origami Risk - Manager** · PwC Acceleration Center India · Bengaluru
-   Score 67 (Tier 3) · 11h ago · verified fresh · 37 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4469771107) · [Listing](https://www.linkedin.com/jobs/view/4469771107)
-8. **Vertical Head - Product Risk** · Aditya Birla Capital · Other India
-   Score 65 (Tier 3) · 10h ago · verified fresh · Over 200 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4463369326) · [Listing](https://www.linkedin.com/jobs/view/4463369326)
-9. **Product Risk Manager | Digital (Position 4)** · Aditya Birla Capital · Other India
-   Score 64 (Tier 3) · 8h ago · verified fresh · 142 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4463374192) · [Listing](https://www.linkedin.com/jobs/view/4463374192)
-10. **Product Risk Manager (Secured)** · Aditya Birla Capital · Other India
-   Score 63 (Tier 3) · 10h ago · verified fresh · 159 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4463367375) · [Listing](https://www.linkedin.com/jobs/view/4463367375)
+10. **Regulatory Capital Risk Sr. Lead Analyst, Senior Vice President** · Citi · Mumbai
+   Score 79 · Tier 2 · 37h ago · recent · 120 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4486918640) · [Listing](https://www.linkedin.com/jobs/view/4486918640)
 
 Coverage: LinkedIn 171/223 queries answered, career portals 1/5, Naukri interaction_required.

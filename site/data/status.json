@@ -120,12 +120,12 @@
   "roles_in_archive": 1065,
   "published": 174,
   "dropped_low_relevance": 891,
-  "qualified_total": 133,
-  "qualified_primary": 11,
+  "qualified_total": 134,
+  "qualified_primary": 9,
   "qualified_secondary": 40,
   "tier1_primary": 0,
-  "tier2_primary": 3,
-  "tier3_primary": 8
+  "tier2_primary": 4,
+  "tier3_primary": 5
  },
  "queries": [
   {
@@ -4518,5 +4518,6 @@
    "ats_ok": 1,
    "observations": 2081
   }
- ]
+ ],
+ "rescored_at": "2026-12-21T06:23:45Z"
 }
