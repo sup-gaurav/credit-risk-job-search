@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 24 Dec 2026, 03:07 IST. Window: last 30 hours. 27 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 15 · Tier 3: 12.
+Scan finished 24 Dec 2026, 08:05 IST. Window: last 30 hours. 18 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 5 · Tier 3: 13.
 
-1. **FSRC-FSRM - QBB-CREDIT RISK MODELLING-STAFF** · EY · Pune
-   Score 89 · Tier 2 · 27h ago · fresh, single source · 114 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4496612296) · [Listing](https://www.linkedin.com/jobs/view/4496612296)
-2. **FS-RISK CONSULTING-FSRM - QBB-CREDIT RISK MODEL DEVELOPMENT-MANAGER** · EY · Kolkata
-   Score 89 · Tier 2 · 28h ago · fresh, single source · 49 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4494824010) · [Listing](https://www.linkedin.com/jobs/view/4494824010)
-3. **FSRC-FSRM - QBB-CREDIT RISK MODELLING-STAFF** · EY · Bengaluru
-   Score 89 · Tier 2 · 28h ago · fresh, single source · 104 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4496602748) · [Listing](https://www.linkedin.com/jobs/view/4496602748)
-4. **FSRC-FSRM - QBB-CREDIT RISK MODELLING-STAFF** · EY · Hyderabad
-   Score 89 · Tier 2 · 29h ago · fresh, single source · 107 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4496620089) · [Listing](https://www.linkedin.com/jobs/view/4496620089)
-5. **FS-RISK CONSULTING-FSRM - QBB-CREDIT RISK MODEL DEVELOPMENT-MANAGER** · EY · Other India
-   Score 89 · Tier 2 · 29h ago · fresh, single source · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4494801962) · [Listing](https://www.linkedin.com/jobs/view/4494801962)
-6. **FS-RISK CONSULTING-FSRM - QBB-CREDIT RISK MODEL DEVELOPMENT-MANAGER** · EY · Bengaluru
-   Score 89 · Tier 2 · 30h ago · fresh, single source · 47 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4494807878) · [Listing](https://www.linkedin.com/jobs/view/4494807878)
-7. **FS-RISK CONSULTING-FSRM - QBB-CREDIT RISK MODEL DEVELOPMENT-MANAGER** · EY · Pune
-   Score 89 · Tier 2 · 30h ago · fresh, single source · 27 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4494808774) · [Listing](https://www.linkedin.com/jobs/view/4494808774)
-8. **FSRC-FSRM - QBB-CREDIT RISK MODELLING-STAFF** · EY · Chennai
-   Score 89 · Tier 2 · 30h ago · fresh, single source · 84 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4496615234) · [Listing](https://www.linkedin.com/jobs/view/4496615234)
-9. **FSRC-FSRM - QBB-CREDIT RISK MODELLING-STAFF** · EY · Other India
-   Score 88 · Tier 2 · 29h ago · fresh, single source · 58 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4496616200) · [Listing](https://www.linkedin.com/jobs/view/4496616200)
-10. **Wholesale Credit Risk Sanctioning - LevFin - AVP** · Barclays · Mumbai
-   Score 83 · Tier 2 · 4h ago · verified fresh · Be among the first 25 applicants
+1. **Model Governance Senior Manager** · Wells Fargo · Bengaluru
+   Score 83 · Tier 2 · 9h ago · verified fresh · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4505976503) · [Listing](https://www.linkedin.com/jobs/view/4505976503)
+2. **Wholesale Credit Risk Sanctioning - LevFin - AVP** · Barclays · Mumbai
+   Score 83 · Tier 2 · 10h ago · verified fresh · Be among the first 25 applicants
    [Apply](https://www.linkedin.com/jobs/view/4503822872) · [Listing](https://www.linkedin.com/jobs/view/4503822872)
+3. **Credit Risk Senior Analyst, Assistant Vice President** · Citi · Mumbai
+   Score 82 · Tier 2 · 4h ago · verified fresh · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4504947182) · [Listing](https://www.linkedin.com/jobs/view/4504947182)
+4. **Risk Management Reporting Analyst, AVP (Hybrid)** · Citi · Mumbai
+   Score 80 · Tier 2 · 9h ago · verified fresh · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4504696911) · [Listing](https://www.linkedin.com/jobs/view/4504696911)
+5. **Risk - Credit Risk - Vice President - Bengaluru** · Goldman Sachs · Bengaluru
+   Score 78 · Tier 2 · 11h ago · verified fresh · 79 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4502452629) · [Listing](https://www.linkedin.com/jobs/view/4502452629)
+6. **EY-Assurance-Staff-FAAS-Quant** · EY · Other India
+   Score 74 · Tier 3 · 10h ago · verified fresh · 137 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4495141996) · [Listing](https://www.linkedin.com/jobs/view/4495141996)
+7. **EY Assurance - Senior - FAAS Quant** · EY · Other India
+   Score 74 · Tier 3 · 10h ago · verified fresh · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4497616941) · [Listing](https://www.linkedin.com/jobs/view/4497616941)
+8. **1984915-Lead Assistant Manager** · EXL Service · Delhi NCR
+   Score 74 · Tier 3 · 15h ago · fresh, single source · 139 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4462928487) · [Listing](https://www.linkedin.com/jobs/view/4462928487)
+9. **Stress Testing – Retail / Wholesale Credit Risk- Consultant /Assistant Manager** · KPMG · Bengaluru
+   Score 74 · Tier 3 · 16h ago · fresh, single source · 69 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4505936279) · [Listing](https://www.linkedin.com/jobs/view/4505936279)
+10. **Stress Testing Delivery and Regulatory Reporting - Consultant/Assistant Manager** · KPMG · Bengaluru
+   Score 73 · Tier 3 · 16h ago · fresh, single source · 66 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4505923540) · [Listing](https://www.linkedin.com/jobs/view/4505923540)
 
-Coverage: LinkedIn 182/214 queries answered, career portals 100/137, Naukri interaction_required.
+Coverage: LinkedIn 186/214 queries answered, career portals 99/137, Naukri interaction_required.
