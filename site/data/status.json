@@ -1,54 +1,52 @@
 {
  "schema": 1,
  "state": "complete",
- "started": "2026-12-24T13:17:26Z",
- "finished": "2026-12-24T13:18:22Z",
- "duration_seconds": 56,
+ "started": "2026-12-24T21:01:30Z",
+ "finished": "2026-12-24T21:09:38Z",
+ "duration_seconds": 488,
  "trigger": "schedule",
- "run_id": "51578641351",
- "run_url": "https://github.com/sup-gaurav/credit-risk-job-search/actions/runs/51578641351",
+ "run_id": "51649165413",
+ "run_url": "https://github.com/sup-gaurav/credit-risk-job-search/actions/runs/51649165413",
  "secondary_window_used": false,
  "phases": [
   {
    "id": 1,
    "name": "LinkedIn company scans",
    "state": "partial",
-   "started": "2026-12-24T13:17:26Z",
+   "started": "2026-12-24T21:01:30Z",
    "seconds": 0.0,
    "queries": 190,
-   "completed": 132,
+   "completed": 169,
    "window_hours": 30,
    "company_filter": 91,
    "keyword_fallback": 99,
-   "attempted": 150,
+   "attempted": 190,
    "outcomes": {
-    "ok": 132,
-    "throttled": 18,
-    "skipped_throttled": 40
+    "ok": 169,
+    "throttled": 21
    }
   },
   {
    "id": 2,
    "name": "LinkedIn skill searches",
    "state": "partial",
-   "started": "2026-12-24T13:17:26Z",
+   "started": "2026-12-24T21:01:30Z",
    "seconds": 0.0,
    "queries": 24,
-   "completed": 9,
+   "completed": 21,
    "window_hours": 30,
-   "attempted": 13,
+   "attempted": 24,
    "outcomes": {
-    "throttled": 4,
-    "ok": 9,
-    "skipped_throttled": 11
+    "ok": 21,
+    "throttled": 3
    }
   },
   {
    "id": 3,
    "name": "Naukri.com",
    "state": "manual",
-   "started": "2026-12-24T13:17:27Z",
-   "seconds": 0.5,
+   "started": "2026-12-24T21:08:39Z",
+   "seconds": 0.4,
    "source_state": "interaction_required",
    "http": 406,
    "note": "Naukri requires an interactive check for automated search; use the launcher links"
@@ -57,8 +55,8 @@
    "id": 4,
    "name": "Career-portal (ATS) checks",
    "state": "partial",
-   "started": "2026-12-24T13:17:28Z",
-   "seconds": 53.4,
+   "started": "2026-12-24T21:08:39Z",
+   "seconds": 56.1,
    "portals": 137,
    "responded": 98
   },
@@ -66,20 +64,20 @@
    "id": 5,
    "name": "Deduplication, enrichment and ranking",
    "state": "partial",
-   "started": "2026-12-24T13:18:21Z",
-   "seconds": 1.0,
-   "unique_roles": 254,
+   "started": "2026-12-24T21:09:35Z",
+   "seconds": 3.1,
+   "unique_roles": 278,
    "descriptions": {
-    "read": 0,
-    "failed": 0,
-    "unread": 14
+    "read": 55,
+    "failed": 1,
+    "unread": 0
    }
   },
   {
    "id": 6,
    "name": "Scoring, top-10 digest and publication",
    "state": "ok",
-   "started": "2026-12-24T13:18:22Z",
+   "started": "2026-12-24T21:09:38Z",
    "seconds": 0.0
   }
  ],
@@ -91,20 +89,20 @@
   },
   "linkedin": {
    "details": {
-    "read": 0,
-    "failed": 0,
-    "unread": 14
+    "read": 55,
+    "failed": 1,
+    "unread": 0
    },
    "id_refresh": {
     "attempted": 0,
     "refreshed": 0
    },
    "queries": 214,
-   "ok": 141,
-   "capped": 63,
-   "throttle_events": 109,
-   "aborted": true,
-   "requests": 634,
+   "ok": 190,
+   "capped": 88,
+   "throttle_events": 148,
+   "aborted": false,
+   "requests": 986,
    "state": "partial"
   },
   "ats": {
@@ -114,18 +112,18 @@
   }
  },
  "funnel": {
-  "irrelevant_titles": 1254,
-  "qualified_primary_before_supplement": 18,
-  "observations": 3586,
-  "roles_in_archive": 1428,
-  "published": 230,
-  "dropped_low_relevance": 1198,
-  "qualified_total": 164,
-  "qualified_primary": 20,
-  "qualified_secondary": 42,
+  "irrelevant_titles": 1743,
+  "qualified_primary_before_supplement": 16,
+  "observations": 5317,
+  "roles_in_archive": 1431,
+  "published": 228,
+  "dropped_low_relevance": 1203,
+  "qualified_total": 159,
+  "qualified_primary": 16,
+  "qualified_secondary": 37,
   "tier1_primary": 0,
   "tier2_primary": 5,
-  "tier3_primary": 15
+  "tier3_primary": 11
  },
  "queries": [
   {
@@ -147,7 +145,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 7,
+   "returned": 3,
    "capped": false
   },
   {
@@ -210,8 +208,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 3,
-   "returned": 11,
+   "pages": 2,
+   "returned": 10,
    "capped": false
   },
   {
@@ -233,7 +231,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 3,
+   "returned": 1,
    "capped": false
   },
   {
@@ -252,7 +250,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 4,
+   "returned": 5,
    "capped": false
   },
   {
@@ -292,8 +290,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 1,
+   "pages": 1,
+   "returned": 0,
    "capped": false
   },
   {
@@ -370,7 +368,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 1,
+   "returned": 4,
    "capped": false
   },
   {
@@ -697,7 +695,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 1,
+   "returned": 2,
    "capped": false
   },
   {
@@ -809,8 +807,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 1,
+   "pages": 1,
+   "returned": 0,
    "capped": false
   },
   {
@@ -936,7 +934,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 1,
+   "returned": 7,
    "capped": false
   },
   {
@@ -954,7 +952,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 1,
+   "returned": 3,
    "capped": false
   },
   {
@@ -991,8 +989,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 7,
+   "pages": 3,
+   "returned": 12,
    "capped": false
   },
   {
@@ -1087,7 +1085,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 5,
-   "returned": 44,
+   "returned": 50,
    "capped": true
   },
   {
@@ -1105,8 +1103,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 2,
+   "pages": 1,
+   "returned": 0,
    "capped": false
   },
   {
@@ -1125,8 +1123,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 4,
+   "pages": 3,
+   "returned": 11,
    "capped": false
   },
   {
@@ -1257,10 +1255,8 @@
    "employer_id": "equal-experts",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C59",
@@ -1310,8 +1306,10 @@
    "employer_id": "exl",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 7,
+   "capped": false
   },
   {
    "id": "C62",
@@ -1369,8 +1367,10 @@
    "employer_id": "fractal",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 1,
+   "capped": false
   },
   {
    "id": "C65",
@@ -1420,10 +1420,8 @@
    "employer_id": "acuity",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C68",
@@ -1510,8 +1508,10 @@
    "employer_id": "oracle",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C74",
@@ -1613,10 +1613,8 @@
    "employer_id": "coupa",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C81",
@@ -1703,10 +1701,8 @@
    "employer_id": "harvey",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C87",
@@ -1761,10 +1757,8 @@
    "employer_id": "databricks",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C91",
@@ -1806,10 +1800,8 @@
    "employer_id": "elastic",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C94",
@@ -1896,10 +1888,8 @@
    "employer_id": "appian",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C100",
@@ -1926,10 +1916,8 @@
    "employer_id": "gitlab",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C102",
@@ -1971,10 +1959,8 @@
    "employer_id": "starburst",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C105",
@@ -1986,8 +1972,10 @@
    "employer_id": "neo4j",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C106",
@@ -2117,8 +2105,10 @@
    "employer_id": "project44",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C115",
@@ -2158,10 +2148,8 @@
    "employer_id": "observe-ai",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C118",
@@ -2203,10 +2191,8 @@
    "employer_id": "ping-identity",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C121",
@@ -2317,8 +2303,10 @@
    "employer_id": "experian",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C128",
@@ -2431,8 +2419,10 @@
    "employer_id": "india-ratings",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C134",
@@ -2452,8 +2442,8 @@
    "set": null,
    "window_hours": 30,
    "state": "ok",
-   "pages": 2,
-   "returned": 2,
+   "pages": 1,
+   "returned": 0,
    "capped": false
   },
   {
@@ -2481,10 +2471,8 @@
    "employer_id": "alphasense",
    "set": null,
    "window_hours": 30,
-   "state": "ok",
-   "pages": 5,
-   "returned": 50,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "C137",
@@ -2501,7 +2489,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 2,
-   "returned": 1,
+   "returned": 2,
    "capped": false
   },
   {
@@ -2533,8 +2521,10 @@
    "employer_id": "adyen",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C140",
@@ -2561,8 +2551,10 @@
    "employer_id": "payoneer",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C142",
@@ -2587,8 +2579,10 @@
    "employer_id": "airwallex",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C144",
@@ -2600,8 +2594,10 @@
    "employer_id": "nium",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C145",
@@ -2613,8 +2609,10 @@
    "employer_id": "grab",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C146",
@@ -2683,8 +2681,10 @@
    "employer_id": "bharatpe",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C150",
@@ -2699,8 +2699,10 @@
    "employer_id": "razorpay",
    "set": null,
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C151",
@@ -2716,8 +2718,10 @@
    "employer_id": "cred",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C152",
@@ -2733,8 +2737,10 @@
    "employer_id": "payu",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C153",
@@ -2750,8 +2756,10 @@
    "employer_id": "credit-saison-india",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C154",
@@ -2766,8 +2774,10 @@
    "employer_id": "lendingkart",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C155",
@@ -2783,8 +2793,10 @@
    "employer_id": "capital-float",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C156",
@@ -2799,8 +2811,10 @@
    "employer_id": "moneytap",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C157",
@@ -2817,8 +2831,10 @@
    "employer_id": "earlysalary",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C158",
@@ -2833,8 +2849,10 @@
    "employer_id": "kreditbee",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C159",
@@ -2846,8 +2864,10 @@
    "employer_id": "oaknorth",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C160",
@@ -2859,7 +2879,7 @@
    "employer_id": "groww",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -2872,7 +2892,7 @@
    "employer_id": "highradius",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -2885,8 +2905,10 @@
    "employer_id": "oportun",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C163",
@@ -2898,8 +2920,10 @@
    "employer_id": "tala",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C164",
@@ -2911,7 +2935,7 @@
    "employer_id": "bureau-id",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -2924,8 +2948,10 @@
    "employer_id": "oscilar",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C166",
@@ -2937,8 +2963,10 @@
    "employer_id": "sardine",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C167",
@@ -2950,8 +2978,10 @@
    "employer_id": "novo",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C168",
@@ -2963,8 +2993,10 @@
    "employer_id": "bitgo",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C169",
@@ -2976,8 +3008,10 @@
    "employer_id": "falconx",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C170",
@@ -2989,7 +3023,7 @@
    "employer_id": "xendit",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -3002,8 +3036,10 @@
    "employer_id": "globalization-partners",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C172",
@@ -3015,8 +3051,10 @@
    "employer_id": "jupiter",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C173",
@@ -3028,8 +3066,10 @@
    "employer_id": "fi-money",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C174",
@@ -3046,8 +3086,10 @@
    "employer_id": "niyo",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C175",
@@ -3062,8 +3104,10 @@
    "employer_id": "blackrock",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 1,
+   "capped": false
   },
   {
    "id": "C176",
@@ -3080,8 +3124,10 @@
    "employer_id": "fidelity",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 1,
+   "capped": false
   },
   {
    "id": "C177",
@@ -3100,8 +3146,10 @@
    "employer_id": "state-street",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 2,
+   "returned": 4,
+   "capped": false
   },
   {
    "id": "C178",
@@ -3120,8 +3168,10 @@
    "employer_id": "northern-trust",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "C179",
@@ -3133,8 +3183,10 @@
    "employer_id": "sun-life-financial",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C180",
@@ -3146,8 +3198,10 @@
    "employer_id": "ameriprise-financial",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C181",
@@ -3159,8 +3213,10 @@
    "employer_id": "voya-financial",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C182",
@@ -3172,7 +3228,7 @@
    "employer_id": "manulife",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -3185,8 +3241,10 @@
    "employer_id": "aqr",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C184",
@@ -3198,8 +3256,10 @@
    "employer_id": "point72",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C185",
@@ -3211,8 +3271,10 @@
    "employer_id": "tower-research-capital",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C186",
@@ -3224,8 +3286,10 @@
    "employer_id": "worldquant",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C187",
@@ -3237,8 +3301,10 @@
    "employer_id": "imc-trading",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C188",
@@ -3250,8 +3316,10 @@
    "employer_id": "jump-trading",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C189",
@@ -3263,8 +3331,10 @@
    "employer_id": "juniper-square",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 50,
+   "capped": true
   },
   {
    "id": "C190",
@@ -3283,8 +3353,10 @@
    "employer_id": "icici-prudential",
    "set": null,
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 1,
+   "returned": 0,
+   "capped": false
   },
   {
    "id": "S01a",
@@ -3295,8 +3367,10 @@
    "employer_id": null,
    "set": "Core credit risk",
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 7,
+   "returned": 53,
+   "capped": false
   },
   {
    "id": "S01b",
@@ -3307,8 +3381,10 @@
    "employer_id": null,
    "set": "Core credit risk",
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 32,
+   "capped": false
   },
   {
    "id": "S01c",
@@ -3320,8 +3396,8 @@
    "set": "Core credit risk",
    "window_hours": 30,
    "state": "ok",
-   "pages": 3,
-   "returned": 16,
+   "pages": 4,
+   "returned": 24,
    "capped": false
   },
   {
@@ -3334,8 +3410,8 @@
    "set": "Core credit risk",
    "window_hours": 30,
    "state": "ok",
-   "pages": 5,
-   "returned": 35,
+   "pages": 4,
+   "returned": 27,
    "capped": false
   },
   {
@@ -3362,8 +3438,8 @@
    "set": "Core credit risk",
    "window_hours": 30,
    "state": "ok",
-   "pages": 5,
-   "returned": 31,
+   "pages": 6,
+   "returned": 41,
    "capped": false
   },
   {
@@ -3375,8 +3451,10 @@
    "employer_id": null,
    "set": "Core credit risk",
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 5,
+   "returned": 36,
+   "capped": false
   },
   {
    "id": "S02c",
@@ -3389,7 +3467,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 3,
-   "returned": 11,
+   "returned": 13,
    "capped": false
   },
   {
@@ -3402,8 +3480,8 @@
    "set": "Core credit risk",
    "window_hours": 30,
    "state": "ok",
-   "pages": 4,
-   "returned": 29,
+   "pages": 6,
+   "returned": 41,
    "capped": false
   },
   {
@@ -3416,8 +3494,8 @@
    "set": "Core credit risk",
    "window_hours": 30,
    "state": "ok",
-   "pages": 3,
-   "returned": 12,
+   "pages": 2,
+   "returned": 8,
    "capped": false
   },
   {
@@ -3431,7 +3509,7 @@
    "window_hours": 30,
    "state": "ok",
    "pages": 6,
-   "returned": 49,
+   "returned": 45,
    "capped": false
   },
   {
@@ -3443,10 +3521,8 @@
    "employer_id": null,
    "set": "Core credit risk",
    "window_hours": 30,
-   "state": "ok",
-   "pages": 8,
-   "returned": 80,
-   "capped": true
+   "state": "throttled",
+   "returned": 0
   },
   {
    "id": "S05",
@@ -3457,8 +3533,10 @@
    "employer_id": null,
    "set": "Core credit risk",
    "window_hours": 30,
-   "state": "throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S16",
@@ -3469,8 +3547,10 @@
    "employer_id": null,
    "set": "Core credit risk",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 70,
+   "capped": false
   },
   {
    "id": "S06",
@@ -3481,8 +3561,10 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S07",
@@ -3493,8 +3575,10 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S08",
@@ -3505,8 +3589,10 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S09",
@@ -3517,7 +3603,7 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -3529,8 +3615,10 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S11",
@@ -3541,8 +3629,10 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S12",
@@ -3553,8 +3643,10 @@
    "employer_id": null,
    "set": "Technical skills",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S13",
@@ -3565,7 +3657,7 @@
    "employer_id": null,
    "set": "Functional areas",
    "window_hours": 30,
-   "state": "skipped_throttled",
+   "state": "throttled",
    "returned": 0
   },
   {
@@ -3577,8 +3669,10 @@
    "employer_id": null,
    "set": "Functional areas",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   },
   {
    "id": "S15",
@@ -3589,8 +3683,10 @@
    "employer_id": null,
    "set": "Functional areas",
    "window_hours": 30,
-   "state": "skipped_throttled",
-   "returned": 0
+   "state": "ok",
+   "pages": 8,
+   "returned": 80,
+   "capped": true
   }
  ],
  "ats": {
@@ -3606,7 +3702,7 @@
   "equal-experts": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "name": "Equal Experts",
    "type": "greenhouse",
    "requests": 1,
@@ -3615,7 +3711,7 @@
   "coupa": {
    "state": "ok",
    "returned": 2,
-   "seconds": 0.7,
+   "seconds": 1.9,
    "name": "Coupa",
    "type": "lever",
    "requests": 1,
@@ -3624,7 +3720,7 @@
   "bosch": {
    "state": "ok",
    "returned": 1,
-   "seconds": 2.8,
+   "seconds": 2.2,
    "name": "Bosch Global Software",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3633,7 +3729,7 @@
   "snowflake": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "name": "Snowflake",
    "type": "ashby",
    "requests": 1,
@@ -3668,7 +3764,7 @@
   "bny": {
    "state": "ok",
    "returned": 6,
-   "seconds": 3.5,
+   "seconds": 4.3,
    "name": "BNY",
    "type": "oracle",
    "requests": 6,
@@ -3677,7 +3773,7 @@
   "valtech": {
    "state": "ok",
    "returned": 1,
-   "seconds": 0.3,
+   "seconds": 0.4,
    "name": "Valtech",
    "type": "greenhouse",
    "requests": 1,
@@ -3686,7 +3782,7 @@
   "meesho": {
    "state": "ok",
    "returned": 7,
-   "seconds": 0.8,
+   "seconds": 1.3,
    "name": "Meesho",
    "type": "lever",
    "requests": 1,
@@ -3695,7 +3791,7 @@
   "nielseniq": {
    "state": "ok",
    "returned": 10,
-   "seconds": 3.0,
+   "seconds": 2.3,
    "name": "NielsenIQ",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3704,7 +3800,7 @@
   "atlan": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "name": "Atlan",
    "type": "ashby",
    "requests": 1,
@@ -3722,7 +3818,7 @@
   "tata-capital": {
    "state": "ok",
    "returned": 33,
-   "seconds": 3.9,
+   "seconds": 3.4,
    "name": "Tata Capital",
    "type": "oracle",
    "requests": 6,
@@ -3740,7 +3836,7 @@
   "nium": {
    "state": "ok",
    "returned": 2,
-   "seconds": 4.4,
+   "seconds": 0.5,
    "name": "Nium",
    "type": "lever",
    "requests": 1,
@@ -3749,7 +3845,7 @@
   "sutherland": {
    "state": "ok",
    "returned": 2,
-   "seconds": 3.5,
+   "seconds": 2.7,
    "name": "Sutherland",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3776,7 +3872,7 @@
   "kpmg": {
    "state": "ok",
    "returned": 4,
-   "seconds": 3.2,
+   "seconds": 3.6,
    "name": "KPMG",
    "type": "oracle",
    "requests": 6,
@@ -3803,7 +3899,7 @@
   "avery-dennison": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.3,
    "name": "Avery Dennison",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3830,7 +3926,7 @@
   "oracle": {
    "state": "ok",
    "returned": 7,
-   "seconds": 10.2,
+   "seconds": 5.1,
    "name": "Oracle",
    "type": "oracle",
    "requests": 6,
@@ -3839,7 +3935,7 @@
   "celonis": {
    "state": "ok",
    "returned": 2,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "name": "Celonis",
    "type": "greenhouse",
    "requests": 1,
@@ -3857,7 +3953,7 @@
   "continental": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.3,
+   "seconds": 2.4,
    "name": "Continental",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3884,7 +3980,7 @@
   "sigmoid": {
    "state": "ok",
    "returned": 12,
-   "seconds": 0.1,
+   "seconds": 0.0,
    "name": "Sigmoid",
    "type": "greenhouse",
    "requests": 1,
@@ -3947,7 +4043,7 @@
   "wise": {
    "state": "ok",
    "returned": 2,
-   "seconds": 2.0,
+   "seconds": 1.3,
    "name": "Wise",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3974,7 +4070,7 @@
   "datadog": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "name": "Datadog",
    "type": "greenhouse",
    "requests": 1,
@@ -3983,7 +4079,7 @@
   "grab": {
    "state": "ok",
    "returned": 1,
-   "seconds": 1.0,
+   "seconds": 1.6,
    "name": "Grab",
    "type": "smartrecruiters",
    "requests": 3,
@@ -3992,7 +4088,7 @@
   "openai": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "name": "OpenAI",
    "type": "ashby",
    "requests": 1,
@@ -4019,7 +4115,7 @@
   "lendingkart": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.2,
+   "seconds": 1.0,
    "name": "Lendingkart",
    "type": "smartrecruiters",
    "requests": 3,
@@ -4028,7 +4124,7 @@
   "airwallex": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.3,
+   "seconds": 0.1,
    "name": "Airwallex",
    "type": "ashby",
    "requests": 1,
@@ -4046,7 +4142,7 @@
   "elastic": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "name": "Elastic",
    "type": "greenhouse",
    "requests": 1,
@@ -4055,7 +4151,7 @@
   "oaknorth": {
    "state": "ok",
    "returned": 4,
-   "seconds": 0.1,
+   "seconds": 0.0,
    "name": "OakNorth",
    "type": "ashby",
    "requests": 1,
@@ -4072,7 +4168,7 @@
   "okta": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.6,
+   "seconds": 0.5,
    "name": "Okta",
    "type": "greenhouse",
    "requests": 1,
@@ -4098,7 +4194,7 @@
   "rubrik": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.0,
+   "seconds": 0.9,
    "name": "Rubrik",
    "type": "greenhouse",
    "requests": 1,
@@ -4107,7 +4203,7 @@
   "oscilar": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.7,
+   "seconds": 0.8,
    "name": "Oscilar",
    "type": "ashby",
    "requests": 1,
@@ -4124,7 +4220,7 @@
   "zscaler": {
    "state": "ok",
    "returned": 1,
-   "seconds": 1.3,
+   "seconds": 1.1,
    "name": "Zscaler",
    "type": "greenhouse",
    "requests": 1,
@@ -4150,7 +4246,7 @@
   "pure-storage": {
    "state": "ok",
    "returned": 2,
-   "seconds": 1.4,
+   "seconds": 1.5,
    "name": "Pure Storage",
    "type": "greenhouse",
    "requests": 1,
@@ -4159,7 +4255,7 @@
   "novo": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.0,
+   "seconds": 1.2,
    "name": "Novo",
    "type": "ashby",
    "requests": 1,
@@ -4176,7 +4272,7 @@
   "commvault": {
    "state": "ok",
    "returned": 1,
-   "seconds": 1.2,
+   "seconds": 1.3,
    "name": "Commvault",
    "type": "greenhouse",
    "requests": 1,
@@ -4185,7 +4281,7 @@
   "juniper-square": {
    "state": "ok",
    "returned": 0,
-   "seconds": 0.9,
+   "seconds": 1.2,
    "name": "Juniper Square",
    "type": "ashby",
    "requests": 1,
@@ -4202,7 +4298,7 @@
   "appian": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.2,
+   "seconds": 1.4,
    "name": "Appian",
    "type": "greenhouse",
    "requests": 1,
@@ -4219,7 +4315,7 @@
   "fivetran": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.5,
+   "seconds": 1.7,
    "name": "Fivetran",
    "type": "greenhouse",
    "requests": 1,
@@ -4236,7 +4332,7 @@
   "gitlab": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.4,
+   "seconds": 2.0,
    "name": "GitLab",
    "type": "greenhouse",
    "requests": 1,
@@ -4253,7 +4349,7 @@
   "new-relic": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.6,
+   "seconds": 2.1,
    "name": "New Relic",
    "type": "greenhouse",
    "requests": 1,
@@ -4270,7 +4366,7 @@
   "singlestore": {
    "state": "ok",
    "returned": 0,
-   "seconds": 1.7,
+   "seconds": 2.1,
    "name": "SingleStore",
    "type": "greenhouse",
    "requests": 1,
@@ -4287,7 +4383,7 @@
   "starburst": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.1,
+   "seconds": 2.2,
    "name": "Starburst",
    "type": "greenhouse",
    "requests": 1,
@@ -4304,7 +4400,7 @@
   "neo4j": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.3,
    "name": "Neo4j",
    "type": "greenhouse",
    "requests": 1,
@@ -4321,7 +4417,7 @@
   "druva": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.7,
    "name": "Druva",
    "type": "greenhouse",
    "requests": 1,
@@ -4338,7 +4434,7 @@
   "inmobi": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.6,
    "name": "InMobi",
    "type": "greenhouse",
    "requests": 1,
@@ -4355,7 +4451,7 @@
   "agoda": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.6,
+   "seconds": 2.8,
    "name": "Agoda",
    "type": "greenhouse",
    "requests": 1,
@@ -4372,7 +4468,7 @@
   "airbnb": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.5,
+   "seconds": 2.6,
    "name": "Airbnb",
    "type": "greenhouse",
    "requests": 1,
@@ -4389,7 +4485,7 @@
   "twilio": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.5,
+   "seconds": 2.7,
    "name": "Twilio",
    "type": "greenhouse",
    "requests": 1,
@@ -4406,7 +4502,7 @@
   "zuora": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.7,
    "name": "Zuora",
    "type": "greenhouse",
    "requests": 1,
@@ -4423,7 +4519,7 @@
   "flexport": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.9,
    "name": "Flexport",
    "type": "greenhouse",
    "requests": 1,
@@ -4440,7 +4536,7 @@
   "fourkites": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.2,
+   "seconds": 2.7,
    "name": "FourKites",
    "type": "greenhouse",
    "requests": 1,
@@ -4457,7 +4553,7 @@
   "project44": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.2,
+   "seconds": 2.7,
    "name": "project44",
    "type": "greenhouse",
    "requests": 1,
@@ -4474,7 +4570,7 @@
   "samsara": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.1,
+   "seconds": 2.9,
    "name": "Samsara",
    "type": "greenhouse",
    "requests": 1,
@@ -4491,7 +4587,7 @@
   "taboola": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.0,
+   "seconds": 2.5,
    "name": "Taboola",
    "type": "greenhouse",
    "requests": 1,
@@ -4508,7 +4604,7 @@
   "observe-ai": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.1,
+   "seconds": 2.6,
    "name": "Observe.AI",
    "type": "greenhouse",
    "requests": 1,
@@ -4525,7 +4621,7 @@
   "launchdarkly": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.2,
+   "seconds": 2.6,
    "name": "LaunchDarkly",
    "type": "greenhouse",
    "requests": 1,
@@ -4542,7 +4638,7 @@
   "mixpanel": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.0,
+   "seconds": 2.7,
    "name": "Mixpanel",
    "type": "greenhouse",
    "requests": 1,
@@ -4559,7 +4655,7 @@
   "ping-identity": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.2,
+   "seconds": 2.6,
    "name": "Ping Identity",
    "type": "greenhouse",
    "requests": 1,
@@ -4576,7 +4672,7 @@
   "fastly": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.3,
+   "seconds": 2.7,
    "name": "Fastly",
    "type": "greenhouse",
    "requests": 1,
@@ -4593,7 +4689,7 @@
   "figma": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.2,
+   "seconds": 2.6,
    "name": "Figma",
    "type": "greenhouse",
    "requests": 1,
@@ -4602,7 +4698,7 @@
   "duolingo": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.3,
+   "seconds": 2.2,
    "name": "Duolingo",
    "type": "greenhouse",
    "requests": 1,
@@ -4620,7 +4716,7 @@
   "anthropic": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.6,
    "name": "Anthropic",
    "type": "greenhouse",
    "requests": 1,
@@ -4629,7 +4725,7 @@
   "alphasense": {
    "state": "ok",
    "returned": 1,
-   "seconds": 2.2,
+   "seconds": 2.4,
    "name": "AlphaSense",
    "type": "greenhouse",
    "requests": 1,
@@ -4638,7 +4734,7 @@
   "stripe": {
    "state": "ok",
    "returned": 4,
-   "seconds": 2.3,
+   "seconds": 2.5,
    "name": "Stripe",
    "type": "greenhouse",
    "requests": 1,
@@ -4647,7 +4743,7 @@
   "adyen": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.1,
+   "seconds": 2.3,
    "name": "Adyen",
    "type": "greenhouse",
    "requests": 1,
@@ -4656,7 +4752,7 @@
   "payoneer": {
    "state": "ok",
    "returned": 2,
-   "seconds": 2.2,
+   "seconds": 2.4,
    "name": "Payoneer",
    "type": "greenhouse",
    "requests": 1,
@@ -4665,7 +4761,7 @@
   "coinbase": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.3,
+   "seconds": 2.5,
    "name": "Coinbase",
    "type": "greenhouse",
    "requests": 1,
@@ -4673,8 +4769,8 @@
   },
   "toast": {
    "state": "ok",
-   "returned": 0,
-   "seconds": 2.3,
+   "returned": 1,
+   "seconds": 2.6,
    "name": "Toast",
    "type": "greenhouse",
    "requests": 1,
@@ -4683,7 +4779,7 @@
   "razorpay": {
    "state": "ok",
    "returned": 1,
-   "seconds": 2.1,
+   "seconds": 2.5,
    "name": "Razorpay",
    "type": "greenhouse",
    "requests": 1,
@@ -4692,7 +4788,7 @@
   "groww": {
    "state": "ok",
    "returned": 1,
-   "seconds": 2.4,
+   "seconds": 2.3,
    "name": "Groww",
    "type": "greenhouse",
    "requests": 1,
@@ -4701,7 +4797,7 @@
   "highradius": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.3,
+   "seconds": 2.5,
    "name": "HighRadius",
    "type": "greenhouse",
    "requests": 1,
@@ -4719,7 +4815,7 @@
   "bitgo": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.8,
    "name": "BitGo",
    "type": "greenhouse",
    "requests": 1,
@@ -4728,7 +4824,7 @@
   "falconx": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.4,
+   "seconds": 2.8,
    "name": "FalconX",
    "type": "greenhouse",
    "requests": 1,
@@ -4737,7 +4833,7 @@
   "xendit": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.5,
+   "seconds": 2.8,
    "name": "Xendit",
    "type": "greenhouse",
    "requests": 1,
@@ -4746,7 +4842,7 @@
   "globalization-partners": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.5,
+   "seconds": 2.8,
    "name": "Globalization Partners",
    "type": "greenhouse",
    "requests": 1,
@@ -4755,7 +4851,7 @@
   "aqr": {
    "state": "ok",
    "returned": 3,
-   "seconds": 2.5,
+   "seconds": 2.8,
    "name": "AQR Capital",
    "type": "greenhouse",
    "requests": 1,
@@ -4764,7 +4860,7 @@
   "point72": {
    "state": "ok",
    "returned": 3,
-   "seconds": 2.4,
+   "seconds": 3.0,
    "name": "Point72",
    "type": "greenhouse",
    "requests": 1,
@@ -4773,7 +4869,7 @@
   "tower-research-capital": {
    "state": "ok",
    "returned": 3,
-   "seconds": 2.1,
+   "seconds": 2.8,
    "name": "Tower Research Capital",
    "type": "greenhouse",
    "requests": 1,
@@ -4782,7 +4878,7 @@
   "worldquant": {
    "state": "ok",
    "returned": 2,
-   "seconds": 2.2,
+   "seconds": 2.6,
    "name": "WorldQuant",
    "type": "greenhouse",
    "requests": 1,
@@ -4791,7 +4887,7 @@
   "imc-trading": {
    "state": "ok",
    "returned": 3,
-   "seconds": 2.2,
+   "seconds": 2.7,
    "name": "IMC Trading",
    "type": "greenhouse",
    "requests": 1,
@@ -4800,7 +4896,7 @@
   "jump-trading": {
    "state": "ok",
    "returned": 0,
-   "seconds": 2.2,
+   "seconds": 2.7,
    "name": "Jump Trading",
    "type": "greenhouse",
    "requests": 1,
@@ -4809,17 +4905,6 @@
  },
  "coverage_note": "Counts reflect what public, logged-out sources returned to this runner. A failed, capped or blocked source is a gap, not zero vacancies.",
  "history": [
-  {
-   "started": "2026-12-06T07:14:43Z",
-   "duration_seconds": 3,
-   "trigger": "manual",
-   "qualified_primary": 4,
-   "qualified_secondary": 29,
-   "linkedin_ok": 34,
-   "linkedin_queries": 446,
-   "ats_ok": 1,
-   "observations": 124
-  },
   {
    "started": "2026-12-06T14:08:17Z",
    "duration_seconds": 3,
@@ -5303,6 +5388,17 @@
    "linkedin_queries": 214,
    "ats_ok": 98,
    "observations": 3586
+  },
+  {
+   "started": "2026-12-24T21:01:30Z",
+   "duration_seconds": 488,
+   "trigger": "schedule",
+   "qualified_primary": 16,
+   "qualified_secondary": 37,
+   "linkedin_ok": 190,
+   "linkedin_queries": 214,
+   "ats_ok": 98,
+   "observations": 5317
   }
  ]
 }
