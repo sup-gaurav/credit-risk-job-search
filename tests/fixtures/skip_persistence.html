@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skip persistence browser regression</title>
+<body>
+<pre id="test-result">RUNNING</pre>
+<div id="stage"></div>
+<script>
+// Serve the repository root: python -m http.server 8765 --bind 127.0.0.1
+// Open http://127.0.0.1:8765/tests/fixtures/skip_persistence.html in a browser.
+(async () => {
+  const output = document.querySelector('#test-result');
+  const backupMarks = localStorage.getItem('crjs.marks');
+  const backupFps = localStorage.getItem('crjs.mark_fps');
+  const restore = () => {
+    backupMarks == null ? localStorage.removeItem('crjs.marks') : localStorage.setItem('crjs.marks', backupMarks);
+    backupFps == null ? localStorage.removeItem('crjs.mark_fps') : localStorage.setItem('crjs.mark_fps', backupFps);
+  };
+  window.addEventListener('error', e => { output.textContent = 'FAIL: ' + e.message; restore(); });
+
+  const cfg = await (await fetch('../../site/data/config.json')).json();
+  const status = {state: 'complete', finished: new Date().toISOString(), sources: {linkedin: {ok: 1, queries: 1, state: 'ok'}, ats: {ok: 1, configured: 1, state: 'ok'}}, funnel: {}};
+
+  const makeShell = doc => {
+    doc.body.innerHTML = `<a id="skip-link" href="#main">Skip</a>
+      <div id="scan-state"></div><button id="btn-refresh"><span></span><span>Refresh</span></button>
+      <button id="btn-theme"></button><nav id="tabs"></nav><main id="main"></main>
+      <dialog id="drawer"></dialog><dialog id="modal"></dialog><div id="toast"></div>`;
+  };
+
+  async function mountApp(jobs) {
+    const stage = document.querySelector('#stage');
+    stage.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.style.width = '1200px';
+    iframe.style.height = '800px';
+    stage.appendChild(iframe);
+    const win = iframe.contentWindow, doc = iframe.contentDocument;
+    doc.open(); doc.write('<!doctype html><html><meta charset="utf-8"><body></body></html>'); doc.close();
+    makeShell(doc);
+    win.fetch = async url => ({
+      ok: true,
+      json: async () => String(url).includes('config.json') ? cfg : String(url).includes('status.json') ? status : String(url).includes('jobs.json') ? {jobs} : {workflow_runs: []},
+    });
+    const script = doc.createElement('script');
+    script.src = '../../site/app.js';
+    await new Promise((resolve, reject) => { script.onload = resolve; script.onerror = reject; doc.body.appendChild(script); });
+    for (let i = 0; i < 120 && !doc.querySelector('[data-testid="table-roles"], [data-testid="empty-roles"]'); i++) {
+      await new Promise(r => setTimeout(r, 15));
+    }
+    return {win, doc};
+  }
+
+  try {
+    localStorage.removeItem('crjs.marks');
+    localStorage.removeItem('crjs.mark_fps');
+    const now = new Date();
+    const hoursAgo = h => new Date(now.getTime() - h * 3600e3).toISOString();
+    const baseScore = total => ({base: total, cap: 100, role: 35, skills: 25, employer: 15, seniority: 10, location: 5});
+
+    const jobsV1 = [
+      {
+        id: 'job-top-1', role_key: 'barclays|vp credit risk modeling', alt_ids: [],
+        title: 'VP Credit Risk Modeling', company: 'Barclays', location: 'Bengaluru, India',
+        city: 'Bengaluru', cities: ['Bengaluru', 'Mumbai'], city_group: 'primary', platforms: ['linkedin'],
+        posted_at: hoursAgo(2), posted_text: '2 hours ago', first_seen: hoursAgo(2),
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/900001?trk=foo', via: []}],
+        score: baseScore(92), matched: {}, excluded: null, closed: false, reposted: false,
+      },
+      {
+        id: 'job-table-2', role_key: 'citi|credit risk governance vp', alt_ids: [],
+        title: 'Credit Risk Governance VP', company: 'Citi', location: 'Mumbai, India',
+        city: 'Mumbai', cities: ['Mumbai'], city_group: 'primary', platforms: ['linkedin'],
+        posted_at: hoursAgo(4), posted_text: '4 hours ago', first_seen: hoursAgo(4),
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/900002', via: []}],
+        score: baseScore(88), matched: {}, excluded: null, closed: false, reposted: false,
+      },
+      {
+        id: 'job-url-3', role_key: 'hsbc|credit risk analytics manager', alt_ids: [],
+        title: 'Credit Risk Analytics Manager', company: 'HSBC', location: 'Pune, India',
+        city: 'Pune', cities: ['Pune'], city_group: 'primary', platforms: ['linkedin'],
+        posted_at: hoursAgo(6), posted_text: '6 hours ago', first_seen: hoursAgo(6),
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/900003?utm_source=test', via: []}],
+        score: baseScore(82), matched: {}, excluded: null, closed: false, reposted: false,
+      },
+      {
+        id: 'job-repost-4', role_key: 'gs|credit risk vp', alt_ids: [],
+        title: 'Credit Risk VP', company: 'Goldman Sachs', location: 'Bengaluru, India',
+        city: 'Bengaluru', cities: ['Bengaluru'], city_group: 'primary', platforms: ['linkedin'],
+        posted_at: hoursAgo(1), posted_text: '1 hour ago', first_seen: hoursAgo(1),
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/900004', via: []}],
+        score: baseScore(90), matched: {}, excluded: null, closed: false, reposted: true,
+        original_posted_at: hoursAgo(160),
+      },
+      {
+        id: 'job-fresh-5', role_key: 'jpm|model risk director', alt_ids: [],
+        title: 'Model Risk Director', company: 'JPMorgan Chase', location: 'Mumbai, India',
+        city: 'Mumbai', cities: ['Mumbai'], city_group: 'primary', platforms: ['linkedin'],
+        posted_at: hoursAgo(3), posted_text: '3 hours ago', first_seen: hoursAgo(3),
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/900005', via: []}],
+        score: baseScore(85), matched: {}, excluded: null, closed: false, reposted: false,
+      },
+    ];
+
+    let count = 0;
+    const assert = (val, msg) => { if (!val) throw Error(msg); count++; };
+
+    // Phase 1: Initial load + hideReposts default + quick Skip + dropdown Skip
+    let app = await mountApp(jobsV1);
+    let $ = s => app.doc.querySelector(s);
+    assert($('[data-testid="toggle-hide-reposts"]').checked, 'hideReposts is on by default');
+    assert(!$('[data-testid="row-role-job-repost-4"]'), 'reposted job hidden by default');
+    assert($('[data-testid="row-role-job-top-1"]'), 'top non-reposted job visible');
+    assert($('[data-testid="text-count"]').textContent.includes('4 shown'), '4 non-reposted jobs shown initially');
+
+    // Quick Skip on Top-10 pick 1
+    $('[data-testid="button-skip-pick-1"]').click();
+    assert(!$('[data-testid="row-role-job-top-1"]'), 'quick Skip hides job from table immediately');
+    assert(!$('[data-testid="pick-1"]').textContent.includes('VP Credit Risk Modeling'), 'quick Skip removes job from Top 10 immediately');
+    assert($('[data-testid="text-count"]').textContent.includes('1 skipped/applied hidden'), 'hidden skipped count shown');
+
+    // Table dropdown Skip on job-table-2
+    const sel2 = $('[data-testid="select-mark-job-table-2"]');
+    sel2.value = 'skip'; sel2.dispatchEvent(new app.win.Event('change', {bubbles: true}));
+    assert(!$('[data-testid="row-role-job-table-2"]'), 'dropdown Skip hides job immediately');
+
+    // Table dropdown Skip on job-url-3
+    const sel3 = $('[data-testid="select-mark-job-url-3"]');
+    sel3.value = 'skip'; sel3.dispatchEvent(new app.win.Event('change', {bubbles: true}));
+    assert(!$('[data-testid="row-role-job-url-3"]'), 'URL-tracked job skipped');
+
+    // Toggle hideReposts off -> repost appears with Repost badge
+    $('[data-testid="toggle-hide-reposts"]').click();
+    assert(!!$('[data-testid="row-role-job-repost-4"]'), 'reposted job appears when hideReposts disabled');
+    assert($('[data-testid="row-role-job-repost-4"]').textContent.includes('Repost'), 'Repost badge shown');
+
+    // Phase 2: Simulated full refresh where skipped jobs change ID (via role_key, alt_ids, and normalized URL)
+    const jobsV2 = [
+      {
+        ...jobsV1[0], id: 'job-top-1-renamed', alt_ids: [],
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/999001', via: []}],
+      },
+      {
+        ...jobsV1[1], id: 'job-table-2-renamed', role_key: 'citi|credit risk governance renamed', alt_ids: ['job-table-2'],
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/999002', via: []}],
+      },
+      {
+        ...jobsV1[2], id: 'job-url-3-renamed', role_key: 'hsbc|completely different role key', alt_ids: [],
+        sources: [{platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/900003/', via: []}],
+      },
+      jobsV1[3],
+      jobsV1[4],
+    ];
+
+    app = await mountApp(jobsV2);
+    $ = s => app.doc.querySelector(s);
+    assert(!$('[data-testid="row-role-job-top-1-renamed"]'), 'skipped job stays hidden across refresh via role_key');
+    assert(!$('[data-testid="row-role-job-table-2-renamed"]'), 'skipped job stays hidden across refresh via alt_ids');
+    assert(!$('[data-testid="row-role-job-url-3-renamed"]'), 'skipped job stays hidden across refresh via normalized URL');
+    assert(!!$('[data-testid="row-role-job-fresh-5"]'), 'unskipped fresh job stays visible after refresh');
+    assert($('[data-testid="text-count"]').textContent.includes('1 shown'), 'only 1 fresh non-reposted unskipped job shown');
+    assert($('[data-testid="text-count"]').textContent.includes('3 skipped/applied hidden'), '3 hidden skipped jobs counted after refresh');
+
+    // Clear filters (via empty-roles state after filtering to nonsense) keeps skipped jobs hidden
+    const q = $('#q');
+    q.value = 'zzznomatch'; q.dispatchEvent(new app.win.Event('input', {bubbles: true}));
+    await new Promise(r => setTimeout(r, 180));
+    assert(!!$('[data-testid="button-clear"]'), 'empty state clear button rendered');
+    $('[data-testid="button-clear"]').click();
+    assert(!$('[data-testid="row-role-job-top-1-renamed"]'), 'Clear filters keeps role_key-skipped job hidden');
+    assert(!$('[data-testid="row-role-job-table-2-renamed"]'), 'Clear filters keeps alt_ids-skipped job hidden');
+    assert(!$('[data-testid="row-role-job-url-3-renamed"]'), 'Clear filters keeps url-skipped job hidden');
+    assert($('[data-testid="toggle-hide-done"]').checked, 'Clear filters preserves hideDone checked');
+    assert($('[data-testid="toggle-india-only"]').checked, 'Clear filters preserves indiaOnly checked');
+    assert(!$('[data-testid="toggle-hide-reposts"]').checked, 'Clear filters clears hideReposts');
+    assert(!!$('[data-testid="row-role-job-repost-4"]'), 'Clear filters shows unskipped repost when hideReposts cleared');
+
+    output.textContent = `PASS: ${count} skip persistence browser assertions`;
+  } catch (err) {
+    output.textContent = 'FAIL: ' + (err.stack || err.message);
+  } finally {
+    restore();
+  }
+})();
+</script>
+</body>
+</html>

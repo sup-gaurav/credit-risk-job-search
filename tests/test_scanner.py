@@ -578,6 +578,151 @@ class PipelineTests(unittest.TestCase):
         digest = json.loads((Path(os.environ["CRJS_DATA_DIR"]) / "digest.json").read_text())
         self.assertEqual(digest["ids"], [])
 
+    def test_multi_city_and_duplicate_url_dedup_with_alt_ids(self):
+        now = common.now_utc()
+        earlier = common.iso(now - timedelta(hours=10))
+        later = common.iso(now - timedelta(hours=2))
+        ey_id_1 = common.stable_id("ey", common.norm_title("Credit Risk Model Development Manager"), "Bengaluru")
+        ey_id_2 = common.stable_id("ey", common.norm_title("Credit Risk Model Development Manager"), "Mumbai")
+        pwc_id_1 = common.stable_id("pwc", common.norm_title("VP Credit Risk Advisory"), "Gurugram")
+        pwc_id_2 = common.stable_id("pwc_ac", common.norm_title("VP Credit Risk Advisory"), "Kolkata")
+        archive = {
+            "jobs": {
+                ey_id_1: {
+                    "id": ey_id_1, "title": "Credit Risk Model Development Manager", "company": "EY",
+                    "location": "Bengaluru, India", "first_seen": earlier, "last_seen": later, "assume_india": True,
+                    "sources": {"linkedin:1001": {"platform": "linkedin", "job_id": "1001", "url": "https://www.linkedin.com/jobs/view/1001",
+                                                  "posted_at": earlier, "precision": "hour", "via": ["S01"]}},
+                },
+                ey_id_2: {
+                    "id": ey_id_2, "title": "Credit Risk Model Development Manager", "company": "EY",
+                    "location": "Mumbai, India", "first_seen": later, "last_seen": later, "assume_india": True,
+                    "sources": {"linkedin:1002": {"platform": "linkedin", "job_id": "1002", "url": "https://www.linkedin.com/jobs/view/1002",
+                                                  "posted_at": later, "precision": "hour", "via": ["S01"]}},
+                },
+                pwc_id_1: {
+                    "id": pwc_id_1, "title": "VP Credit Risk Advisory", "company": "PwC",
+                    "location": "Gurugram, India", "first_seen": earlier, "last_seen": later, "assume_india": True,
+                    "sources": {"linkedin:2001": {"platform": "linkedin", "job_id": "2001", "url": "https://www.linkedin.com/jobs/view/4469771107?trk=abc",
+                                                  "posted_at": earlier, "precision": "hour", "via": ["S01"]}},
+                },
+                pwc_id_2: {
+                    "id": pwc_id_2, "title": "VP Credit Risk Advisory (India)", "company": "PwC Acceleration Center India",
+                    "location": "Kolkata, India", "first_seen": later, "last_seen": later, "assume_india": True,
+                    "sources": {"linkedin:2002": {"platform": "linkedin", "job_id": "2002", "url": "https://www.linkedin.com/jobs/view/4469771107/?utm_source=x",
+                                                  "posted_at": later, "precision": "hour", "via": ["S01"]}},
+                },
+            },
+            "sources": {}, "learned": {}, "history": [],
+        }
+        common.save_json(pipeline.ARCHIVE, archive)
+        args = type("Args", (), {"init": False, "rescore": False, "max_queries": 0, "max_details": 0,
+                                 "no_secondary": True, "ats_only": False, "linkedin_minutes": 1, "detail_minutes": 1,
+                                 "ats_minutes": 1, "employer_start": 0, "employer_end": None, "skill_start": 0,
+                                 "skill_end": None, "linkedin_shard_out": None, "linkedin_shards_in": None})()
+        scan = pipeline.Scan(args)
+        scan.publish(finished=False)
+        out = json.loads((Path(os.environ["CRJS_DATA_DIR"]) / "jobs.json").read_text())["jobs"]
+        ey_jobs = [j for j in out if j["company"] == "EY"]
+        self.assertEqual(len(ey_jobs), 1)
+        self.assertEqual(set(ey_jobs[0]["cities"]), {"Bengaluru", "Mumbai"})
+        self.assertIn(ey_id_2, ey_jobs[0]["alt_ids"])
+        self.assertTrue(ey_jobs[0]["role_key"])
+        pwc_jobs = [j for j in out if "PwC" in j["company"]]
+        self.assertEqual(len(pwc_jobs), 1)
+        self.assertIn(pwc_id_2, pwc_jobs[0]["alt_ids"])
+
+    def test_generic_identical_description_dedup_keeps_distinct_roles(self):
+        now = common.now_utc()
+        ts = common.iso(now - timedelta(hours=4))
+        desc_same = ("Lead Expert Credit VAR model risk management validation for global investment bank portfolios. "
+                     "Develop credit risk stress testing frameworks using Python, SAS, SQL, Basel IRB, PD, LGD and EAD. " * 2)
+        desc_diff = ("Lead Expert IFRS 9 ECL retail credit risk scorecard development and monitoring for APAC portfolios. "
+                     "Strong experience with IFRS 9 impairment, vintage analysis, Python, SQL and logistic regression. " * 2)
+        archive = {
+            "jobs": {
+                "sg1": {"id": "sg1", "title": "Lead Expert", "company": "Societe Generale", "location": "Bengaluru, India",
+                        "generic_candidate": True, "first_seen": ts, "last_seen": ts, "assume_india": True,
+                        "description": desc_same,
+                        "sources": {"linkedin:3001": {"platform": "linkedin", "job_id": "3001", "url": "https://www.linkedin.com/jobs/view/3001", "posted_at": ts, "precision": "hour", "via": ["C01"]}}},
+                "sg2": {"id": "sg2", "title": "Lead Expert", "company": "Societe Generale", "location": "Chennai, India",
+                        "generic_candidate": True, "first_seen": ts, "last_seen": ts, "assume_india": True,
+                        "description": desc_same,
+                        "sources": {"linkedin:3002": {"platform": "linkedin", "job_id": "3002", "url": "https://www.linkedin.com/jobs/view/3002", "posted_at": ts, "precision": "hour", "via": ["C01"]}}},
+                "sg3": {"id": "sg3", "title": "Lead Expert", "company": "Societe Generale", "location": "Bengaluru, India",
+                        "generic_candidate": True, "first_seen": ts, "last_seen": ts, "assume_india": True,
+                        "description": desc_diff,
+                        "sources": {"linkedin:3003": {"platform": "linkedin", "job_id": "3003", "url": "https://www.linkedin.com/jobs/view/3003", "posted_at": ts, "precision": "hour", "via": ["C01"]}}},
+            },
+            "sources": {}, "learned": {}, "history": [],
+        }
+        common.save_json(pipeline.ARCHIVE, archive)
+        args = type("Args", (), {"init": False, "rescore": False, "max_queries": 0, "max_details": 0,
+                                 "no_secondary": True, "ats_only": False, "linkedin_minutes": 1, "detail_minutes": 1,
+                                 "ats_minutes": 1, "employer_start": 0, "employer_end": None, "skill_start": 0,
+                                 "skill_end": None, "linkedin_shard_out": None, "linkedin_shards_in": None})()
+        scan = pipeline.Scan(args)
+        scan.publish(finished=False)
+        out = json.loads((Path(os.environ["CRJS_DATA_DIR"]) / "jobs.json").read_text())["jobs"]
+        sg_jobs = [j for j in out if j["company"] == "Societe Generale" and j["title"] == "Lead Expert"]
+        self.assertEqual(len(sg_jobs), 2)
+        merged = next(j for j in sg_jobs if "sg2" in j["alt_ids"])
+        self.assertEqual(set(merged["cities"]), {"Bengaluru", "Chennai"})
+
+    def test_linkedin_repost_keeps_original_date_and_flags_reposted(self):
+        now = common.now_utc()
+        old_dt = common.iso(now - timedelta(days=6))
+        new_dt = common.iso(now - timedelta(hours=3))
+        archive = {
+            "jobs": {
+                "gs1": {"id": "gs1", "title": "Risk - Credit Risk - Vice President - Bengaluru", "company": "Goldman Sachs",
+                        "location": "Bengaluru, India", "first_seen": old_dt, "last_seen": new_dt, "assume_india": True,
+                        "sources": {
+                            "linkedin:4001": {"platform": "linkedin", "job_id": "4001", "url": "https://www.linkedin.com/jobs/view/4001", "posted_at": old_dt, "precision": "hour", "via": ["C01"]},
+                            "linkedin:4002": {"platform": "linkedin", "job_id": "4002", "url": "https://www.linkedin.com/jobs/view/4002", "posted_at": new_dt, "precision": "hour", "via": ["C01"]},
+                        }},
+            },
+            "sources": {}, "learned": {}, "history": [],
+        }
+        common.save_json(pipeline.ARCHIVE, archive)
+        args = type("Args", (), {"init": False, "rescore": False, "max_queries": 0, "max_details": 0,
+                                 "no_secondary": True, "ats_only": False, "linkedin_minutes": 1, "detail_minutes": 1,
+                                 "ats_minutes": 1, "employer_start": 0, "employer_end": None, "skill_start": 0,
+                                 "skill_end": None, "linkedin_shard_out": None, "linkedin_shards_in": None})()
+        scan = pipeline.Scan(args)
+        scan.publish(finished=False)
+        out = json.loads((Path(os.environ["CRJS_DATA_DIR"]) / "jobs.json").read_text())["jobs"]
+        gs = next(j for j in out if j["id"] == "gs1")
+        self.assertTrue(gs["reposted"])
+        self.assertEqual(gs["posted_at"], old_dt)
+
+    def test_ats_old_job_reposted_on_linkedin_is_flagged_reposted(self):
+        now = common.now_utc()
+        ats_dt = common.iso(now - timedelta(days=45))
+        li_dt = common.iso(now - timedelta(hours=5))
+        archive = {
+            "jobs": {
+                "jpm1": {"id": "jpm1", "title": "Credit Risk Management Governance Lead", "company": "JPMorgan Chase",
+                         "location": "Mumbai, India", "first_seen": ats_dt, "last_seen": li_dt, "assume_india": True,
+                         "sources": {
+                             "oracle:210778204": {"platform": "oracle", "job_id": "210778204", "url": "https://jpmc.example/210778204", "posted_at": ats_dt, "precision": "day", "via": ["ats:jpmorgan"]},
+                             "linkedin:4472497614": {"platform": "linkedin", "job_id": "4472497614", "url": "https://www.linkedin.com/jobs/view/4472497614", "posted_at": li_dt, "precision": "hour", "via": ["C01"]},
+                         }},
+            },
+            "sources": {}, "learned": {}, "history": [],
+        }
+        common.save_json(pipeline.ARCHIVE, archive)
+        args = type("Args", (), {"init": False, "rescore": False, "max_queries": 0, "max_details": 0,
+                                 "no_secondary": True, "ats_only": False, "linkedin_minutes": 1, "detail_minutes": 1,
+                                 "ats_minutes": 1, "employer_start": 0, "employer_end": None, "skill_start": 0,
+                                 "skill_end": None, "linkedin_shard_out": None, "linkedin_shards_in": None})()
+        scan = pipeline.Scan(args)
+        scan.publish(finished=False)
+        out = json.loads((Path(os.environ["CRJS_DATA_DIR"]) / "jobs.json").read_text())["jobs"]
+        jpm = next(j for j in out if j["id"] == "jpm1")
+        self.assertTrue(jpm["reposted"])
+        self.assertEqual(jpm["original_posted_at"], ats_dt)
+
 
 if __name__ == "__main__":
     unittest.main()

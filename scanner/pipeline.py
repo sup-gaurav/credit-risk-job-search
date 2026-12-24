@@ -18,8 +18,10 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
 from . import ats, linkedin, naukri
-from .common import (CONFIG, DATA, STATE, Budget, Http, age_hours, iso, load_json, norm_company, norm_title,
+from .common import (CONFIG, DATA, STATE, Budget, Http, age_hours, iso, load_json, norm, norm_company, norm_title,
                      now_utc, parse_iso, posted_estimate, save_json, stable_id)
 from .scoring import Scorer
 
@@ -291,9 +293,232 @@ class Scan:
                 print(f"   {emp['name'][:30]:30} {emp['ats']['type']:15} {status['state']} {status.get('returned', '')} {status.get('error', '')}", flush=True)
 
     # ------------------------------------------------------------ merge
+    _DROP_QUERY_KEYS = frozenset({"trk", "refid", "trackingid", "position", "pagenum", "currentpage", "source"})
+
+    @classmethod
+    def _norm_url(cls, url: str | None) -> str:
+        if not url:
+            return ""
+        try:
+            parts = urlsplit(str(url).strip())
+        except ValueError:
+            return str(url).strip().rstrip("/").lower()
+        scheme = (parts.scheme or "").lower()
+        netloc = (parts.netloc or "").lower()
+        path = parts.path.rstrip("/")
+        if not scheme or not netloc:
+            return ""
+        kept_q = [
+            (k, v) for k, v in parse_qsl(parts.query, keep_blank_values=False)
+            if not k.lower().startswith("utm_") and k.lower() not in cls._DROP_QUERY_KEYS
+        ]
+        if "linkedin.com" in netloc and "/jobs/view/" in path:
+            kept_q = []
+        return urlunsplit((scheme, netloc, path, urlencode(kept_q), ""))
+
+    def role_key_for(self, job: dict) -> str:
+        emp = self.scorer.match_employer(job.get("company", ""))
+        company_key = emp["id"] if emp else norm_company(job.get("company", ""))
+        title = job.get("title", "")
+        if job.get("generic_candidate") or not self.scorer.role_fit(title)[0]:
+            text = norm(job.get("description") or job.get("excerpt") or "")[:180]
+            if len(text) >= 60:
+                return f"{company_key}|generic|{stable_id(text)}"
+            return f"{company_key}|generic|{job['id']}"
+        return f"{company_key}|{norm_title(title)}"
+
+    def _is_mergeable_role_key(self, job: dict, rk: str) -> bool:
+        return not (job.get("generic_candidate") and rk.endswith(f"|generic|{job['id']}"))
+
+    @staticmethod
+    def _merge_locations(target: dict, extra_locs):
+        existing = list(target.get("locations") or ([target["location"]] if target.get("location") else []))
+        seen = {loc.strip().lower() for loc in existing if loc and loc.strip()}
+        for loc in extra_locs or []:
+            s = (loc or "").strip()
+            if s and s.lower() not in seen:
+                existing.append(s)
+                seen.add(s.lower())
+        target["locations"] = existing
+
+    def _pick_best_location(self, target: dict):
+        locs = target.get("locations") or ([target["location"]] if target.get("location") else [])
+        if not locs:
+            return
+        assume_india = bool(target.get("assume_india", False))
+        current = target.get("location") or ""
+        best = current if current in locs else locs[0]
+        best_pts = self.scorer.locate(best, assume_india)["points"]
+        for loc in locs:
+            pts = self.scorer.locate(loc, assume_india)["points"]
+            if pts > best_pts:
+                best, best_pts = loc, pts
+        target["location"] = best
+
+    @staticmethod
+    def _mark_cross_source_reposts(job: dict):
+        li_dates = [parse_iso(s.get("posted_at")) for s in job.get("sources", {}).values() if s.get("platform") == "linkedin" and s.get("posted_at")]
+        li_dates = [d for d in li_dates if d]
+        other_dates = [parse_iso(s.get("posted_at")) for s in job.get("sources", {}).values() if s.get("platform") != "linkedin" and s.get("posted_at")]
+        other_dates = [d for d in other_dates if d]
+        if len(li_dates) >= 2 and (max(li_dates) - min(li_dates)) > timedelta(hours=24):
+            job["reposted"] = True
+        if li_dates and other_dates and (min(li_dates) - min(other_dates)) > timedelta(days=14):
+            job["reposted"] = True
+
+    def _merge_job_into(self, target: dict, other: dict):
+        alt = set(target.get("alt_ids") or [])
+        alt.add(other["id"])
+        alt.update(other.get("alt_ids") or [])
+        alt.discard(target["id"])
+        target["alt_ids"] = sorted(alt)
+
+        t_sources = target.setdefault("sources", {})
+        for sid, src in (other.get("sources") or {}).items():
+            if sid not in t_sources:
+                t_sources[sid] = dict(src)
+                if "via" in src:
+                    t_sources[sid]["via"] = list(src["via"])
+            else:
+                cur = t_sources[sid]
+                if src.get("first_seen") and (not cur.get("first_seen") or src["first_seen"] < cur["first_seen"]):
+                    cur["first_seen"] = src["first_seen"]
+                if src.get("last_seen") and (not cur.get("last_seen") or src["last_seen"] > cur["last_seen"]):
+                    cur["last_seen"] = src["last_seen"]
+                cur_via = list(cur.get("via") or [])
+                for v in src.get("via") or []:
+                    if v not in cur_via:
+                        cur_via.append(v)
+                cur["via"] = cur_via
+                if src.get("via_run") and (not cur.get("via_run") or src["via_run"] > cur["via_run"]):
+                    cur["via_run"] = src["via_run"]
+                if src.get("window_hours"):
+                    cur["window_hours"] = min(src["window_hours"], cur.get("window_hours") or src["window_hours"])
+                if src.get("reposted"):
+                    cur["reposted"] = True
+                cur_dt, src_dt = parse_iso(cur.get("posted_at")), parse_iso(src.get("posted_at"))
+                if src_dt and not cur_dt:
+                    for k in ("posted_at", "posted_earliest", "posted_latest", "precision", "posted_text"):
+                        if src.get(k) is not None:
+                            cur[k] = src[k]
+                elif src_dt and cur_dt:
+                    if abs(src_dt - cur_dt) > timedelta(hours=12):
+                        cur["reposted"] = True
+                    if src_dt < cur_dt:
+                        for k in ("posted_at", "posted_earliest", "posted_latest", "precision", "posted_text"):
+                            if src.get(k) is not None:
+                                cur[k] = src[k]
+                    elif src_dt == cur_dt and PRECISION_RANK.get(src.get("precision"), -1) > PRECISION_RANK.get(cur.get("precision"), -1):
+                        for k in ("posted_at", "posted_earliest", "posted_latest", "precision", "posted_text"):
+                            if src.get(k) is not None:
+                                cur[k] = src[k]
+                if not cur.get("url") and src.get("url"):
+                    cur["url"] = src["url"]
+                if not cur.get("posted_text") and src.get("posted_text"):
+                    cur["posted_text"] = src["posted_text"]
+
+        self._merge_locations(target, other.get("locations") or ([other["location"]] if other.get("location") else []))
+        target["assume_india"] = bool(target.get("assume_india") or other.get("assume_india"))
+        target["reposted"] = bool(target.get("reposted") or other.get("reposted"))
+        target["closed"] = bool(target.get("closed") or other.get("closed"))
+        if target.get("generic_candidate") and not other.get("generic_candidate") and self.scorer.role_fit(other.get("title", ""))[0]:
+            target["title"] = other["title"]
+            target["generic_candidate"] = False
+        self._pick_best_location(target)
+
+        if other.get("first_seen") and (not target.get("first_seen") or other["first_seen"] < target["first_seen"]):
+            target["first_seen"] = other["first_seen"]
+        if other.get("last_seen") and (not target.get("last_seen") or other["last_seen"] > target["last_seen"]):
+            target["last_seen"] = other["last_seen"]
+
+        if len(other.get("description") or "") > len(target.get("description") or ""):
+            target["description"] = other["description"]
+        if len(other.get("excerpt") or "") > len(target.get("excerpt") or ""):
+            target["excerpt"] = other["excerpt"]
+        if (other.get("desc_chars") or 0) > (target.get("desc_chars") or 0):
+            target["desc_chars"] = other["desc_chars"]
+
+        if other.get("skill_hits"):
+            t_hits = target.setdefault("skill_hits", {})
+            for grp, hits in other["skill_hits"].items():
+                cur_hits = list(t_hits.get(grp) or [])
+                for h in hits or []:
+                    if h not in cur_hits:
+                        cur_hits.append(h)
+                t_hits[grp] = cur_hits
+
+        for field in ("apply_url", "applicants_n", "applicants_text", "seniority_level", "employment_type",
+                      "job_function", "industries", "badge", "detail_at"):
+            if target.get(field) in (None, "") and other.get(field) not in (None, ""):
+                target[field] = other[field]
+
+        self._mark_cross_source_reposts(target)
+
+    def dedup_archive(self):
+        """Collapse multi-city, duplicate-URL, duplicate-source, and identical generic-title clones."""
+        jobs = self.archive["jobs"]
+        ordered = sorted(jobs.items(), key=lambda kv: (kv[1].get("first_seen") or "", kv[0]))
+        kept, by_sid, by_url, by_role, merged_into = {}, {}, {}, {}, {}
+
+        def index_job(jid, job):
+            for sid, src in (job.get("sources") or {}).items():
+                by_sid[sid] = jid
+                nu = self._norm_url(src.get("url"))
+                if nu:
+                    by_url[nu] = jid
+            rk = self.role_key_for(job)
+            if self._is_mergeable_role_key(job, rk):
+                by_role[rk] = jid
+
+        for key, job in ordered:
+            self._merge_locations(job, [])
+            job["alt_ids"] = sorted({a for a in (job.get("alt_ids") or []) if a and a != key})
+            rk = self.role_key_for(job)
+            target_id = None
+            for sid in (job.get("sources") or {}):
+                if sid in by_sid:
+                    target_id = by_sid[sid]
+                    break
+            if not target_id:
+                for src in (job.get("sources") or {}).values():
+                    nu = self._norm_url(src.get("url"))
+                    if nu and nu in by_url:
+                        target_id = by_url[nu]
+                        break
+            if not target_id and self._is_mergeable_role_key(job, rk) and rk in by_role:
+                target_id = by_role[rk]
+
+            if target_id and target_id != key:
+                target = kept[target_id]
+                self._merge_job_into(target, job)
+                merged_into[key] = target_id
+                index_job(target_id, target)
+            else:
+                self._pick_best_location(job)
+                self._mark_cross_source_reposts(job)
+                kept[key] = job
+                index_job(key, job)
+
+        self.archive["jobs"] = kept
+        if merged_into:
+            self.touched = {merged_into.get(k, k) for k in self.touched if merged_into.get(k, k) in kept}
+        return len(merged_into)
+
     def merge(self):
         """Phase 5: cross-platform dedup. LinkedIn is the source of truth for posting time."""
+        self.dedup_archive()
         jobs, now = self.archive["jobs"], iso(self.started)
+        by_sid, by_url, by_role = {}, {}, {}
+        for jid, existing in jobs.items():
+            for sid, src in (existing.get("sources") or {}).items():
+                by_sid[sid] = jid
+                nu = self._norm_url(src.get("url"))
+                if nu:
+                    by_url[nu] = jid
+            rk = self.role_key_for(existing)
+            if self._is_mergeable_role_key(existing, rk):
+                by_role[rk] = jid
+
         touched = set()
         skipped = 0
         for obs in self.observations:
@@ -306,19 +531,28 @@ class Scan:
                 if not generic:
                     skipped += 1
                     continue
-            place = self.scorer.locate(obs["location"], obs["assume_india"])
             company_key = emp["id"] if emp else norm_company(obs["company"])
-            key = stable_id(company_key, "generic", obs["job_id"]) if generic else stable_id(company_key, norm_title(obs["title"]), place["city"])
-            job = jobs.get(key)
-            if not job:
-                job = jobs[key] = {"id": key, "title": obs["title"], "company": emp["name"] if emp else obs["company"],
-                                   "company_raw": obs["company"], "location": obs["location"], "first_seen": now, "sources": {}}
+            sid = f"{obs['platform']}:{obs['job_id']}"
+            nu = self._norm_url(obs.get("url"))
+            rk = f"{company_key}|generic|{obs['job_id']}" if generic else f"{company_key}|{norm_title(obs['title'])}"
+            base_key = stable_id(company_key, "generic", obs["job_id"]) if generic else stable_id(company_key, norm_title(obs["title"]))
+
+            key = by_sid.get(sid) or (by_url.get(nu) if nu else None) or (by_role.get(rk) if not generic else None) or (base_key if base_key in jobs else None)
+            if key is None:
+                key = base_key
+                job = jobs[key] = {
+                    "id": key, "title": obs["title"], "company": emp["name"] if emp else obs["company"],
+                    "company_raw": obs["company"], "location": obs["location"],
+                    "locations": [obs["location"]] if obs.get("location") else [],
+                    "alt_ids": [], "first_seen": now, "sources": {},
+                }
+            else:
+                job = jobs[key]
             touched.add(key)
             if generic:
                 job["generic_candidate"] = True
             job["last_seen"] = now
             job["assume_india"] = job.get("assume_india") or obs["assume_india"]
-            sid = f"{obs['platform']}:{obs['job_id']}"
             src = job["sources"].setdefault(sid, {"platform": obs["platform"], "job_id": obs["job_id"], "url": obs["url"],
                                                   "first_seen": now, "via": []})
             if src.get("via_run") != now:
@@ -333,16 +567,29 @@ class Scan:
                 src["window_hours"] = min(obs["window"], src.get("window_hours") or obs["window"])
             if obs["estimate"]:
                 self.update_posted(src, obs["estimate"])
+            self._merge_locations(job, [obs.get("location")])
             if obs["platform"] == "linkedin":
-                job["title"], job["location"] = obs["title"], obs["location"]
+                job["title"] = obs["title"]
                 if obs.get("badge"):
                     job["badge"] = obs["badge"]
                 if emp and obs.get("company_slug"):
                     self.archive["learned"].setdefault(emp["id"], {})["linkedin_slug"] = obs["company_slug"]
+            self._pick_best_location(job)
             if obs.get("apply_url"):
                 job["apply_url"] = obs["apply_url"]
             if obs.get("description") and len(obs["description"]) > max(job.get("desc_chars", 0), len(job.get("description") or "")):
                 job["description"] = obs["description"]
+            self._mark_cross_source_reposts(job)
+
+            by_sid[sid] = key
+            if nu:
+                by_url[nu] = key
+            if not generic:
+                by_role[rk] = key
+            else:
+                job_rk = self.role_key_for(job)
+                if self._is_mergeable_role_key(job, job_rk):
+                    by_role[job_rk] = key
         self.funnel["irrelevant_titles"] = skipped
         self.touched = touched
         return touched
@@ -369,13 +616,17 @@ class Scan:
         src.update(posted_at=iso(posted), posted_earliest=iso(earliest), posted_latest=iso(latest), precision=precision)
 
     def best_posted(self, job):
-        """LinkedIn first, then the finest-grained other source."""
-        ranked = sorted(
-            (s for s in job["sources"].values() if s.get("posted_at")),
-            key=lambda s: (s["platform"] == "linkedin", PRECISION_RANK.get(s.get("precision"), -1), s["posted_at"]),
-            reverse=True,
-        )
-        return ranked[0] if ranked else None
+        """LinkedIn first (earliest when reposted >24h apart), then the finest-grained other source."""
+        dated = [s for s in job["sources"].values() if s.get("posted_at")]
+        if not dated:
+            return None
+        li = [s for s in dated if s["platform"] == "linkedin"]
+        if li:
+            li_dts = [parse_iso(s["posted_at"]) for s in li if parse_iso(s["posted_at"])]
+            if len(li_dts) >= 2 and (max(li_dts) - min(li_dts)) > timedelta(hours=24):
+                return sorted(li, key=lambda s: (s["posted_at"], -PRECISION_RANK.get(s.get("precision"), -1)))[0]
+            return sorted(li, key=lambda s: (PRECISION_RANK.get(s.get("precision"), -1), s["posted_at"]), reverse=True)[0]
+        return sorted(dated, key=lambda s: (PRECISION_RANK.get(s.get("precision"), -1), s["posted_at"]), reverse=True)[0]
 
     # ------------------------------------------------------------ enrich
     def enrich(self, budget):
@@ -433,15 +684,24 @@ class Scan:
     def publish(self, finished=True):
         now = now_utc()
         self.compact()
+        self.dedup_archive()
         jobs = self.archive["jobs"]
         cutoff = now - timedelta(days=self.windows["retain_days"])
         for key in [k for k, j in jobs.items() if (parse_iso(j.get("last_seen")) or now) < cutoff]:
             del jobs[key]
         out, dropped = [], 0
         for job in jobs.values():
+            self._mark_cross_source_reposts(job)
             best = self.best_posted(job)
             posted = parse_iso(best["posted_at"]) if best else None
-            scored = self.scorer.score(dict(job), age_hours(posted, now))
+            all_dates = [parse_iso(s.get("posted_at")) for s in job["sources"].values() if s.get("posted_at")]
+            all_dates = [d for d in all_dates if d]
+            earliest_all = min(all_dates) if all_dates else None
+            original_posted_at = iso(earliest_all) if (posted and earliest_all and (posted - earliest_all) > timedelta(hours=24)) else None
+            score_input = dict(job)
+            if job.get("locations"):
+                score_input["location"] = " ; ".join(job["locations"])
+            scored = self.scorer.score(score_input, age_hours(posted, now))
             if not scored["score"]:
                 dropped += 1
                 continue
@@ -455,11 +715,13 @@ class Scan:
                 (self.archive["sources"].get(k, {}).get("first_ok") or "") < job["first_seen"] for k in source_keys
             )
             out.append({
-                "id": job["id"], "title": job["title"], "company": job["company"],
+                "id": job["id"], "role_key": self.role_key_for(job), "alt_ids": sorted(set(job.get("alt_ids") or [])),
+                "title": job["title"], "company": job["company"],
                 "company_raw": job.get("company_raw") if job.get("company_raw") != job["company"] else None,
                 "employer_id": scored["employer_id"], "category": scored["category"], "tier": scored["tier"],
                 "location": job["location"], "city": scored["city"], "cities": scored["cities"], "city_group": scored["city_group"],
-                "posted_at": best["posted_at"] if best else None, "posted_earliest": best.get("posted_earliest") if best else None,
+                "posted_at": best["posted_at"] if best else None, "original_posted_at": original_posted_at,
+                "posted_earliest": best.get("posted_earliest") if best else None,
                 "posted_latest": best.get("posted_latest") if best else None, "precision": best.get("precision") if best else None,
                 "posted_source": best["platform"] if best else None, "posted_text": best.get("posted_text") if best else None,
                 "first_seen": job["first_seen"], "last_seen": job["last_seen"], "in_latest_scan": job["id"] in getattr(self, "touched", set()),
@@ -473,7 +735,7 @@ class Scan:
                 "desc_chars": job.get("desc_chars") or len(job.get("description") or ""),
                 "score": scored["score"], "matched": scored["matched"], "excluded": scored["excluded"], "band": scored["band"],
             })
-        out.sort(key=lambda j: (j["excluded"] is not None, -(j["score"]["total"]), j["posted_at"] or ""))
+        out.sort(key=lambda j: (j["excluded"] is not None, bool(j["reposted"]), -(j["score"]["total"]), j["posted_at"] or ""))
         primary, secondary = self.windows["primary_hours"], self.windows["secondary_hours"]
 
         def within(job, hours):
