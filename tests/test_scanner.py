@@ -297,11 +297,30 @@ class AtsTests(unittest.TestCase):
                 self.assertEqual(states.count("skipped_throttled"), 2)
 
     def test_active_registry_india_only_and_100_plus_ats(self):
+        from collections import Counter
         ids = [e["id"] for e in ACTIVE_EMPLOYERS["employers"]]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual([e["n"] for e in ACTIVE_EMPLOYERS["employers"]], list(range(1, len(ids) + 1)))
         ats_emps = [e for e in ACTIVE_EMPLOYERS["employers"] if e.get("ats")]
-        self.assertGreaterEqual(len(ats_emps), 100)
+        self.assertGreaterEqual(len(ats_emps), 237)
+        supported = set(ats.ADAPTERS) | {"public_listings"}
+        ep_keys = []
+        for e in ats_emps:
+            a = e["ats"]
+            t = a["type"]
+            self.assertIn(t, supported, f"Unsupported ATS type {t} on {e['id']}")
+            if t in ("greenhouse", "ashby"):
+                ep_keys.append((t, a["board"].lower()))
+            elif t in ("lever", "smartrecruiters"):
+                ep_keys.append((t, a["company"].lower()))
+            elif t in ("workday", "oracle", "phenom", "eightfold"):
+                ep_keys.append((t, a["host"].lower(), (a.get("site") or a.get("path") or a.get("domain") or "").lower()))
+            elif t == "successfactors":
+                ep_keys.append((t, a["host"].lower()))
+            else:
+                ep_keys.append((t, a.get("url", "").lower()))
+        dups = [k for k, c in Counter(ep_keys).items() if c > 1]
+        self.assertEqual(dups, [], f"Duplicate ATS endpoints: {dups}")
         gulf = {"Dubai", "Riyadh", "Doha", "Abu Dhabi", "Jeddah", "Muscat", "Manama", "Kuwait City"}
         self.assertFalse(gulf & set(SCORING["location"]["primary"]["cities"]))
         self.assertFalse(gulf & set(SCORING["location"]["secondary"]["cities"]))
@@ -309,6 +328,130 @@ class AtsTests(unittest.TestCase):
         for q in search["linkedin"]["skill_queries"]:
             for loc in q.get("locations") or []:
                 self.assertIn("India", loc)
+
+    def test_eightfold_filters_india_and_relevance(self):
+        payload = {"data": {"positions": [
+            {"id": 101, "name": "VP Credit Risk Modeling", "locations": ["Mumbai, Maharashtra, India"],
+             "postedTs": 1763186400, "positionUrl": "/careers/job/101"},
+            {"id": 102, "name": "VP Credit Risk Modeling", "locations": ["London, UK"],
+             "postedTs": 1763186400, "positionUrl": "/careers/job/102"},
+            {"id": 103, "name": "Facilities Coordinator", "locations": ["Bengaluru, India"],
+             "postedTs": 1763186400, "positionUrl": "/careers/job/103"},
+        ]}}
+
+        class FakeHttp:
+            def get(self, url, **kw):
+                return AtsTests.FakeResp(payload)
+
+        emp = {"name": "Citi", "ats": {"type": "eightfold", "host": "citi.eightfold.ai", "domain": "citi.com"}}
+        rows, status = ats.scan_employer(FakeHttp(), emp, ["credit risk"], {}, common.Budget(60))
+        self.assertEqual(status["state"], "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["101"])
+        self.assertEqual(rows[0]["platform"], "eightfold")
+        self.assertEqual(rows[0]["url"], "https://citi.eightfold.ai/careers/job/101")
+        self.assertEqual(ats.posted_from_row(rows[0], T0)[3], "hour")
+
+    def test_phenom_extracts_ddo_and_filters_india(self):
+        ddo = {"eagerLoadRefineSearch": {"data": {"jobs": [
+            {"jobId": "869094", "jobSeqNo": "FTG869094", "title": "\u200bInvestment Risk Analyst\u200b",
+             "location": "Hyderabad, India", "country": "India", "postedDate": "2026-11-14T00:00:00.000+0000",
+             "applyUrl": "https://example.com/apply?a=1&amp;b=2", "descriptionTeaser": "<b>Risk</b> analytics"},
+            {"jobId": "999", "jobSeqNo": "FTG999", "title": "Credit Risk Director",
+             "location": "New York, United States", "country": "United States", "postedDate": "2026-11-14T00:00:00.000+0000"},
+            {"jobId": "888", "jobSeqNo": "FTG888", "title": "Office Receptionist",
+             "location": "Mumbai, India", "country": "India", "postedDate": "2026-11-14T00:00:00.000+0000"},
+        ]}}}
+        html_doc = f"<html><script>phApp.ddo = {json.dumps(ddo)}; phApp.config = {{}};</script></html>"
+
+        class TextResp:
+            status_code = 200
+            text = html_doc
+
+        class FakeHttp:
+            def get(self, url, **kw):
+                return TextResp()
+
+        emp = {"name": "Franklin Templeton", "ats": {"type": "phenom", "host": "careers.franklintempleton.com", "path": "/us/en/search-results"}}
+        rows, status = ats.scan_employer(FakeHttp(), emp, ["credit risk"], {}, common.Budget(60))
+        self.assertEqual(status["state"], "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["869094"])
+        self.assertEqual(rows[0]["title"], "Investment Risk Analyst")
+        self.assertEqual(rows[0]["apply_url"], "https://example.com/apply?a=1&b=2")
+        self.assertEqual(rows[0]["url"], "https://careers.franklintempleton.com/us/en/job/FTG869094")
+        self.assertEqual(rows[0]["platform"], "phenom")
+        self.assertEqual(ats.posted_from_row(rows[0], T0)[3], "day")
+
+    def test_successfactors_rss_parses_dates_and_rejects_indiana(self):
+        rss = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item><title>No jobs currently available - Check out our other jobs</title><link>https://jobs.bunge.com/</link></item>
+          <item><title>Team Lead - Credit Risk (PB, IN, 160059)</title>
+            <link>https://jobs.bunge.com/job/Team-Lead-Credit-Risk/1390832433/?feedId=null&amp;utm_source=J2WRSS</link>
+            <pubDate>Thu, 24 Dec 2026 02:00:00 GMT</pubDate>
+            <description>&lt;p&gt;Manage credit risk limits&lt;/p&gt;</description></item>
+          <item><title>Credit Risk Manager (Indianapolis, IN)</title>
+            <link>https://jobs.bunge.com/job/Credit-Risk-Manager/1390839999/?feedId=null</link>
+            <pubDate>Thu, 24 Dec 2026 02:00:00 GMT</pubDate></item>
+          <item><title>Receptionist (Mumbai, MH, IN)</title>
+            <link>https://jobs.bunge.com/job/Receptionist/1390838888/?feedId=null</link>
+            <pubDate>Thu, 24 Dec 2026 02:00:00 GMT</pubDate></item>
+        </channel></rss>"""
+
+        class TextResp:
+            status_code = 200
+            text = rss
+
+        class FakeHttp:
+            def get(self, url, **kw):
+                return TextResp()
+
+        emp = {"name": "Bunge", "ats": {"type": "successfactors", "host": "jobs.bunge.com"}}
+        rows, status = ats.scan_employer(FakeHttp(), emp, ["credit risk"], {}, common.Budget(60))
+        self.assertEqual(status["state"], "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["1390832433"])
+        self.assertEqual(rows[0]["title"], "Team Lead - Credit Risk")
+        self.assertEqual(rows[0]["url"], "https://jobs.bunge.com/job/Team-Lead-Credit-Risk/1390832433/")
+        self.assertEqual(rows[0]["posted_iso"], "2026-12-24T02:00:00Z")
+        self.assertEqual(rows[0]["platform"], "successfactors")
+
+    def test_goldman_graphql_filters_india_and_parses_roles(self):
+        payload = {"data": {"roleSearch": {"totalCount": 2, "items": [
+            {"roleId": "191135_GS_MID_CAREER", "externalSource": {"sourceId": "191135"},
+             "jobTitle": "Risk - Credit Risk - Vice President - Bengaluru", "division": "Risk Division",
+             "locations": [{"city": "Bengaluru", "state": "Karnataka", "country": "India"}],
+             "lastPostedDate": "2026-12-20T12:00:00Z", "shortDescription": "Credit risk modeling"},
+            {"roleId": "200001_GS_MID_CAREER", "externalSource": {"sourceId": "200001"},
+             "jobTitle": "Credit Risk VP", "division": "Risk Division",
+             "locations": [{"city": "New York", "state": "NY", "country": "United States"}],
+             "lastPostedDate": "2026-12-20T12:00:00Z"},
+        ]}}}
+
+        class FakeHttp:
+            def post(self, url, **kw):
+                return AtsTests.FakeResp(payload)
+
+        emp = {"name": "Goldman Sachs", "ats": {"type": "goldman"}}
+        rows, status = ats.scan_employer(FakeHttp(), emp, ["credit risk"], {}, common.Budget(60))
+        self.assertEqual(status["state"], "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["191135"])
+        self.assertEqual(rows[0]["url"], "https://higher.gs.com/roles/191135")
+        self.assertEqual(rows[0]["posted_date"], "2026-12-20")
+        self.assertEqual(rows[0]["platform"], "goldman")
+
+    def test_linkedin_scan_false_excluded_from_phase1_but_included_in_ats(self):
+        from types import SimpleNamespace
+        scan = pipeline.Scan(SimpleNamespace(
+            employer_start=0, employer_end=None, skill_start=0, skill_end=None, max_queries=0
+        ))
+        company_qs, _ = scan.linkedin_queries()
+        q_ids = {q["employer_id"] for q in company_qs}
+        self.assertEqual(len(company_qs), 190)  # all 190 original entries remain in Phase 1
+        self.assertNotIn("zurich-insurance", q_ids)
+        self.assertNotIn("paypal", q_ids)
+        ats_ids = {e["id"] for e in scan.employers["employers"] if e.get("ats") and not e.get("same_as")}
+        self.assertIn("zurich-insurance", ats_ids)
+        self.assertIn("paypal", ats_ids)
+        self.assertEqual(len(ats_ids), 269)
 
 
 class NaukriTests(unittest.TestCase):

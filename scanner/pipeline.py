@@ -147,7 +147,7 @@ class Scan:
         li = self.search["linkedin"]
         company, skill = [], []
         for emp in self.employers["employers"]:
-            if emp.get("same_as"):
+            if emp.get("same_as") or emp.get("linkedin_scan") is False:
                 continue
             company.append({"id": f"C{emp['n']:02d}", "kind": "company", "label": emp["name"], "employer_id": emp["id"],
                             "keywords": linkedin.company_keywords(emp["query"], li["company_terms"]),
@@ -219,7 +219,7 @@ class Scan:
                 seen_ids.add(extra["id"])
 
         # Interleave by ATS vendor so parallel workers and --max-queries sample spread load across vendors.
-        order = ("oracle", "greenhouse", "lever", "smartrecruiters", "ashby", "public_listings", "workday")
+        order = ("oracle", "goldman", "eightfold", "phenom", "successfactors", "greenhouse", "lever", "smartrecruiters", "ashby", "public_listings", "workday")
         buckets = {k: [] for k in order}
         other = []
         for emp in targets:
@@ -278,7 +278,7 @@ class Scan:
                             shared_http.cooldown("myworkdayjobs.com", 15.0)
             return emp, rows, status, seen_at, http.requests
 
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=10) as pool:
             for emp, rows, status, seen_at, requests_made in pool.map(work, targets):
                 status.update(name=emp["name"], type=emp["ats"]["type"], requests=requests_made,
                               previously_verified=bool(emp["ats"].get("verified")))

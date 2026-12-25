@@ -95,7 +95,7 @@ jobs:
       - name: Aggregate primary searches and finish scan
         env:
           LINKEDIN_MINUTES: ${{ github.event_name == 'workflow_dispatch' && '120' || '40' }}
-          ATS_MINUTES: '12'
+          ATS_MINUTES: '15'
           SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'issues' && 'dashboard request' || 'manual' }}
         run: python -m scanner.pipeline --linkedin-shards-in 'linkedin-shards/*.json'
 
