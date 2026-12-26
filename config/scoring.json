@@ -425,5 +425,26 @@
    "label": "Score below 60"
   }
  ],
+ "requirements": {
+  "note": "Terms read from must-have and preferred lines but not scored. Scored skill terms are always included.",
+  "extra_terms": {
+   "Excel / VBA": "\\bexcel\\b|\\bvba\\b",
+   "FRM": "\\bfrm\\b|financial risk manager",
+   "CFA": "\\bcfa\\b",
+   "MBA / Masters": "\\bmba\\b|master'?s|post.?graduat",
+   "CA": "chartered accountant",
+   "PhD": "\\bph\\.?d\\b|doctorate",
+   "Credit policy": "credit polic|credit strateg|underwriting polic",
+   "Model governance": "model governance|model documentation|model inventory",
+   "Regulatory reporting": "regulatory report",
+   "Counterparty risk": "counterparty",
+   "Deep learning / GenAI": "deep learning|neural net|generative ai|\\bgen ?ai\\b|\\bllms?\\b",
+   "Databricks / Snowflake": "databricks|snowflake",
+   "GCP": "\\bgcp\\b|google cloud|bigquery",
+   "MATLAB": "\\bmatlab\\b",
+   "Team leadership": "(lead|manag|mentor|coach)\\w* (a |the |and )?(high.performing )?(team|people|analysts|direct reports)|people management|team management",
+   "Stakeholder management": "stakeholder"
+  }
+ },
  "junior_title_cap": 74
 }

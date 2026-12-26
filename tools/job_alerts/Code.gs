@@ -1,0 +1,144 @@
+/**
+ * Job alert emails -> inbox/alerts.json in the dashboard repository.
+ *
+ * Runs in your own Google account with read-only Gmail access. It opens only messages from the senders
+ * below and writes only: platform, job id, title, company, location, link, experience range and arrival time.
+ * The email text, your address and the tracking or sign-in codes inside its links are never sent anywhere.
+ *
+ * Setup: see "Job alert emails" in the README. Run setup() once.
+ */
+const REPO = 'sup-gaurav/credit-risk-job-search';
+const PATH = 'inbox/alerts.json';
+const SENDERS = {
+  linkedin: ['jobalerts-noreply@linkedin.com'],
+  naukri: ['naukrialerts@naukri.com', 'jobalert@naukri.com'],
+};
+const DAYS = 3;
+const HEARTBEAT_HOURS = 20; // write at least this often, so the dashboard can tell "no new roles" from "stopped"
+
+function setup() {
+  syncJobAlerts();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'syncJobAlerts').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('syncJobAlerts').timeBased().everyHours(2).create();
+  console.log('Set up. Job alerts will be read every 2 hours.');
+}
+
+function syncJobAlerts() {
+  const found = {};
+  let unparsed = 0;
+  for (const platform of Object.keys(SENDERS)) {
+    const query = `{${SENDERS[platform].map(s => 'from:' + s).join(' ')}} newer_than:${DAYS}d`;
+    const list = Gmail.Users.Messages.list('me', {q: query, maxResults: 100}).messages || [];
+    for (const {id} of list) {
+      const message = Gmail.Users.Messages.get('me', id, {format: 'full'});
+      const received = new Date(Number(message.internalDate)).toISOString();
+      const result = platform === 'linkedin' ? parseLinkedIn(bodyOf(message.payload, 'text/plain')) : parseNaukri(bodyOf(message.payload, 'text/html'));
+      unparsed += result.unparsed;
+      for (const row of result.rows) {
+        const key = `${platform}:${row.job_id}`;
+        if (!found[key] || received < found[key].received) found[key] = Object.assign({platform: platform}, row, {received: received});
+      }
+    }
+  }
+  const rows = Object.keys(found).sort().map(k => found[k]);
+  console.log(`${rows.length} roles read, ${unparsed} not understood. ${publish(rows, unparsed)}`);
+}
+
+/* ---------------------------------------------------------------- reading */
+function bodyOf(part, mime) {
+  if (!part) return '';
+  if (part.mimeType === mime && part.body && part.body.data) {
+    const data = part.body.data; // the Gmail service returns bytes; the plain API returns web-safe base64
+    return Utilities.newBlob(typeof data === 'string' ? Utilities.base64DecodeWebSafe(data) : data).getDataAsString('UTF-8');
+  }
+  for (const child of part.parts || []) {
+    const text = bodyOf(child, mime);
+    if (text) return text;
+  }
+  return '';
+}
+
+/** Cards are separated by a dashed line: title, company and location on three lines, then "View job: <link>". */
+function parseLinkedIn(text) {
+  const rows = [];
+  let unparsed = 0;
+  for (const block of String(text || '').replace(/\r/g, '').split(/\n-{10,}\n/)) {
+    const link = /View job:\s*https:\/\/www\.linkedin\.com\/(?:comm\/)?jobs\/view\/(\d{6,20})/.exec(block);
+    if (!link) continue;
+    const groups = block.slice(0, link.index).split(/\n\s*\n/).map(g => g.split('\n').map(clean).filter(Boolean)).filter(g => g.length >= 3);
+    const card = groups.length ? groups[groups.length - 1].slice(-3) : null;
+    if (card) rows.push({job_id: link[1], title: card[0], company: card[1], location: card[2], url: `https://www.linkedin.com/jobs/view/${link[1]}`});
+    else unparsed++;
+  }
+  return {rows: rows, unparsed: unparsed};
+}
+
+/** Cards run company, rating, title, location, salary, experience, then a "View & apply" link. */
+function parseNaukri(html) {
+  const marked = String(html || '')
+    .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<a\b[^>]*?href="([^"]*)"[^>]*>/gi, (tag, href) => { const job = naukriJob(href); return job ? `\n@@${job.id} ${job.url}\n` : '\n'; })
+    .replace(/<[^>]+>/g, '\n');
+  const rows = [], seen = {};
+  let lines = [], unparsed = 0;
+  for (const raw of marked.split('\n')) {
+    const line = clean(raw), link = /^@@(\d+) (\S+)$/.exec(line);
+    if (!link) { if (line) lines.push(line); continue; }
+    if (!seen[link[1]]) {
+      seen[link[1]] = true;
+      const card = naukriCard(lines);
+      if (card) rows.push(Object.assign({job_id: link[1], url: link[2]}, card));
+      else unparsed++;
+    }
+    lines = [];
+  }
+  return {rows: rows, unparsed: unparsed};
+}
+
+function naukriJob(href) {
+  let url = href.replace(/&amp;/g, '&');
+  try { url = decodeURIComponent(url); } catch (e) { /* use it as it is */ }
+  const hit = /https:\/\/www\.naukri\.com\/(?:[\w-]+\/)*job-listings-(?:[\w.-]*-)?(\d{6,20})(?=[?&#"]|$)/.exec(url);
+  return hit ? {id: hit[1], url: hit[0]} : null;
+}
+
+function naukriCard(lines) {
+  const at = lines.findIndex(l => /^\d{1,2}\s*(-|to)\s*\d{1,2}\s*(yrs?|years?)$/i.test(l));
+  if (at < 0) return null;
+  const facts = lines.slice(0, at).filter(l => !/^\d(\.\d)?$/.test(l) && !/^\(?[\d,.k+]+\s*reviews?\)?$/i.test(l) && !/^not disclosed$|\blacs?\b|\blpa\b|₹/i.test(l));
+  if (facts.length < 3) return null;
+  const [company, title, location] = facts.slice(-3);
+  return {title: title, company: company, location: location, years: lines[at].match(/\d+/g).map(Number)};
+}
+
+function clean(text) {
+  return String(text).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[\u00a0\u034f\u200b-\u200f\ufeff]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+/* ---------------------------------------------------------------- writing */
+function publish(rows, unparsed) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = github('get');
+    const old = current.code === 200 ? JSON.parse(Utilities.newBlob(Utilities.base64Decode(current.body.content.replace(/\s/g, ''))).getDataAsString('UTF-8')) : {};
+    const quietHours = old.updated ? (Date.now() - Date.parse(old.updated)) / 36e5 : Infinity;
+    if (JSON.stringify(old.rows) === JSON.stringify(rows) && quietHours < HEARTBEAT_HOURS) return 'Nothing new to publish.';
+    const content = JSON.stringify({schema: 1, updated: new Date().toISOString(), unparsed: unparsed, rows: rows}, null, 1);
+    const saved = github('put', {message: 'Update job alert roles', branch: 'main', content: Utilities.base64Encode(content, Utilities.Charset.UTF_8), sha: current.body.sha});
+    if (saved.code === 200 || saved.code === 201) return 'Published.';
+    if (saved.code !== 409 && saved.code !== 422) throw new Error(`GitHub answered ${saved.code}: ${saved.body.message}`);
+    Utilities.sleep(3000); // a scan committed at the same moment: read the new version and try again
+  }
+  throw new Error('GitHub kept changing while saving. The next run will try again.');
+}
+
+function github(method, payload) {
+  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  if (!token) throw new Error('Add a script property named GITHUB_TOKEN first (Project Settings > Script Properties).');
+  const options = {method: method, muteHttpExceptions: true, headers: {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'}};
+  if (payload) { options.contentType = 'application/json'; options.payload = JSON.stringify(payload); }
+  const response = UrlFetchApp.fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}${payload ? '' : '?ref=main'}`, options);
+  const code = response.getResponseCode();
+  if (code === 401 || code === 403) throw new Error('GitHub refused the token. It needs Contents: Read and write on this repository.');
+  return {code: code, body: JSON.parse(response.getContentText() || '{}')};
+}

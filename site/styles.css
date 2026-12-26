@@ -67,7 +67,7 @@ svg.i { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; s
 .btn[disabled] { opacity: .55; cursor: default; }
 .btn.spin .ico svg { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-input[type="search"], input[type="text"], input[type="password"], select { min-height: 40px; padding: 0 var(--s3); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); font-size: var(--text-sm); min-width: 0; }
+input[type="search"], input[type="text"], input[type="password"], input[type="date"], input[type="number"], textarea, select { min-height: 40px; padding: 0 var(--s3); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); font-size: var(--text-sm); min-width: 0; }
 select { padding-right: var(--s2); }
 .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
 .seg button { border: 0; background: none; min-height: 38px; padding: 0 var(--s3); font-size: var(--text-sm); cursor: pointer; color: var(--muted); border-right: 1px solid var(--border); }
@@ -193,6 +193,27 @@ dialog::backdrop { background: rgb(8 14 11 / .45); }
 .toast { position: fixed; left: 50%; bottom: var(--s6); transform: translate(-50%, 20px); background: var(--text); color: var(--bg); padding: var(--s2) var(--s4); border-radius: var(--r-md); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: calc(100vw - 2rem); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- tracker */
+textarea { width: 100%; padding: var(--s2) var(--s3); resize: vertical; line-height: 1.45; color: inherit; font-family: inherit; }
+.track-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); margin-top: var(--s3); }
+.track-fields label, .field { display: grid; gap: var(--s1); font-size: var(--text-xs); color: var(--muted); }
+.track-fields .wide { grid-column: 1 / -1; }
+.track-fields input, .track-fields select { width: 100%; min-width: 0; }
+.tracks { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s3); }
+.track { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s4); }
+.track .track-fields { margin-top: 0; }
+.track .t { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; background: none; border: 0; padding: 0; text-align: left; color: var(--text); }
+.track button.t { cursor: pointer; }
+.track button.t:hover { color: var(--accent); }
+.fold-in { padding: var(--s2) var(--s4) var(--s4); display: grid; gap: var(--s4); max-width: 76ch; }
+.fold-in ol { margin: 0; padding-left: 1.2em; }
+.fold-in .row { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.field { font-size: var(--text-sm); }
+.field input[type="number"] { width: 8em; }
+.skills { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 var(--s3); }
+.skills legend { font-size: var(--text-sm); color: var(--muted); padding: 0; }
+.sub.bad { color: var(--danger); }
+
 /* ---------- coverage + logic */
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); align-items: start; }
 .phase { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: var(--s3); align-items: start; padding: var(--s3) 0; border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
@@ -227,6 +248,7 @@ details.fold .tablewrap { border: 0; border-top: 1px solid var(--border); border
   .pick { grid-template-columns: auto minmax(0, 1fr); }
   .pick .side { grid-column: 1 / -1; justify-content: space-between; }
   .drawer .in, .modal .in { padding: var(--s4); }
+  .track { grid-template-columns: minmax(0, 1fr); }
   .hide-sm { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

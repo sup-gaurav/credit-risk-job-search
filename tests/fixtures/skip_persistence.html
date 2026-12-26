@@ -10,12 +10,9 @@
 // Open http://127.0.0.1:8765/tests/fixtures/skip_persistence.html in a browser.
 (async () => {
   const output = document.querySelector('#test-result');
-  const backupMarks = localStorage.getItem('crjs.marks');
-  const backupFps = localStorage.getItem('crjs.mark_fps');
-  const restore = () => {
-    backupMarks == null ? localStorage.removeItem('crjs.marks') : localStorage.setItem('crjs.marks', backupMarks);
-    backupFps == null ? localStorage.removeItem('crjs.mark_fps') : localStorage.setItem('crjs.mark_fps', backupFps);
-  };
+  const KEYS = ['crjs.marks', 'crjs.mark_fps', 'crjs.mark_at', 'crjs.tracker', 'crjs.profile', 'crjs.sync'];
+  const backup = Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]));
+  const restore = () => KEYS.forEach(k => { backup[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, backup[k]); });
   window.addEventListener('error', e => { output.textContent = 'FAIL: ' + e.message; restore(); });
 
   const cfg = await (await fetch('../../site/data/config.json')).json();
@@ -52,8 +49,7 @@
   }
 
   try {
-    localStorage.removeItem('crjs.marks');
-    localStorage.removeItem('crjs.mark_fps');
+    KEYS.forEach(k => localStorage.removeItem(k));
     const now = new Date();
     const hoursAgo = h => new Date(now.getTime() - h * 3600e3).toISOString();
     const baseScore = total => ({base: total, cap: 100, role: 35, skills: 25, employer: 15, seniority: 10, location: 5});

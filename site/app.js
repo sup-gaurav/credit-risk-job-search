@@ -45,7 +45,8 @@ const S = {
   tab: 'shortlist', jobs: [], status: null, cfg: null, loadError: null, loaded: false, run: null,
   f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: true, onlyNew: false, excluded: false, q: ''},
   sort: {key: 'posted', dir: -1}, limit: 50,
-  marks: store.get('marks', {}), markFps: store.get('mark_fps', {}), _sharedUrls: new Set(), checks: store.get('checks', {}),
+  marks: store.get('marks', {}), markFps: store.get('mark_fps', {}), markAt: store.get('mark_at', {}), _sharedUrls: new Set(), checks: store.get('checks', {}),
+  tracker: store.get('tracker', {}), profile: store.get('profile', null), sync: store.get('sync', null),
   selected: new Set(),
   empF: {category: '', hiring: false},
 };
@@ -96,41 +97,199 @@ function jobFps(j) {
   }
   return [...fps];
 }
+/* A mark follows a role through reposts, id changes and new links. Two limits keep it from hiding a different vacancy:
+   - a mark matched only by employer and title stops counting for roles opened more than REPOST_DAYS after it was made;
+   - a vacancy with its own requisition ignores links it inherited from the earlier one, unless you marked it yourself. */
+const REPOST_DAYS = 30;
+const openedAt = j => Math.min(...[j.original_posted_at, j.posted_at, j.first_seen].map(d => Date.parse(d)).filter(Number.isFinite));
+function fpCounts(j, fp) {
+  if (!S.markFps[fp]) return false;
+  const at = Date.parse(S.markAt[fp]);
+  if (fp.startsWith('role:')) return !(openedAt(j) > at + REPOST_DAYS * 864e5);
+  if (fp.startsWith('url:') && j.vacancy) return Number.isFinite(at);
+  return true;
+}
 function getMark(j) {
   if (S.marks[j.id]) return S.marks[j.id];
   for (const aid of j.alt_ids || []) if (S.marks[aid]) return S.marks[aid];
-  for (const fp of jobFps(j)) if (S.markFps[fp]) return S.markFps[fp];
+  for (const fp of jobFps(j)) if (fpCounts(j, fp)) return S.markFps[fp];
   return '';
 }
+function readTracking() {
+  S.marks = store.get('marks', {}); S.markFps = store.get('mark_fps', {}); S.markAt = store.get('mark_at', {});
+  S.tracker = store.get('tracker', {}); S.profile = store.get('profile', null);
+}
+function saveTracking() {
+  store.set('marks', S.marks); store.set('mark_fps', S.markFps); store.set('mark_at', S.markAt); store.set('tracker', S.tracker);
+}
 function syncMarkFps() {
-  S.marks = store.get('marks', {});
-  S.markFps = store.get('mark_fps', {});
+  readTracking();
   S._sharedUrls = computeSharedUrls(S.jobs);
+  const now = new Date().toISOString();
   let changed = false;
+  // Marks from before marks had dates count as made today.
+  for (const fp of Object.keys(S.markFps)) if (fp.startsWith('role:') && !S.markAt[fp]) { S.markAt[fp] = now; changed = true; }
   for (const j of S.jobs) {
     const m = getMark(j);
     if (!m) continue;
     for (const fp of jobFps(j)) {
-      if (S.markFps[fp] !== m) { S.markFps[fp] = m; changed = true; }
+      if (S.markFps[fp] === m) continue;
+      S.markFps[fp] = m; changed = true;
+      // Links picked up here carry no date: you marked the role, not this link.
+      if (fp.startsWith('role:')) S.markAt[fp] = S.markAt[`id:${j.id}`] || now; else delete S.markAt[fp];
     }
+    if ((m === 'saved' || m === 'applied') && !entryFor(j)) { S.tracker[j.id] = {...snapshot(j), stage: m, t: S.markAt[`id:${j.id}`] || now}; changed = true; }
   }
-  if (changed) store.set('mark_fps', S.markFps);
+  if (changed) saveTracking();
 }
 function applyMarks(list, value) {
   if (!list.length) return;
+  const now = new Date().toISOString();
   for (const j of list) {
     const fps = jobFps(j);
-    if (value) {
-      S.marks[j.id] = value;
-      for (const fp of fps) S.markFps[fp] = value;
-    } else {
-      delete S.marks[j.id];
-      for (const aid of j.alt_ids || []) delete S.marks[aid];
-      for (const fp of fps) delete S.markFps[fp];
+    if (value) S.marks[j.id] = value;
+    else { delete S.marks[j.id]; for (const aid of j.alt_ids || []) delete S.marks[aid]; }
+    for (const fp of fps) {
+      if (value) S.markFps[fp] = value; else delete S.markFps[fp];
+      S.markAt[fp] = now; // kept after a reset too, so another device learns that the mark was removed
+    }
+    const e = entryFor(j);
+    if (e && markOf(e.stage) !== value) { e.stage = value; e.t = now; }
+    if (!e && (value === 'saved' || value === 'applied')) S.tracker[j.id] = {...snapshot(j), stage: value, t: now};
+    const kept = entryFor(j);
+    if (value === 'applied' && kept && !kept.applied) kept.applied = now;
+  }
+  saveTracking();
+  scheduleSync();
+}
+
+/* ---------------------------------------------------------------- tracker: stage, follow-up and notes per role */
+const STAGES = [['saved', 'Saved'], ['applied', 'Applied'], ['screening', 'Recruiter screen'], ['interview', 'Interview'], ['offer', 'Offer'], ['rejected', 'Rejected'], ['withdrawn', 'Withdrawn']];
+const markOf = stage => !stage || stage === 'skip' || stage === 'saved' ? stage || '' : 'applied';
+const snapshot = j => ({title: j.title, company: j.company, city: j.city, url: applyUrl(j), role_key: j.role_key || ''});
+const entryId = j => [j.id, ...(j.alt_ids || [])].find(id => S.tracker[id]) || null;
+const entryFor = j => S.tracker[entryId(j)] || null;
+const tracked = () => Object.entries(S.tracker).filter(([, e]) => e.stage !== 'skip' && (e.stage || e.notes || e.followup));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const isOpen = e => !['offer', 'rejected', 'withdrawn'].includes(e.stage);
+const isDue = e => !!e.followup && isOpen(e) && e.followup <= today();
+function setEntry(id, change) {
+  const j = S.jobs.find(x => x.id === id || (x.alt_ids || []).includes(id));
+  const key = S.tracker[id] ? id : (j && entryId(j)) || id;
+  if (!S.tracker[key] && !j) return;
+  if (change.stage !== undefined) {
+    const mark = markOf(change.stage);
+    if (j && getMark(j) !== mark) applyMarks([j], mark);
+    else if (!j) {
+      const fp = `id:${key}`;
+      if (mark) { S.marks[key] = mark; S.markFps[fp] = mark; } else { delete S.marks[key]; delete S.markFps[fp]; }
+      S.markAt[fp] = new Date().toISOString();
     }
   }
-  store.set('marks', S.marks);
-  store.set('mark_fps', S.markFps);
+  const entry = S.tracker[key] || {...snapshot(j), stage: ''};
+  S.tracker[key] = Object.assign(entry, change, {t: new Date().toISOString()});
+  if (markOf(entry.stage) === 'applied' && !entry.applied) entry.applied = entry.t;
+  saveTracking();
+  scheduleSync();
+}
+
+/* ---------------------------------------------------------------- private sync: one file in your own private repository */
+const SYNC_FILE = 'tracker.json';
+const later = (a, b) => (a || '') >= (b || '') ? a : b;
+const canon = v => Array.isArray(v) ? `[${v.map(canon).join()}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(v[k])).join()}}` : JSON.stringify(v ?? null);
+const localDoc = () => ({schema: 1, marks: S.marks, mark_fps: S.markFps, mark_at: S.markAt, tracker: S.tracker, profile: S.profile, checks: S.checks});
+/* The newer change wins, item by item, so edits made on two devices are both kept. */
+function mergeDocs(a, b) {
+  const keys = (x, y) => new Set([...Object.keys(x || {}), ...Object.keys(y || {})]);
+  const out = {schema: 1, marks: {}, mark_fps: {}, mark_at: {}, tracker: {}, checks: {}};
+  const [fa, fb, ta, tb] = [a.mark_fps || {}, b.mark_fps || {}, a.mark_at || {}, b.mark_at || {}];
+  for (const k of new Set([...keys(fa, fb), ...keys(ta, tb)])) {
+    const at = later(ta[k], tb[k]);
+    const v = (ta[k] || '') === (tb[k] || '') ? fa[k] || fb[k] : at === ta[k] ? fa[k] : fb[k];
+    if (v) out.mark_fps[k] = v;
+    if (at) out.mark_at[k] = at;
+  }
+  for (const id of keys(a.marks, b.marks)) {
+    const v = out.mark_at[`id:${id}`] ? out.mark_fps[`id:${id}`] : a.marks?.[id] || b.marks?.[id];
+    if (v) out.marks[id] = v;
+  }
+  for (const id of keys(a.tracker, b.tracker)) {
+    const [x, y] = [a.tracker?.[id], b.tracker?.[id]];
+    out.tracker[id] = !y || (x && (x.t || '') >= (y.t || '')) ? x : y;
+  }
+  for (const id of keys(a.checks, b.checks)) out.checks[id] = later(a.checks?.[id], b.checks?.[id]);
+  out.profile = !b.profile || (a.profile && (a.profile.t || '') >= (b.profile.t || '')) ? a.profile || null : b.profile;
+  return out;
+}
+const toB64 = text => { let bin = ''; new TextEncoder().encode(text).forEach(c => { bin += String.fromCharCode(c); }); return btoa(bin); };
+async function ghSync(path, options = {}) {
+  const r = await fetch(`https://api.github.com/repos/${S.sync.repo}${path}`, {cache: 'no-store', ...options, headers: {Accept: 'application/vnd.github+json', Authorization: `Bearer ${S.sync.token}`, ...(options.headers || {})}});
+  if (r.status === 401) throw new Error('GitHub rejected the token. It may have expired.');
+  if (r.status === 403) throw new Error('The token may not write to this repository. It needs Contents: Read and write.');
+  return r;
+}
+async function syncNow() {
+  if (!S.sync || S.syncing) { S.syncAgain = !!S.syncing; return; }
+  S.syncing = true;
+  try {
+    if (!S.syncChecked) {
+      const r = await ghSync('');
+      if (!r.ok) throw new Error('Repository not found, or the token has no access to it.');
+      if ((await r.json()).private !== true) throw new Error('That repository is public. Notes and applications are only saved to a private one.');
+      S.syncChecked = true;
+    }
+    for (let attempt = 0; ; attempt++) {
+      const got = await ghSync(`/contents/${SYNC_FILE}`);
+      if (!got.ok && got.status !== 404) throw new Error(`GitHub answered ${got.status}.`);
+      let remote = null, sha;
+      if (got.ok) {
+        sha = (await got.json()).sha;
+        const raw = await ghSync(`/git/blobs/${sha}`, {headers: {Accept: 'application/vnd.github.raw+json'}});
+        if (!raw.ok) throw new Error(`GitHub answered ${raw.status}.`);
+        remote = await raw.json();
+      }
+      const merged = mergeDocs(localDoc(), remote || {});
+      const changedHere = canon(merged) !== canon(localDoc());
+      if (changedHere) {
+        S.marks = merged.marks; S.markFps = merged.mark_fps; S.markAt = merged.mark_at; S.tracker = merged.tracker; S.checks = merged.checks; S.profile = merged.profile;
+        saveTracking(); store.set('checks', S.checks); store.set('profile', S.profile);
+      }
+      if (!remote || canon(merged) !== canon(remote)) {
+        const put = await ghSync(`/contents/${SYNC_FILE}`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: 'Update tracker', content: toB64(JSON.stringify(merged)), sha})});
+        if ((put.status === 409 || put.status === 422) && attempt < 3) continue; // another device saved first: read it and merge again
+        if (!put.ok) throw new Error(`GitHub answered ${put.status} when saving.`);
+      }
+      S.syncError = null; S.syncedAt = new Date().toISOString();
+      if (changedHere && !isTyping()) render();
+      break;
+    }
+  } catch (e) { S.syncError = e instanceof TypeError ? 'Could not reach GitHub.' : e.message; }
+  S.syncing = false;
+  renderSyncState();
+  if (S.syncAgain) { S.syncAgain = false; scheduleSync(); }
+}
+function scheduleSync() { if (!S.sync) return; clearTimeout(S._sync); S._sync = setTimeout(syncNow, 2500); }
+const isTyping = () => !!document.activeElement?.closest?.('textarea,input:not([type="checkbox"])');
+const syncText = () => !S.sync ? 'Saved in this browser only.' : S.syncError ? `Not synced: ${S.syncError}` : S.syncedAt ? `Synced ${rel(S.syncedAt)} with ${S.sync.repo}.` : `Syncing with ${S.sync.repo}…`;
+function renderSyncState() { const el = $('#sync-state'); if (el) { el.textContent = syncText(); el.classList.toggle('bad', !!S.syncError); } }
+
+/* ---------------------------------------------------------------- fit: what the posting asks for against your profile */
+const skillTerms = () => { const sc = S.cfg.scoring; return Object.assign({}, ...Object.values(sc.skills).filter(g => g && g.terms).map(g => g.terms), sc.requirements?.extra_terms || {}); };
+const yearsText = r => !r || r.years_min == null ? '' : r.years_max ? `${r.years_min}–${r.years_max} yrs` : `${r.years_min}+ yrs`;
+const hasProfile = () => !!S.profile && !!(S.profile.years || S.profile.skills?.length);
+function fitOf(j) {
+  const p = S.profile, r = j.req;
+  if (!hasProfile() || !r) return null;
+  const have = new Set(p.skills || []);
+  let pts = 0, years = '';
+  if (p.years && r.years_min != null) {
+    if (p.years < r.years_min) { pts -= Math.min(10, 3 * (r.years_min - p.years)); years = 'short'; }
+    else if (r.years_max && p.years > r.years_max + 2) { pts -= Math.min(6, 2 * (p.years - r.years_max - 2)); years = 'over'; }
+    else years = 'ok';
+  }
+  const gaps = have.size ? r.must.filter(t => !have.has(t)) : [];
+  if (have.size && r.must.length >= 2) pts += Math.round((1 - gaps.length / r.must.length - 0.5) * 10);
+  return {pts, years, gaps};
 }
 const isDone = j => ['applied', 'skip'].includes(getMark(j));
 const isNew = j => { const a = ageOf(j); return a != null && a <= 24 && !j.reposted && !isDone(j); };
@@ -144,10 +303,10 @@ const viaText = via => {
   if (!via || !via.length) return '';
   const label = {};
   (S.status?.queries || []).forEach(q => { label[q.id] = q.kind === 'company' ? `${q.label} company scan` : `${q.label} search`; });
-  const names = [...new Set(via.map(v => label[v] || (v.startsWith('ats:') ? 'employer career portal' : v === 'naukri' ? 'Naukri search' : v)))];
+  const names = [...new Set(via.map(v => label[v] || (v.startsWith('ats:') ? 'employer career portal' : v === 'naukri' ? 'Naukri search' : v.startsWith('alert:') ? `${pname(v.slice(6))} job alert email` : v)))];
   return `found by ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more` : ''}`;
 };
-const fmtAge = (h, precision) => h == null ? 'Date unknown' : h < 1 ? 'Under 1h ago' : (precision === 'day' && h >= 20) || h >= 48 ? `${Math.max(1, Math.floor(h / 24))}d ago` : `${Math.round(h)}h ago`;
+const fmtAge = (h, precision) => h == null ? 'Date unknown' : precision === 'alert' ? `Alert ${h >= 48 ? Math.floor(h / 24) + 'd' : Math.max(1, Math.round(h)) + 'h'} ago` : h < 1 ? 'Under 1h ago' : (precision === 'day' && h >= 20) || h >= 48 ? `${Math.max(1, Math.floor(h / 24))}d ago` : `${Math.round(h)}h ago`;
 const IST = new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
 const fmtIST = iso => iso ? IST.format(new Date(iso)) + ' IST' : '—';
 const rel = iso => { if (!iso) return 'never'; const h = (Date.now() - Date.parse(iso)) / HOUR; return h < 1 ? `${Math.max(1, Math.round(h * 60))}m ago` : h < 48 ? `${Math.round(h)}h ago` : `${Math.round(h / 24)}d ago`; };
@@ -166,7 +325,8 @@ function live(j) {
   if (!excluded && total < sc.threshold) excluded = 'below_threshold';
   const band = excluded ? null : (sc.bands.find(b => total >= b.min) || {}).label || null;
   let fs;
-  if (age == null) fs = {k: 'unknown', label: 'Date unknown', cls: 'warn', icon: 'alert', why: 'No source gave a usable posting time.'};
+  if (j.precision === 'alert' && j.platforms.length < 2 && age <= w.primary_hours) fs = {k: 'fresh', label: 'From a job alert', cls: 'info', icon: 'clock', why: 'Open when the alert email arrived. The email does not give the posting time.'};
+  else if (age == null) fs = {k: 'unknown', label: 'Date unknown', cls: 'warn', icon: 'alert', why: 'No source gave a usable posting time.'};
   else if (age <= w.primary_hours) {
     if (j.ats_only) fs = {k: 'portal', label: 'Portal date · verify', cls: 'warn', icon: 'alert', why: 'Seen on the employer portal only. Portal dates are often stale; confirm on LinkedIn or Naukri.'};
     else if (j.platforms.length >= 2) fs = {k: 'verified', label: 'Verified fresh', cls: 'good', icon: 'check', why: `Posted within ${w.primary_hours}h and found on ${j.platforms.length} platforms.`};
@@ -174,7 +334,8 @@ function live(j) {
     else fs = {k: 'fresh', label: 'Fresh · one source', cls: 'info', icon: 'clock', why: `Within ${w.primary_hours}h on one platform only; not independently confirmed.`};
   } else if (age <= w.secondary_hours) fs = {k: 'recent', label: 'Recent', cls: '', icon: 'clock', why: `Between ${w.primary_hours}h and ${w.secondary_hours}h old.`};
   else fs = {k: 'older', label: 'Older', cls: '', icon: 'clock', why: `More than ${w.secondary_hours}h old.`};
-  return {age, fresh, total, excluded, band, fs};
+  const fit = fitOf(j);
+  return {age, fresh, total, excluded, band, fs, fit, rank: total + (fit ? fit.pts : 0)};
 }
 const bandCls = b => b === 'Tier 1' ? 't1' : b === 'Tier 2' ? 't2' : b === 'Tier 3' ? 't3' : 'x';
 const scoreBox = (j, L) => `<span class="score ${bandCls(L.band)}" title="${esc(L.band || 'Filtered out')}">${L.total}<small>${L.band ? L.band.replace('Tier ', 'T') : 'OUT'}</small></span>`;
@@ -210,7 +371,9 @@ async function load(quiet) {
     const changed = !S.status || S.status.finished !== status.finished || S.status.rescored_at !== status.rescored_at;
     S.cfg = cfg; S.status = status; S.jobs = jobs.jobs || []; S.loadError = null; S.loaded = true;
     syncMarkFps();
-    if (!quiet && S.status.secondary_window_used && !S._windowSet) { S.f.window = 72; }
+    const w = cfg.scoring.windows;
+    S.thin = status.state === 'complete' && (status.funnel?.qualified_primary ?? w.secondary_trigger_below) < w.secondary_trigger_below;
+    if (!quiet && S.thin && !S._windowSet) S.f.window = w.secondary_hours;
     S._windowSet = true;
     return changed;
   } catch (e) {
@@ -264,7 +427,7 @@ function renderScanState() {
 }
 function renderTabs() {
   const fresh = S.loaded && S.cfg ? shortlistBase().filter(x => x.L.age != null && x.L.age <= S.cfg.scoring.windows.primary_hours && !x.L.excluded && !isDone(x.j) && (!S.f.indiaOnly || isIndia(x.j)) && (!S.f.hideReposts || !x.j.reposted)).length : null;
-  const tabs = [['shortlist', 'Shortlist', fresh], ['employers', 'Employers', S.cfg ? S.cfg.employers.length : null], ['launcher', 'Search launcher'], ['coverage', 'Coverage'], ['logic', 'Logic']];
+  const tabs = [['shortlist', 'Shortlist', fresh], ['tracker', 'Tracker', tracked().length || null], ['employers', 'Employers', S.cfg ? S.cfg.employers.length : null], ['launcher', 'Search launcher'], ['coverage', 'Coverage'], ['logic', 'Logic']];
   $('#tabs').innerHTML = tabs.map(([id, label, n]) => `<button class="tab" role="tab" aria-selected="${S.tab === id}" data-tab="${id}" data-testid="tab-${id}">${label}${n != null ? `<span class="n">${n}</span>` : ''}</button>`).join('');
 }
 
@@ -292,11 +455,16 @@ function matchesFilters({j, L}, opts = {}) {
 function filtered() {
   let rows = shortlistBase().filter(x => matchesFilters(x));
   const {key, dir} = S.sort;
-  const val = {score: r => r.L.total, posted: r => -(r.L.age ?? 1e9), company: r => r.j.company.toLowerCase(), applicants: r => -(r.j.applicants_n ?? 1e9)}[key];
+  const val = {score: r => r.L.rank, posted: r => -(r.L.age ?? 1e9), company: r => r.j.company.toLowerCase(), applicants: r => -(r.j.applicants_n ?? 1e9)}[key];
   rows.sort((a, b) => (a.L.excluded ? 1 : 0) - (b.L.excluded ? 1 : 0) || (val(a) < val(b) ? -1 : val(a) > val(b) ? 1 : 0) * dir || (a.L.age ?? 1e9) - (b.L.age ?? 1e9));
   return rows;
 }
 const freshTag = L => `<span class="tag ${L.fs.cls}" title="${esc(L.fs.why)}">${ico(L.fs.icon)}${esc(L.fs.label)}</span>`;
+const fitTags = (j, L) => {
+  const y = yearsText(j.req), f = L.fit;
+  return (y ? `<span class="tag${f && f.years === 'ok' ? ' good' : f && f.years ? ' warn' : ''}" title="Experience asked for in the posting">${esc(y)}</span>` : '')
+    + (f && f.gaps.length ? `<span class="tag" title="Must-have skills not in your profile: ${esc(f.gaps.join(', '))}">${f.gaps.length} gap${f.gaps.length === 1 ? '' : 's'}</span>` : '');
+};
 const srcTags = j => j.platforms.map(p => `<span class="tag">${esc(pname(p))}</span>`).join('');
 const cityLabel = j => {
   const extra = (j.cities || []).filter(c => c && c !== j.city);
@@ -358,7 +526,7 @@ function viewShortlist() {
   const win = f.window || 1e9;
   const rankedTop = shortlistBase()
     .filter(x => !x.L.excluded && (!f.indiaOnly || isIndia(x.j)) && (!f.hideReposts || !x.j.reposted) && x.L.age != null && x.L.age <= win && !isDone(x.j))
-    .sort((a, b) => (a.j.reposted ? 1 : 0) - (b.j.reposted ? 1 : 0) || b.L.total - a.L.total || a.L.age - b.L.age);
+    .sort((a, b) => (a.j.reposted ? 1 : 0) - (b.j.reposted ? 1 : 0) || b.L.rank - a.L.rank || a.L.age - b.L.age);
   const top = [], seenRoles = new Set();
   for (const item of rankedTop) {
     const rk = item.j.role_key || item.j.id;
@@ -368,7 +536,9 @@ function viewShortlist() {
     if (top.length >= 10) break;
   }
   const notes = [];
-  if (st.secondary_window_used) notes.push(`<div class="note" data-testid="note-secondary">${ico('info')}<span>Fewer than ${w.secondary_trigger_below} roles cleared the threshold in ${w.primary_hours}h, so the scan added the ${w.secondary_hours}h window.</span></div>`);
+  if (S.thin) notes.push(`<div class="note" data-testid="note-secondary">${ico('info')}<span>Fewer than ${w.secondary_trigger_below} roles cleared the threshold in ${w.primary_hours}h, so this page opens on the last ${w.secondary_hours}h.</span></div>`);
+  const due = tracked().filter(([, e]) => isDue(e)).length;
+  if (due) notes.push(`<div class="note warn" data-testid="note-followups">${ico('clock')}<span>${due} follow-up${due === 1 ? ' is' : 's are'} due. <a href="#main" data-goto="tracker">Open the tracker</a></span></div>`);
   if (li.state && li.state !== 'ok') notes.push(`<div class="note warn" data-testid="note-coverage">${ico('alert')}<span>LinkedIn answered ${li.ok ?? 0} of ${li.queries ?? 0} queries${li.aborted ? ' before rate limiting stopped the scan' : ''}. Missing queries are gaps, not zero vacancies. <a href="#main" data-goto="coverage">See coverage</a></span></div>`);
   const cities = [...new Set(S.jobs.flatMap(j => j.cities?.length ? j.cities : [j.city]))].filter(Boolean).sort();
   const plats = [...new Set(S.jobs.flatMap(j => j.platforms))].sort();
@@ -377,10 +547,10 @@ function viewShortlist() {
   return `<section class="view">
   <div class="kpis">${kpis.map(([c, v, l, d], i) => `<div class="kpi ${c}" data-testid="kpi-${i}"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div><div class="d">${esc(d)}</div></div>`).join('')}</div>
   ${notes.join('')}
-  <div class="head"><h2 class="h2">Top ${top.length || 10} to apply</h2><span class="sub">${f.window ? `Last ${f.window >= 168 ? '7 days' : f.window + 'h'}` : 'All dates'}, new first, then score and freshness</span></div>
+  <div class="head"><h2 class="h2">Top ${top.length || 10} to apply</h2><span class="sub">${f.window ? `Last ${f.window >= 168 ? '7 days' : f.window + 'h'}` : 'All dates'}, ${hasProfile() ? 'new first, then score adjusted for your fit' : 'new first, then score and freshness'}</span></div>
   ${top.length ? `<ol class="top10">${top.map(({j, L}, i) => `<li class="pick" data-testid="pick-${i + 1}">
       <span class="rank">${i + 1}</span>
-      <div><button class="t" data-open="${esc(j.id)}" data-testid="button-open-pick-${i + 1}">${esc(j.title)}</button><div class="m"><b>${esc(j.company)}</b> · ${cityLabel(j)} · ${esc(fmtAge(L.age, j.precision))}${j.applicants_text ? ' · ' + esc(j.applicants_text) : ''}</div><div class="tags" style="margin-top:6px">${freshTag(L)}${isNew(j) ? '<span class="tag good">New</span>' : ''}${j.reposted ? `<span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? `<span class="tag">${esc(j.tier)}</span>` : ''}</div></div>
+      <div><button class="t" data-open="${esc(j.id)}" data-testid="button-open-pick-${i + 1}">${esc(j.title)}</button><div class="m"><b>${esc(j.company)}</b> · ${cityLabel(j)} · ${esc(fmtAge(L.age, j.precision))}${j.applicants_text ? ' · ' + esc(j.applicants_text) : ''}</div><div class="tags" style="margin-top:6px">${freshTag(L)}${isNew(j) ? '<span class="tag good">New</span>' : ''}${j.reposted ? `<span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? `<span class="tag">${esc(j.tier)}</span>` : ''}${fitTags(j, L)}</div></div>
       <div class="side">${scoreBox(j, L)}<button class="btn sm ghost" data-quick-skip="${esc(j.id)}" data-testid="button-skip-pick-${i + 1}" title="Skip this role permanently">Skip</button>${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm primary', `link-apply-pick-${i + 1}`)}</div></li>`).join('')}</ol>`
     : `<div class="panel empty" data-testid="empty-top"><h3>Nothing cleared the threshold in this window</h3><p>Widen the window, or check coverage before treating this as a quiet day.</p></div>`}
   <div class="head"><h2 class="h2">All roles</h2><div class="links"><span class="sub" data-testid="text-count">${rows.length} shown${hiddenDone ? ` · ${hiddenDone} skipped/applied hidden` : ''}</span><button class="btn sm" data-act="csv" data-testid="button-csv">${ico('down')} CSV</button></div></div>
@@ -413,7 +583,7 @@ function viewShortlist() {
     ${shown.map(({j, L}) => `<tr class="rowlink${L.excluded ? ' dim' : ''}" tabindex="0" data-open="${esc(j.id)}" data-testid="row-role-${esc(j.id)}">
       <td class="job-selection"><input type="checkbox" data-select-job="${esc(j.id)}" data-testid="select-job-${esc(j.id)}" aria-label="Select ${esc(j.title)} at ${esc(j.company)}"></td>
       <td>${scoreBox(j, L)}</td>
-      <td class="role"><div class="t">${esc(j.title)}</div><div class="c">${esc(j.company)}${isNew(j) ? ' <span class="tag good">New</span>' : ''}${j.reposted ? ` <span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? ` <span class="tag">${esc(j.tier)}</span>` : ''}${L.excluded ? ` <span class="tag bad">${esc(exLabel(L.excluded))}</span>` : ''}${j.score.title_only ? ' <span class="tag" title="Description not read; skills estimated from the title">Title only</span>' : ''}</div></td>
+      <td class="role"><div class="t">${esc(j.title)}</div><div class="c">${esc(j.company)}${isNew(j) ? ' <span class="tag good">New</span>' : ''}${j.reposted ? ` <span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? ` <span class="tag">${esc(j.tier)}</span>` : ''}${L.excluded ? ` <span class="tag bad">${esc(exLabel(L.excluded))}</span>` : ''}${j.score.title_only ? ' <span class="tag" title="Description not read; skills estimated from the title">Title only</span>' : ''} ${fitTags(j, L)}</div></td>
       <td>${cityLabel(j)}</td>
       <td class="nowrap">${esc(fmtAge(L.age, j.precision))}<div style="margin-top:4px">${freshTag(L)}</div></td>
       <td class="muted">${esc(j.applicants_text || j.badge || '—')}</td>
@@ -425,6 +595,25 @@ function viewShortlist() {
   </section>`;
 }
 
+/* The same three fields in the role panel and on the Tracker tab. */
+function trackFields(id, e, title) {
+  const opts = [['', 'New'], ...STAGES, ['skip', 'Skip']];
+  return `<div class="track-fields">
+    <label>Stage<select data-stage="${esc(id)}" data-testid="select-stage-${esc(id)}">${opts.map(([v, l]) => `<option value="${v}"${(e.stage || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label>Follow up on<input type="date" data-followup="${esc(id)}" data-testid="input-followup-${esc(id)}" value="${esc(e.followup || '')}"></label>
+    <label class="wide">Notes<textarea rows="2" data-notes="${esc(id)}" data-testid="input-notes-${esc(id)}" aria-label="Notes for ${esc(title)}">${esc(e.notes || '')}</textarea></label></div>`;
+}
+function asksPanel(j, L) {
+  const r = j.req;
+  if (!r || (r.years_min == null && !r.must.length && !r.nice.length)) return '';
+  const have = new Set(S.profile?.skills || []);
+  const chip = t => `<span class="tag${!have.size ? '' : have.has(t) ? ' good' : ' warn'}">${have.size && have.has(t) ? ico('check') : ''}${esc(t)}</span>`;
+  const row = (label, list) => list.length ? `<dt>${label}</dt><dd><div class="tags">${list.map(chip).join('')}</div></dd>` : '';
+  return `<div data-testid="panel-asks"><h3 class="h3">What it asks for</h3><dl class="kv" style="margin-top:12px">
+    ${r.years_min != null ? `<dt>Experience</dt><dd>${esc(yearsText(r))}${L.fit && L.fit.years ? ` <span class="sub">you have ${esc(S.profile.years)}</span>` : ''}</dd>` : ''}
+    ${row('Must have', r.must)}${row('Nice to have', r.nice)}</dl>
+    <p class="sub" style="margin-top:8px">Read from the wording of the posting. ${have.size ? 'Amber skills are not in your profile.' : '<a href="#main" data-goto="tracker">Add your profile</a> to see gaps.'}${L.fit && L.fit.pts ? ` Your fit moves this role ${Math.abs(L.fit.pts)} points ${L.fit.pts > 0 ? 'up' : 'down'} the ranking.` : ''}</p></div>`;
+}
 function openDrawer(id) {
   const j = S.jobs.find(x => x.id === id); if (!j) return;
   const L = live(j), w = S.cfg.scoring.weights, s = j.score, e = j.employer_id && emp(j.employer_id);
@@ -433,19 +622,21 @@ function openDrawer(id) {
   const d = $('#drawer');
   d.innerHTML = `<div class="in" data-testid="drawer-role">
     <div class="dhead">${scoreBox(j, L)}<div><h2>${esc(j.title)}</h2><div class="sub">${esc(j.company)}${j.company_raw ? ` (${esc(j.company_raw)})` : ''} · ${esc(j.location || j.city)}</div></div><button class="btn ghost icon x" data-act="close-drawer" data-testid="button-close-drawer" aria-label="Close">${ico('x')}</button></div>
-    <div class="links">${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn primary', 'link-apply-drawer')}${j.sources.map(x => ext(x.url, esc(pname(x.platform)) + ' listing ' + ico('out'), 'btn')).join('')}${markSel(j)}</div>
+    <div class="links">${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn primary', 'link-apply-drawer')}${j.sources.map(x => ext(x.url, esc(pname(x.platform)) + ' listing ' + ico('out'), 'btn')).join('')}</div>
+    <div><h3 class="h3">Your tracking</h3>${trackFields(j.id, entryFor(j) || {stage: getMark(j)}, j.title)}</div>
     ${L.excluded ? `<div class="note warn">${ico('alert')}<span>Filtered out: ${esc(exLabel(L.excluded))}.</span></div>` : ''}
     <div><h3 class="h3">Score ${L.total} of 100${s.base + L.fresh > s.cap ? ` · capped at ${s.cap}` : ''}</h3>
       <div class="bars" style="margin-top:12px">${parts.map(([n, v, m, note]) => `<span>${n}</span><div><div class="bar"><i style="width:${Math.round(100 * v / m)}%"></i></div>${note ? `<div class="sub" style="font-size:12px;margin-top:2px">${esc(note)}</div>` : ''}</div><span class="nowrap"><b>${v}</b> / ${m}</span>`).join('')}</div></div>
     <div><h3 class="h3">Freshness evidence</h3><dl class="kv" style="margin-top:12px">
       <dt>Status</dt><dd>${freshTag(L)} <span class="sub">${esc(L.fs.why)}</span></dd>
-      <dt>Posted</dt><dd>${j.posted_at ? `${esc(fmtIST(j.posted_at))} <span class="sub">(${j.precision === 'hour' ? 'to the hour' : j.precision === 'day' ? 'day-level estimate' : 'coarse estimate'}, from ${esc(pname(j.posted_source))}: “${esc(j.posted_text || '')}”)</span>` : 'Unknown'}</dd>
+      <dt>Posted</dt><dd>${j.posted_at ? `${esc(fmtIST(j.posted_at))} <span class="sub">(${j.precision === 'alert' ? 'when the alert arrived' : j.precision === 'hour' ? 'to the hour' : j.precision === 'day' ? 'day-level estimate' : 'coarse estimate'}, from ${esc(pname(j.posted_source))}: “${esc(j.posted_text || '')}”)</span>` : 'Unknown'}</dd>
       <dt>First seen</dt><dd>${esc(fmtIST(j.first_seen))} by this scanner${j.in_latest_scan ? '' : ' · not returned by the latest scan'}</dd>
       ${j.cities && j.cities.length > 1 ? `<dt>Locations</dt><dd>${esc(j.cities.join(', '))}</dd>` : ''}
       ${j.reposted ? `<dt>Repost</dt><dd>The listing shows a repost or a newer date than first recorded.${j.original_posted_at ? ` Originally posted ${esc(fmtIST(j.original_posted_at))}.` : ''}</dd>` : j.original_posted_at ? `<dt>Earlier date</dt><dd>Also seen with earlier posting date ${esc(fmtIST(j.original_posted_at))}.</dd>` : ''}
       <dt>Sources</dt><dd>${j.sources.map(x => `${esc(pname(x.platform))} “${esc(x.posted_text || '—')}” <span class="sub">${esc(viaText(x.via))}</span>`).join('<br>')}</dd>
       ${j.seniority_level ? `<dt>LinkedIn level</dt><dd>${esc(j.seniority_level)}${j.employment_type ? ' · ' + esc(j.employment_type) : ''}</dd>` : ''}
     </dl></div>
+    ${asksPanel(j, L)}
     ${kw.length ? `<div><h3 class="h3">Matched in the posting</h3><div class="tags" style="margin-top:12px">${kw.map(k => `<span class="tag good">${esc(k)}</span>`).join('')}</div></div>` : ''}
     ${j.excerpt ? `<div><h3 class="h3">Description excerpt</h3><p class="excerpt" style="margin-top:12px">${esc(j.excerpt)}${j.desc_chars > j.excerpt.length ? '…' : ''}</p></div>` : ''}
   </div>`;
@@ -496,16 +687,16 @@ function viewEmployers() {
 function viewLauncher() {
   const se = S.cfg.search, qs = S.status.queries || [];
   const res = id => { const hit = qs.filter(q => q.id === id || q.id.startsWith(id)); if (!hit.length) return '<span class="muted">—</span>'; const n = Math.max(...hit.map(q => q.returned || 0)); const bad = hit.some(q => q.state !== 'ok'); return bad ? `<span class="tag warn">${ico('alert')}Gap</span>` : `${n}${hit.some(q => q.capped) ? '+' : ''}`; };
-  const nk = S.status.sources?.naukri;
+  const nk = S.status.sources?.naukri, al = S.status.sources?.alerts || {}, viaMail = al.state === 'ok';
   const due = p => { const last = S.checks[p.id]; if (!last) return '<span class="tag warn">Due</span>'; const days = (Date.now() - Date.parse(last)) / 864e5; return days >= p.cadence_days ? `<span class="tag warn">Due · last ${esc(rel(last))}</span>` : `<span class="tag good">${ico('check')}Checked ${esc(rel(last))}</span>`; };
   return `<section class="view">
-    <div class="head"><h2 class="h2">LinkedIn skill searches</h2><span class="sub">Method B · run automatically each scan</span></div>
+    <div class="head"><h2 class="h2">LinkedIn skill searches</h2><span class="sub">Run automatically each scan, in the order shown</span></div>
     <div class="tablewrap"><table data-testid="table-skill-queries"><thead><tr><th>ID</th><th>Search</th><th>Query</th><th class="num">Last scan</th><th>Open on LinkedIn</th></tr></thead><tbody>
       ${se.linkedin.skill_queries.map(q => `<tr><td class="muted">${q.id}</td><td><b>${esc(q.label)}</b><div class="sub">${esc(q.set)}${q.locations ? ' · ' + q.locations.map(l => esc(l.split(',')[0])).join(', ') : ''}</div></td><td class="mono">${esc(q.keywords)}</td><td class="num">${res(q.id)}</td>
         <td><div class="links">${(q.locations || ['India']).map(l => ext(liUrl(q.keywords, 86400, l), q.locations ? esc(l.split(',')[0]) + ' 24h' : 'Past 24h', 'btn sm', `link-skill-${q.id}`)).join('')}${ext(liUrl(q.keywords, 108000, 'India', ''), '30h, all levels', 'btn sm')}</div></td></tr>`).join('')}
     </tbody></table></div>
     <div class="head"><h2 class="h2">Naukri.com searches</h2><span class="sub">Posted today · opens in a new tab</span></div>
-    <div class="note${nk && nk.state === 'ok' ? '' : ' warn'}" data-testid="note-naukri">${ico(nk && nk.state === 'ok' ? 'info' : 'alert')}<span>${nk && nk.state === 'ok' ? `Naukri answered the last scan with ${nk.returned} listings.` : 'Naukri asks automated clients for an interactive check, so the scanner does not read it. These links run each search for you with the freshness filter applied. Each employer row has its own Naukri link too.'}</span></div>
+    <div class="note${viaMail || nk?.state === 'ok' ? '' : ' warn'}" data-testid="note-naukri">${ico(viaMail || nk?.state === 'ok' ? 'info' : 'alert')}<span>${nk?.state === 'ok' ? `Naukri answered the last scan with ${nk.returned} listings.` : `Naukri asks automated clients for an interactive check, so its search is not read. ${viaMail ? `Its job alert emails brought ${al.naukri} role${al.naukri === 1 ? '' : 's'} into the last scan.` : al.state === 'stale' ? `Its job alert emails were last read ${esc(rel(al.updated))}, so that script has stopped.` : 'Connect your job alert emails to bring its roles in automatically.'} ${viaMail ? '' : ext(`${GH}#job-alert-emails`, 'How to set it up')} These links open each search with the freshness filter applied.`}</span></div>
     <div class="tablewrap"><table data-testid="table-naukri"><thead><tr><th>Search</th><th>Keywords</th><th>Open</th></tr></thead><tbody>
       ${se.naukri.skill_searches.map((q, i) => `<tr><td><b>${esc(q.label)}</b></td><td class="mono">${esc(q.k)}${q.l ? ' · ' + esc(q.l) : ''}${q.experience != null ? ` · ${q.experience}+ yrs` : ''}</td><td>${ext(nkUrl(q), 'Posted today', 'btn sm', `link-naukri-${i}`)}</td></tr>`).join('')}
     </tbody></table></div>
@@ -517,12 +708,50 @@ function viewLauncher() {
   </section>`;
 }
 
+/* ---------------------------------------------------------------- tracker tab */
+function viewTracker() {
+  const rank = e => isDue(e) ? 0 : isOpen(e) ? 1 : 2;
+  const list = tracked().sort(([, a], [, b]) => rank(a) - rank(b) || (a.followup || '9999').localeCompare(b.followup || '9999') || (b.t || '').localeCompare(a.t || ''));
+  const count = Object.fromEntries(STAGES.map(([v]) => [v, list.filter(([, e]) => e.stage === v).length]));
+  const label = Object.fromEntries(STAGES);
+  const p = S.profile || {}, have = new Set(p.skills || []);
+  const card = ([id, e]) => {
+    const j = S.jobs.find(x => x.id === id || (x.alt_ids || []).includes(id));
+    const state = `<span class="tag warn" data-due style="${isDue(e) ? '' : 'display:none'}">Follow-up due</span>`;
+    return `<li class="track" data-testid="track-${esc(id)}"><div>
+      ${j ? `<button class="t" data-open="${esc(j.id)}">${esc(e.title)}</button>` : `<span class="t">${ext(e.url, esc(e.title)) || esc(e.title)}</span>`}
+      <div class="sub"><b>${esc(e.company)}</b>${e.city ? ' · ' + esc(e.city) : ''}${e.applied ? ` · applied ${esc(fmtIST(e.applied))}` : ''}</div>
+      <div class="tags" style="margin-top:6px">${state}${!j ? '<span class="tag">No longer listed</span>' : j.closed ? '<span class="tag">Closed</span>' : ''}</div></div>
+      ${trackFields(id, e, e.title)}</li>`;
+  };
+  return `<section class="view">
+    <div class="head"><h2 class="h2">Tracker</h2><span class="sub${S.syncError ? ' bad' : ''}" id="sync-state" data-testid="sync-state">${esc(syncText())}</span></div>
+    ${list.length ? `<p class="sub">${STAGES.filter(([v]) => count[v]).map(([v]) => `${count[v]} ${label[v].toLowerCase()}`).join(' · ')}</p><ol class="tracks">${list.map(card).join('')}</ol>`
+      : `<div class="panel empty" data-testid="empty-tracker"><h3>Nothing tracked yet</h3><p>Mark a role Saved or Applied, or add a note to it, and it appears here.</p></div>`}
+    <details class="fold" data-testid="fold-profile"${hasProfile() ? '' : ' open'}><summary>Your profile <span>${hasProfile() ? `${p.years ? p.years + ' years, ' : ''}${have.size} skills` : 'not set: roles are ranked by score only'}</span></summary><div class="fold-in">
+      <p class="sub">Used to show gaps and adjust the ranking on this page. It never hides a role, and it is kept only in this browser${S.sync ? ' and your private repository' : ''}.</p>
+      <label class="field">Years of relevant experience<input type="number" id="pf-years" min="0" max="45" step="1" value="${esc(p.years || '')}" data-testid="input-years"></label>
+      <label class="field">Paste your résumé to tick the skills it mentions. The text itself is not saved.<textarea id="pf-text" rows="4" data-testid="input-resume"></textarea></label>
+      <div class="row"><button class="btn sm" data-act="scan-resume" data-testid="button-scan-resume">Tick skills from this text</button></div>
+      <fieldset class="skills"><legend>Skills you have</legend>${Object.keys(skillTerms()).map(t => `<label class="check"><input type="checkbox" data-skill="${esc(t)}"${have.has(t) ? ' checked' : ''}>${esc(t)}</label>`).join('')}</fieldset>
+      <div class="row"><button class="btn primary" data-act="save-profile" data-testid="button-save-profile">Save profile</button>${hasProfile() ? '<button class="btn" data-act="clear-profile">Remove profile</button>' : ''}</div></div></details>
+    <details class="fold" data-testid="fold-sync"${S.syncError ? ' open' : ''}><summary>Sync between devices <span>${S.sync ? esc(S.sync.repo) : 'off'}</span></summary><div class="fold-in">
+      ${S.sync ? `<p class="sub">Marks, stages, follow-ups, notes and your profile are kept in ${esc(SYNC_FILE)} in ${esc(S.sync.repo)}. When two devices change the same role, the later change is kept.</p>
+        <div class="row"><button class="btn" data-act="sync-now" data-testid="button-sync-now">Sync now</button><button class="btn" data-act="sync-off" data-testid="button-sync-off">Disconnect this browser</button></div>`
+      : `<ol class="sub"><li>${ext('https://github.com/new?name=job-tracker&visibility=private', 'Create a private repository')}, for example job-tracker.</li><li>${ext('https://github.com/settings/personal-access-tokens/new', 'Create a fine-grained token')} limited to that repository, with Contents: Read and write.</li><li>Enter both here, then repeat this step on your other device.</li></ol>
+        <label class="field">Private repository<input type="text" id="sy-repo" placeholder="${esc(meta('crjs-owner') || 'owner')}/job-tracker" autocomplete="off" autocapitalize="none" spellcheck="false" data-testid="input-sync-repo"></label>
+        <label class="field">Token<input type="password" id="sy-token" placeholder="github_pat_…" autocomplete="off" data-testid="input-sync-token"></label>
+        <p class="sub">The token is stored in this browser only. A public repository is refused.</p>
+        <div class="row"><button class="btn primary" data-act="sync-on" data-testid="button-sync-on">Connect</button></div>`}</div></details>
+  </section>`;
+}
+
 /* ---------------------------------------------------------------- coverage */
 const stateTag = s => { const good = s === 'ok', warn = ['partial', 'manual', 'running', 'budget_exhausted', 'skipped_budget'].includes(s); return `<span class="tag ${good ? 'good' : warn ? 'warn' : 'bad'}">${ico(good ? 'check' : 'alert')}${esc(String(s).replace(/_/g, ' '))}</span>`; };
 function viewCoverage() {
   const st = S.status;
   if (st.state === 'never_run') return `<section class="view"><div class="panel empty"><h3>No scan has run yet</h3><p>Coverage appears after the first scan.</p></div></section>`;
-  const li = st.sources?.linkedin || {}, at = st.sources?.ats || {}, nk = st.sources?.naukri || {}, d = li.details || {}, fn = st.funnel || {};
+  const li = st.sources?.linkedin || {}, at = st.sources?.ats || {}, al = st.sources?.alerts || {}, d = li.details || {}, fn = st.funnel || {};
   const phaseDetail = p => { const skip = new Set(['id', 'name', 'state', 'started', 'seconds']); return Object.entries(p).filter(([k]) => !skip.has(k)).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'object' ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(', ') : v}`).join(' · '); };
   const qs = st.queries || [];
   const qTable = list => `<div class="tablewrap"><table><thead><tr><th>ID</th><th>Query</th><th>Window</th><th>State</th><th class="num">Returned</th><th class="num">Pages</th></tr></thead><tbody>${list.map(q => `<tr><td class="muted">${esc(q.id)}</td><td><b>${esc(q.label)}</b>${q.mode === 'keyword' ? ' <span class="tag warn" title="LinkedIn did not return a company id, so the employer name is matched as a keyword and other employers can appear">Keyword match</span>' : ''}<div class="mono">${q.company_names ? 'company: ' + esc(q.company_names.join(', ')) + ' · ' : ''}${esc(q.keywords)} · ${esc(q.location)}</div></td><td>${q.window_hours}h</td><td>${stateTag(q.state)}</td><td class="num">${q.returned ?? 0}${q.capped ? '+' : ''}</td><td class="num">${q.pages ?? 0}</td></tr>`).join('')}</tbody></table></div>`;
@@ -536,11 +765,11 @@ function viewCoverage() {
       <div class="kpi"><div class="v">${li.ok ?? 0}/${li.queries ?? 0}</div><div class="l">LinkedIn queries</div><div class="d">${li.throttle_events || 0} rate-limit event${li.throttle_events === 1 ? '' : 's'}${li.aborted ? ', stopped early' : ''}</div></div>
       <div class="kpi"><div class="v">${d.read ?? 0}</div><div class="l">Descriptions read</div><div class="d">${d.unread ?? 0} promising roles unread</div></div>
       <div class="kpi"><div class="v">${at.ok ?? 0}/${at.configured ?? 0}</div><div class="l">Career portals</div><div class="d">Public job feeds answering</div></div>
-      <div class="kpi"><div class="v">${nk.state === 'ok' ? nk.returned : 'Manual'}</div><div class="l">Naukri.com</div><div class="d">${nk.state === 'ok' ? 'Listings read' : 'Interactive check required'}</div></div>
+      <div class="kpi"><div class="v">${al.state === 'ok' ? al.returned : al.state === 'stale' ? 'Stopped' : al.state === 'unreadable' ? 'Error' : 'Off'}</div><div class="l">Job alert emails</div><div class="d">${al.state === 'ok' ? `${al.naukri} Naukri, ${al.linkedin} LinkedIn${al.unparsed ? `, ${al.unparsed} not understood` : ''}` : al.state === 'stale' ? `Last read ${esc(rel(al.updated))}` : ext(`${GH}#job-alert-emails`, 'Set up to cover Naukri')}</div></div>
       <div class="kpi"><div class="v">${fn.observations ?? 0}</div><div class="l">Listings seen</div><div class="d">Before deduplication</div></div>
       <div class="kpi"><div class="v">${fn.qualified_primary ?? 0}</div><div class="l">Cleared threshold, ${S.cfg.scoring.windows.primary_hours}h</div><div class="d">${fn.qualified_secondary ?? 0} within ${S.cfg.scoring.windows.secondary_hours}h</div></div>
     </div>
-    <div class="note">${ico('info')}<span>${esc(st.coverage_note || '')}</span></div>
+    <div class="note">${ico('info')}<span>${esc(st.coverage_note || '')}${li.no_company_id ? ` ${li.no_company_id} employers have no LinkedIn company id yet, so they are covered by the skill searches and their career portal until the scanner looks the id up.` : ''}</span></div>
     <div class="grid2">
       <div class="panel pad"><h3 class="h3">Phases</h3>${(st.phases || []).map(p => `<div class="phase"><span class="n">${esc(p.id)}</span><div><b>${esc(p.name)}</b><div class="d">${esc(phaseDetail(p))}</div></div><div class="nowrap">${stateTag(p.state)} <span class="muted">${p.seconds != null ? Math.round(p.seconds) + 's' : ''}</span></div></div>`).join('')}</div>
       <div class="panel pad"><h3 class="h3">Run history</h3>${hist.length ? `<div class="scrollx"><table style="margin-top:8px"><thead><tr><th>Scan</th><th class="num">${S.cfg.scoring.windows.primary_hours}h</th><th class="num">${S.cfg.scoring.windows.secondary_hours}h</th><th class="num">LinkedIn</th><th class="num">Portals</th><th class="num">Min</th></tr></thead><tbody>${hist.map(h => `<tr><td>${esc(fmtIST(h.started))}<div class="sub">${esc(h.trigger)}</div></td><td class="num">${h.qualified_primary}</td><td class="num">${h.qualified_secondary}</td><td class="num">${h.linkedin_ok}/${h.linkedin_queries}</td><td class="num">${h.ats_ok}</td><td class="num">${Math.round(h.duration_seconds / 60)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub">No history yet.</p>'}</div>
@@ -564,26 +793,32 @@ function viewLogic() {
     <h2 class="h2">How the search runs</h2>
     <p>Automatic scan: <b>${esc(se.schedule.label)}</b> on GitHub Actions. Each successful scan publishes updated results. Use Refresh to request an additional scan.</p>
     <ol>
-      <li><b>LinkedIn company scans.</b> One query per employer, restricted to that employer with LinkedIn’s company filter, for any of ${se.linkedin.company_terms.map(t => `“${esc(t)}”`).join(', ')}. Location India, most recent first, up to ${se.linkedin.max_pages_company} pages. An employer LinkedIn cannot identify falls back to a keyword match and is flagged under Coverage.</li>
-      <li><b>LinkedIn skill searches.</b> The 15 aggregated queries in three sets, up to ${se.linkedin.max_pages_skill} pages each.</li>
-      <li><b>Naukri.com.</b> One probe per scan. Naukri requires an interactive check, so its searches open from the Search launcher instead.</li>
+      <li><b>LinkedIn skill searches.</b> ${se.linkedin.skill_queries.length} searches, most productive first, up to ${se.linkedin.max_pages_skill} pages each and fewer for those that rarely find anything. They run first because LinkedIn may stop answering part-way through a scan.</li>
+      <li><b>Descriptions.</b> The most promising unread roles get their description, applicant count and apply link read before anything else is searched.</li>
+      <li><b>LinkedIn company scans.</b> One search per employer, restricted with LinkedIn’s company filter, for any of ${se.linkedin.company_terms.map(t => `“${esc(t)}”`).join(', ')}, up to ${se.linkedin.max_pages_company} pages. The employer waiting longest goes first. An employer whose company id is not known yet is listed as a gap, not searched by name.</li>
+      <li><b>Job alert emails.</b> Roles from your own LinkedIn and Naukri alerts, when connected. Naukri’s search itself needs an interactive check, so it also opens from the Search launcher.</li>
       <li><b>Career portals.</b> Public job feeds on Workday, Oracle, Eightfold, Phenom, SuccessFactors, Greenhouse, Lever, SmartRecruiters and Ashby for employers that expose one, searched for ${se.ats.search_terms.map(t => `“${esc(t)}”`).join(', ')}.</li>
-      <li><b>Deduplication and enrichment.</b> Listings merge on employer, normalised title and city. LinkedIn is the source of truth for posting time. The most promising unread roles get their description, applicant count and apply link read.</li>
+      <li><b>Matching.</b> Listings merge on employer, normalised title and city. A new requisition on the same portal, posted more than 72 hours from the earlier one, is a separate vacancy with its own adverts and posting date. LinkedIn is the source of truth for posting time.</li>
       <li><b>Scoring and digest.</b> Every role is scored, the top 10 are written to a digest and the dashboard is republished.</li>
     </ol>
     <h3>Time windows</h3>
     <ul>
-      <li><b>Primary: last ${win.primary_hours} hours.</b> Both LinkedIn phases run with this window first.</li>
-      <li><b>Secondary: last ${win.secondary_hours} hours.</b> Added only when fewer than ${win.secondary_trigger_below} roles clear the threshold in the primary window.</li>
+      <li><b>Each search looks back ${win.primary_hours} hours,</b> or further, up to ${win.secondary_hours}, when it did not complete last time. Nothing is searched twice in a scan.</li>
+      <li><b>This page opens on ${win.primary_hours} hours,</b> or on ${win.secondary_hours} when fewer than ${win.secondary_trigger_below} roles cleared the threshold in ${win.primary_hours}.</li>
       <li><b>Verified fresh</b> means inside ${win.primary_hours}h and either found on two or more platforms, or a single-platform timestamp under ${win.verified_single_platform_hours}h.</li>
       <li><b>Portal dates are not trusted alone.</b> A role seen only on an employer portal is marked “Portal date · verify”.</li>
+      <li><b>A role known only from an alert email</b> shows when the alert arrived, because the email gives no posting time.</li>
       <li>LinkedIn shows “1 day ago” for anything from 24 to 48 hours. A listing returned by the ${win.primary_hours}h filter is placed between 24h and ${win.primary_hours}h.</li>
       <li>Freshness is recalculated in your browser each time the page opens, so scores drift down as a listing ages. Roles stay for ${win.retain_days} days after they were last seen.</li>
     </ul>
     <h3>What gets filtered out</h3>
     <ul>${sc.exclusions.map(x => `<li><b>${esc(x.label)}.</b>${x.kept_when ? ' ' + esc(x.kept_when) : ''}</li>`).join('')}</ul>
     <h3>Refresh</h3>
-    <ul><li>The schedule and the Refresh button start the same GitHub Actions workflow. Nothing runs on a paid service.</li><li>GitHub may start scheduled runs late at busy times.</li><li>Tracking marks (Saved, Applied, Skip) stay in this browser only.</li></ul>
+    <ul><li>The schedule and the Refresh button start the same GitHub Actions workflow. Nothing runs on a paid service.</li><li>GitHub may start scheduled runs late at busy times.</li></ul>
+    <h3>Tracking and fit</h3>
+    <ul><li>Marks, stages, notes and your profile stay in this browser, or in your own private repository if you connect one on the Tracker tab. They are never written to the public repository.</li>
+      <li>Skip and Applied follow a role through reposts and new links. A mark matched only by employer and title stops counting for roles first posted more than ${REPOST_DAYS} days after you made it, and never covers a new requisition.</li>
+      <li>Years and skills are read from the wording of each description. With a profile, the top 10 and the score sort move a role up or down by up to 5 points for skills, and down by up to 10 for experience. The score and tier shown do not change.</li></ul>
     <h3>Limits</h3>
     <ul><li>Sources are read logged-out. LinkedIn may rate limit; missing queries show as gaps under Coverage.</li><li>Scores are rule-based points, not a résumé match. Read the posting before applying.</li><li>${esc(sc.note)}</li></ul>
   </div>
@@ -646,8 +881,8 @@ async function dispatch(token) {
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(S._toast); S._toast = setTimeout(() => t.classList.remove('on'), 4500); }
 function csv() {
   const rows = filtered(), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['Score', 'Tier', 'Title', 'Company', 'Category', 'City', 'Posted (IST)', 'Age hours', 'Freshness', 'Applicants', 'Platforms', 'Apply URL', 'Filtered out'];
-  const lines = [head.join(',')].concat(rows.map(({j, L}) => [L.total, L.band || '', j.title, j.company, j.tier || '', j.city, j.posted_at ? fmtIST(j.posted_at) : '', L.age == null ? '' : L.age.toFixed(1), L.fs.label, j.applicants_text || '', j.platforms.join(' '), applyUrl(j), L.excluded ? exLabel(L.excluded) : ''].map(q).join(',')));
+  const head = ['Score', 'Tier', 'Title', 'Company', 'Category', 'City', 'Posted (IST)', 'Age hours', 'Freshness', 'Applicants', 'Platforms', 'Apply URL', 'Filtered out', 'Experience asked', 'Must-have skills', 'Skill gaps', 'Stage'];
+  const lines = [head.join(',')].concat(rows.map(({j, L}) => [L.total, L.band || '', j.title, j.company, j.tier || '', j.city, j.posted_at ? fmtIST(j.posted_at) : '', L.age == null ? '' : L.age.toFixed(1), L.fs.label, j.applicants_text || '', j.platforms.join(' '), applyUrl(j), L.excluded ? exLabel(L.excluded) : '', yearsText(j.req), (j.req?.must || []).join('; '), (L.fit?.gaps || []).join('; '), entryFor(j)?.stage || getMark(j)].map(q).join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv'}));
   a.download = `credit-risk-roles-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -661,7 +896,7 @@ function render(keepFocus) {
   if (!S.loaded) { main.innerHTML = `<section class="view"><div class="kpis">${'<div class="kpi"><div class="skeleton" style="height:28px;width:60%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:10px"></div></div>'.repeat(6)}</div><div class="skeleton" style="height:320px"></div></section>`; return; }
   if (S.loadError || !S.cfg) { main.innerHTML = `<section class="view"><div class="panel empty" data-testid="error-load"><h3>Could not load the published data</h3><p>${esc(S.loadError || 'Unknown error')}</p><button class="btn primary" data-act="reload">Try again</button></div></section>`; return; }
   const focusId = keepFocus && document.activeElement?.id, pos = focusId === 'q' ? document.activeElement.selectionStart : null;
-  main.innerHTML = ({shortlist: viewShortlist, employers: viewEmployers, launcher: viewLauncher, coverage: viewCoverage, logic: viewLogic}[S.tab])();
+  main.innerHTML = ({shortlist: viewShortlist, tracker: viewTracker, employers: viewEmployers, launcher: viewLauncher, coverage: viewCoverage, logic: viewLogic}[S.tab])();
   if (S.tab === 'shortlist') syncSelection();
   if (focusId === 'q') { const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
 }
@@ -671,7 +906,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-skip],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
   if (!t) return;
   if (e.target.closest('a[href]') && !t.dataset.goto) return;
-  if (e.target.closest('select,input,label')) return;
+  if (e.target.closest('select,input,label,textarea')) return;
   const d = t.dataset;
   if (d.bulkMark != null) return bulkMark(d.bulkMark);
   if (d.quickSkip) {
@@ -685,13 +920,13 @@ document.addEventListener('click', async e => {
   if (t.id === 'btn-refresh') return openRefresh();
   if (t.id === 'btn-theme') return setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   if (d.tab) { S.tab = d.tab; render(); window.scrollTo(0, 0); return; }
-  if (d.goto) { e.preventDefault(); S.tab = d.goto; render(); window.scrollTo(0, 0); return; }
+  if (d.goto) { e.preventDefault(); $('#drawer').open && $('#drawer').close(); S.tab = d.goto; render(); window.scrollTo(0, 0); return; }
   if (d.open) return openDrawer(d.open);
   if (d.window != null) { S.f.window = +d.window; S.limit = 50; return render(); }
   if (d.band) { S.f.bands.has(d.band) ? S.f.bands.delete(d.band) : S.f.bands.add(d.band); S.limit = 50; return render(); }
   if (d.sort) { S.sort = S.sort.key === d.sort ? {key: d.sort, dir: -S.sort.dir} : {key: d.sort, dir: d.sort === 'company' ? 1 : -1}; return render(); }
   if (d.ecat != null) { S.empF.category = d.ecat; return render(); }
-  if (d.check) { S.checks[d.check] = new Date().toISOString(); store.set('checks', S.checks); return render(); }
+  if (d.check) { S.checks[d.check] = new Date().toISOString(); store.set('checks', S.checks); scheduleSync(); return render(); }
   switch (d.act) {
     case 'refresh': return openRefresh();
     case 'more': S.limit += 50; return render();
@@ -703,6 +938,27 @@ document.addEventListener('click', async e => {
     case 'reload': { $('#modal').open && $('#modal').close(); S.loaded = !!S.cfg; const ch = await load(true); render(); toast(S.loadError ? 'Could not load data.' : ch ? 'Results updated.' : 'Already showing the latest results.'); checkRun(); return; }
     case 'dispatch': return dispatch(store.get('token', ''));
     case 'save-token': { const v = $('#tok').value.trim(); if (!v) return toast('Paste a token first.'); if (await dispatch(v)) store.set('token', v); return; }
+    case 'scan-resume': {
+      const text = $('#pf-text').value; let n = 0;
+      if (!text.trim()) return toast('Paste some text first.');
+      for (const [label, rx] of Object.entries(skillTerms())) if (new RegExp(rx, 'i').test(text)) { const box = [...document.querySelectorAll('[data-skill]')].find(b => b.dataset.skill === label); if (box) { box.checked = true; n++; } }
+      $('#pf-text').value = '';
+      return toast(n ? `${n} skills found. Check them, then save.` : 'No listed skills found in that text.');
+    }
+    case 'save-profile':
+      S.profile = {years: Math.max(0, Math.min(45, Math.round(+$('#pf-years').value) || 0)) || null, skills: [...document.querySelectorAll('[data-skill]:checked')].map(b => b.dataset.skill), t: new Date().toISOString()};
+      store.set('profile', S.profile); scheduleSync(); render(); return toast('Profile saved. Roles are ranked by your fit.');
+    case 'clear-profile': S.profile = {years: null, skills: [], t: new Date().toISOString()}; store.set('profile', S.profile); scheduleSync(); render(); return toast('Profile removed.');
+    case 'sync-on': {
+      const repo = $('#sy-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''), token = $('#sy-token').value.trim();
+      if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return toast('Enter the repository as owner/name, and its token.');
+      S.sync = {repo, token}; S.syncChecked = false; S.syncError = null; S.syncedAt = null;
+      await syncNow();
+      if (S.syncError) { const why = S.syncError; S.sync = null; S.syncError = null; toast(why); return; } // keep what was typed
+      store.set('sync', S.sync); render(); return toast('Connected. This browser now syncs with your private repository.');
+    }
+    case 'sync-now': await syncNow(); render(); return toast(S.syncError || 'Synced.');
+    case 'sync-off': clearTimeout(S._sync); store.del('sync'); S.sync = null; S.syncError = null; render(); return toast('Disconnected. The private repository keeps its copy.');
     case 'forget-token': store.del('token'); toast('Token removed from this browser.'); return openRefresh();
   }
 });
@@ -713,29 +969,37 @@ document.addEventListener('change', e => {
   else if (d.f) { S.f[d.f] = t.value; S.limit = 50; render(); }
   else if (d.t) { S.f[d.t] = t.checked; S.limit = 50; render(); }
   else if (d.et) { S.empF[d.et] = t.checked; render(); }
+  else if (d.stage != null) { setEntry(d.stage, {stage: t.value}); const open = !!t.closest('#drawer'); render(); if (open) openDrawer(d.stage); }
+  // Notes and dates are saved without redrawing: a redraw here would interrupt typing and swallow the click that left the field.
+  else if (d.followup != null) {
+    setEntry(d.followup, {followup: t.value}); S.stale = true;
+    const due = t.closest('.track')?.querySelector('[data-due]');
+    if (due) due.style.display = isDue(S.tracker[d.followup] || {}) ? '' : 'none';
+  }
+  else if (d.notes != null) { clearTimeout(S._notes); setEntry(d.notes, {notes: t.value.slice(0, 5000)}); S.stale = true; }
   else if (d.mark) {
     const j = S.jobs.find(x => x.id === d.mark);
     if (j) applyMarks([j], t.value);
-    else { if (t.value) S.marks[d.mark] = t.value; else delete S.marks[d.mark]; store.set('marks', S.marks); }
-    const inDrawer = !!t.closest('#drawer'); render(); if (inDrawer) openDrawer(d.mark);
-  }
-});
-window.addEventListener('storage', e => {
-  if (e.key === 'crjs.marks' || e.key === 'crjs.mark_fps') {
-    S.marks = store.get('marks', {});
-    S.markFps = store.get('mark_fps', {});
     render();
   }
 });
-document.addEventListener('input', e => { if (e.target.id === 'q') { S.f.q = e.target.value; S.limit = 50; clearTimeout(S._q); S._q = setTimeout(() => render(true), 120); } });
+window.addEventListener('storage', e => { // another tab of this browser changed something
+  if (!['crjs.marks', 'crjs.mark_fps', 'crjs.mark_at', 'crjs.tracker', 'crjs.profile'].includes(e.key)) return;
+  readTracking();
+  if (!isTyping()) render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.f.q = e.target.value; S.limit = 50; clearTimeout(S._q); S._q = setTimeout(() => render(true), 120); }
+  else if (e.target.dataset.notes != null) { const el = e.target; clearTimeout(S._notes); S._notes = setTimeout(() => setEntry(el.dataset.notes, {notes: el.value.slice(0, 5000)}), 500); } });
 document.addEventListener('keydown', e => { const r = e.target.closest?.('tr[data-open]'); if (r && e.target === r && e.key === 'Enter') openDrawer(r.dataset.open); });
 for (const id of ['drawer', 'modal']) $('#' + id).addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#drawer').addEventListener('close', () => { if (S.stale) { S.stale = false; render(); } });
 $('#skip-link').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
 
 document.querySelectorAll('[data-ico]').forEach(n => { n.innerHTML = ico(n.dataset.ico); });
 setTheme(store.get('theme', null) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 render();
-load().then(() => { render(); checkRun(); });
+load().then(() => { render(); checkRun(); syncNow(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.cfg && Date.now() - Date.parse(S.syncedAt || 0) > 60000) syncNow(); });
 setInterval(() => { if (document.visibilityState === 'visible' && S.loaded && !S.loadError) { renderScanState(); } }, 60000);
-setInterval(async () => { if (document.visibilityState === 'visible') { if (await load(true)) render(); checkRun(); } }, 15 * 60000);
+setInterval(async () => { if (document.visibilityState === 'visible') { if (await load(true) && !isTyping()) render(); checkRun(); syncNow(); } }, 15 * 60000);
 })();
