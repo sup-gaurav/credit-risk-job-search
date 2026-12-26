@@ -6,27 +6,32 @@ A free, self-refreshing dashboard for senior credit risk modeling roles in India
 
 ## What it does
 
-Each scan follows the six phases of the master prompt.
+Each scan runs in this order, so that the most productive steps are done before LinkedIn stops answering.
 
 | Phase | What runs | Source |
 | --- | --- | --- |
-| 1 | One query per target employer, restricted to that employer with LinkedIn's company filter: `"credit risk" OR "risk analytics" OR "risk modeling" OR "IFRS 9" OR "Basel" OR "model risk" OR "model validation"`, India, last 30 hours, up to 3 pages. Company ids are looked up once and cached for 30 days; an employer LinkedIn cannot identify falls back to `"<Company>" AND (...)` as a keyword match | LinkedIn public job search |
-| 2 | The 15 skill queries (core credit risk, technical skills, functional areas), India, last 30 hours, up to 8 pages | LinkedIn public job search |
-| 2b | Phases 1 and 2 again over 72 hours, only when fewer than 10 roles cleared the threshold in 30 hours after their descriptions were read | LinkedIn public job search |
-| 3 | One probe. Naukri asks automated clients for an interactive check, so the scanner records that and stops; the dashboard provides one-click "posted today" searches instead | Naukri.com |
-| 4 | Public job feeds for 269 India-based GCC and MNC employers (Greenhouse, Workday CXS, SuccessFactors RSS, Phenom, Eightfold, Ashby, SmartRecruiters, Oracle HCM, Lever, Goldman Careers, and Voya India's public vacancy table), searched for credit risk terms and filtered strictly to India | Workday, Oracle HCM, Eightfold, Phenom, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, public listings |
-| 5 | Cross-platform deduplication on employer + normalised title + city; LinkedIn is the source of truth for posting time. Descriptions, applicant counts and apply links are read for the most promising unread roles | LinkedIn job pages |
+| 1 | The skill queries (core credit risk, technical skills, functional areas), India, most productive first, up to 8 pages (2 for the four that rarely find anything) | LinkedIn public job search |
+| 1b | Descriptions, applicant counts and apply links for the most promising unread roles found so far | LinkedIn job pages |
+| 2 | One query per target employer, restricted with LinkedIn's company filter: `"credit risk" OR "risk analytics" OR "risk modeling" OR "IFRS 9" OR "Basel" OR "model risk" OR "model validation"`, India, up to 3 pages, longest-waiting employer first | LinkedIn public job search |
+| 3 | One Naukri probe, and the roles from your LinkedIn and Naukri job alert emails when connected | Naukri.com, `inbox/alerts.json` |
+| 4 | Public job feeds for 269 India-based GCC and MNC employers, searched for credit risk terms and filtered strictly to India | Workday, Oracle HCM, Eightfold, Phenom, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, public listings |
+| 5 | Matching and deduplication, descriptions of the remaining promising roles, then lookups of missing LinkedIn company ids | LinkedIn job pages |
 | 6 | Scoring, tiering, top-10 digest, publication | — |
+
+Each search looks back 30 hours, or further (up to 72) when it did not complete last time. Nothing is searched twice in one scan.
+
+**Matching.** Listings merge on employer, normalised title and city. A new requisition id on the same portal, posted more than 72 hours from the earlier one, is a separate vacancy with its own adverts, date and marks.
 
 Failed, capped, rate-limited or blocked sources are recorded as coverage gaps and shown on the Coverage tab. They are never reported as zero vacancies.
 
 ## Dashboard
 
-- **Shortlist** — KPIs, the top 10 to apply to, and every scored role with filters for posting window (30h, 72h, 7 days, all), tier, employer category, city, platform, **India only** (on by default), target employers and verified-fresh roles. Each role opens a panel with its score breakdown, freshness evidence, matched keywords and source links. Saved, Applied and Skip marks are stored in the browser. CSV export.
+- **Shortlist** — KPIs, the top 10 to apply to, and every scored role with filters for posting window (30h, 72h, 7 days, all), tier, employer category, city, platform, **India only** (on by default), target employers and verified-fresh roles. Each role opens a panel with its score breakdown, freshness evidence, matched keywords and source links. CSV export.
+- **Tracker** — stage, follow-up date and notes for each role you save or apply to, with due follow-ups first. Also holds your profile (years and skills), which shows gaps and adjusts the ranking, and optional sync between devices. See [Tracker and sync](#tracker-and-sync).
 - **Employers** — all 310 India-targeted GCC, MNC, and domestic BFSI/risk employers (269 with configured ATS feeds) by category and tier, with roles found in 30h and 72h, career-portal feed status, and one-click LinkedIn (past 24 hours), Naukri (posted today) and careers-page searches.
-- **Search launcher** — the 15 LinkedIn skill queries with last-scan results, Naukri advanced searches, and the weekly and monthly manual platforms (iimjobs, eFinancialCareers, Instahyre, Wellfound, Cutshort) with due reminders.
+- **Search launcher** — the LinkedIn skill queries with last-scan results, Naukri advanced searches, and the weekly and monthly manual platforms (iimjobs, eFinancialCareers, Instahyre, Wellfound, Cutshort) with due reminders.
 - **Coverage** — phase timings, per-query and per-portal outcomes, and run history.
-- **Bulk tracking** — check individual rows or **Select all matching jobs**, then mark them **Applied**, **Skip**, **Saved**, or **Reset to New** together. Select all includes rows behind “Show more”, but never jobs outside the current filters. Tracking stays in this browser; it does not submit job applications.
+- **Bulk tracking** — check individual rows or **Select all matching jobs**, then mark them **Applied**, **Skip**, **Saved**, or **Reset to New** together. Select all includes rows behind “Show more”, but never jobs outside the current filters. It does not submit job applications.
 - **Logic** — the scoring formula, bands, keyword lists, exclusions and time-window rules, rendered from the same config the scanner used.
 
 ## Refreshing
@@ -38,24 +43,50 @@ Failed, capped, rate-limited or blocked sources are recorded as coverage gaps an
 | Dashboard, one click | Refresh → paste a fine-grained personal access token limited to this repository with **Actions: Read and write**. It is stored only in that browser. |
 | GitHub | Actions → Credit risk job scan → Run workflow. |
 
-A scan takes roughly 15 to 40 minutes. The dashboard shows "Scan running" and reloads itself when the run completes.
+A scan is one job of roughly 15 to 60 minutes. The dashboard shows "Scan running" and reloads itself when the run completes.
 
 After each scheduled scan the workflow opens a GitHub issue with the top 10 and direct apply links, which GitHub emails to the repository owner. Set the repository variable `DIGEST_ISSUE` to `off` to stop it.
+
+## Job alert emails
+
+Naukri asks automated clients for an interactive check, so its search cannot be scanned. Its alert emails can. A small Google script in your own account reads only the alert senders (`jobalerts-noreply@linkedin.com`, `naukrialerts@naukri.com`, `jobalert@naukri.com`) with read-only Gmail access, and writes the job rows to `inbox/alerts.json`. That file is public: it holds job title, company, location, link, experience range and arrival time, never the email, your address or the sign-in codes in its links.
+
+1. On Naukri, create job alerts for your searches (daily). On LinkedIn, turn on email for the alerts you want.
+2. On GitHub, create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repository with **Contents: Read and write**.
+3. Open [script.google.com](https://script.google.com), create a project, and replace `Code.gs` with [`tools/job_alerts/Code.gs`](tools/job_alerts/Code.gs).
+4. Project Settings → tick "Show appsscript.json manifest file in editor", then replace that file with [`tools/job_alerts/appsscript.json`](tools/job_alerts/appsscript.json). This is what limits the script to read-only Gmail.
+5. Project Settings → Script Properties → add `GITHUB_TOKEN` with the token from step 2.
+6. In the editor choose `setup` and press Run, then approve. Google warns that the app is unverified, because it is your own script: Advanced → Go to project.
+
+**Check:** the execution log ends with "Set up", and `inbox/alerts.json` appears here. After the next scan the Coverage tab shows the number of roles under "Job alert emails".
+**If it fails:** "GitHub refused the token" means the token lacks Contents access to this repository. "Stopped" on the Coverage tab means no write for 36 hours: look at Executions in the script project, usually an expired token. "Not understood" counts cards whose layout the script did not recognise.
+
+## Tracker and sync
+
+Marks, stages, notes and your profile are stored in your browser. To share them between phone and laptop:
+
+1. Create a **private** repository, for example `job-tracker`.
+2. Create a fine-grained token limited to that repository with **Contents: Read and write**.
+3. Dashboard → Tracker → Sync between devices: enter both. Repeat on the other device.
+
+**Check:** the Tracker tab says "Synced", and `tracker.json` appears in the private repository.
+The dashboard refuses a public repository. The token stays in that browser. When two devices change the same role, the later change is kept.
+
+Skip and Applied follow a role through reposts and new links. A mark matched only by employer and title stops counting for roles first posted more than 30 days after it was made, and never covers a new requisition.
 
 ## GCC portal pilot (partial expansion)
 
 ### Reading LinkedIn company scan coverage
 
-`queries` is the number planned; `company filter` and `keyword fallback` describe
-how those queries are built, not how many succeeded. `attempted` excludes queries
-skipped for time or throttling. `completed` counts searches with an `ok` outcome,
-including successful empty results. `skipped_budget` is a coverage gap, not zero
-vacancies. The existing page caps still apply.
+`queries` is the number planned. `attempted` excludes queries skipped for time or
+throttling. `completed` counts searches with an `ok` outcome, including successful
+empty results. `skipped_budget` is a coverage gap, not zero vacancies. `no company id`
+counts employers LinkedIn has not been matched to yet: they are not searched by name,
+because those searches used most of the request allowance for few results. Their roles
+still come from the skill searches and career portals.
 
-Job searches use cached company IDs or the existing keyword fallback immediately.
-Only after job searches and description reads does the scanner use leftover
-LinkedIn time for optional ID lookups (at most five employers; stop starting
-lookups after one minute or on a lookup error). Results update the next scan's
+After the job searches and description reads, the scanner uses leftover LinkedIn time
+to look up missing ids (at most eight employers a scan). Results update the next scan's
 cache. An offline dashboard rescore preserves the original request counters.
 
 ### Career-portal (ATS) coverage and throttling
@@ -98,10 +129,11 @@ The master prompt's Section 3.4 formula was cut off after "FINA", so these weigh
 
 ## Freshness rules
 
-- Primary window: last 30 hours. Secondary window: 72 hours, used only as a volume supplement.
+- Primary window: last 30 hours. The dashboard opens on 72 hours when fewer than 10 roles cleared the threshold in 30.
 - "Verified fresh" = inside 30 hours and found on two or more platforms, or a single-platform timestamp under 12 hours.
 - A role seen only on an employer portal is flagged "Portal date · verify", because portal dates are often stale.
 - LinkedIn's "1 day ago" covers 24 to 48 hours; a listing returned by the 30-hour filter is placed between 24 and 30 hours.
+- A role known only from a job alert email shows when the alert arrived, and is never "verified fresh" on that alone.
 - Roles are kept for 14 days after they were last seen.
 
 ## Repository layout
@@ -110,7 +142,9 @@ The master prompt's Section 3.4 formula was cut off after "FINA", so these weigh
 config/employers.json   95 employers: category, tier, aliases, LinkedIn query term, careers URL, job-feed adapter
 config/search.json      LinkedIn queries, portal search terms, Naukri and manual-platform launch links, schedule
 config/scoring.json     weights, bands, keyword lists, exclusions, time windows
-scanner/                linkedin.py, ats.py, naukri.py, scoring.py, pipeline.py, digest.py
+scanner/                linkedin.py, ats.py, naukri.py, alerts.py, requirements.py, scoring.py, pipeline.py, digest.py
+inbox/alerts.json       roles from job alert emails, written by the Google script
+tools/job_alerts/       the Google script
 site/                   static dashboard (index.html, app.js, styles.css) and published data
 state/archive.json      roles seen in the last 14 days, used for deduplication and first-seen times
 tests/                  offline tests; no test touches the network
@@ -133,6 +167,10 @@ python -m scanner.pipeline --rescore        # re-apply scoring, no network
 python -m scanner.pipeline --max-queries 5  # small live smoke test
 python -m scanner.pipeline                  # full scan
 python -m http.server --directory site      # view the dashboard
+
+# browser tests (Playwright), with the repository root served on port 8765
+python -m http.server 8765 --bind 127.0.0.1 &
+node tests/fixtures/tracker_sync.js
 ```
 
 ## Limits
@@ -140,6 +178,6 @@ python -m http.server --directory site      # view the dashboard
 - Sources are read logged-out with polite pacing. LinkedIn rate-limits shared runner addresses at times; the scanner backs off, then stops and reports the gap rather than retrying aggressively. No login, proxy or CAPTCHA bypass is used.
 - LinkedIn's logged-out search matches keywords loosely, so skill searches return many unrelated listings; titles with no credit, risk or analytics signal are discarded before scoring.
 - Career-portal feeds are configured for the employers whose public job feed answered the first scan. Others (for example Goldman Sachs, HSBC, UBS, the Indian private banks) are reached through LinkedIn and the careers links only.
-- Naukri, iimjobs, eFinancialCareers, Instahyre, Wellfound and Cutshort are launch links, not automated sources.
-- Scores are rule-based points, not a résumé match, and a listing may close after it is scanned.
-- The repository and its job data are public, which GitHub Pages requires on the free plan. It holds no résumé, credentials or application history.
+- Naukri is covered through alert emails only when connected. iimjobs, eFinancialCareers, Instahyre, Wellfound and Cutshort are launch links, not automated sources.
+- Scores are rule-based points; the optional profile adjusts the ranking, not the score. Years and skills are read from wording and can be wrong, and a listing may close after it is scanned.
+- The repository and its job data are public, which GitHub Pages requires on the free plan. It holds no résumé, credentials, email content or application history.

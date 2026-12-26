@@ -14,7 +14,7 @@ _tmp = tempfile.mkdtemp(prefix="crjs-test-")
 os.environ["CRJS_DATA_DIR"] = os.path.join(_tmp, "data")
 os.environ["CRJS_STATE_DIR"] = os.path.join(_tmp, "state")
 
-from scanner import ats, common, linkedin, naukri, pipeline  # noqa: E402
+from scanner import alerts, ats, common, linkedin, naukri, pipeline, requirements  # noqa: E402
 from scanner.scoring import Scorer  # noqa: E402
 
 FIX = ROOT / "tests" / "fixtures"
@@ -454,6 +454,25 @@ class AtsTests(unittest.TestCase):
         self.assertEqual(len(ats_ids), 269)
 
 
+class RequirementTests(unittest.TestCase):
+    TERMS = requirements.compile_terms(SCORING)
+
+    def test_years(self):
+        cases = {"Minimum 10 years of relevant experience": (10, None), "Experience: 7 to 10 yrs": (7, 10), "Seven (7) years of experience": (7, None),
+                 "12-15 years of post qualification experience": (12, 15), "should have 8 plus years of experience": (8, None),
+                 "2 years of experience in SAS\nOverall 9+ years of work experience": (9, None),
+                 "For more than 25 years the firm has grown. We create great experiences": (None, None),
+                 "We have 15 years of experience in lending": (None, None), "Data covering 5 years of defaults": (None, None), "": (None, None)}
+        for text, expected in cases.items():
+            self.assertEqual(requirements.years(text), expected, text)
+
+    def test_must_and_nice_to_have(self):
+        found = requirements.extract("Responsibilities:\nBuild dashboards in Power BI\nRequirements:\nPython and SQL\nStrong understanding of Basel IRB\n"
+                                     "FRM or CFA preferred\nGood to have:\nSAS\nBenefits\nFree lunch and Azure credits", self.TERMS)
+        self.assertEqual(found["must"], ["Python", "SQL", "Basel", "IRB"])
+        self.assertEqual(found["nice"], ["FRM", "CFA", "SAS"])
+
+
 class NaukriTests(unittest.TestCase):
     def test_search_url(self):
         self.assertEqual(naukri.search_url("credit risk avp", "mumbai", 10, ["25to50"]),
@@ -478,6 +497,10 @@ class PipelineTests(unittest.TestCase):
         from scanner import digest
         self.path_patch = patch.multiple(pipeline, DATA=Path(_tmp) / "data", ARCHIVE=Path(_tmp) / "state" / "archive.json")
         self.digest_patch = patch.object(digest, "DATA", Path(_tmp) / "data")
+        alerts_patch = patch.object(alerts, "ALERTS", Path(_tmp) / "alerts.json")
+        alerts_patch.start()
+        self.addCleanup(alerts_patch.stop)
+        self.addCleanup(lambda: (Path(_tmp) / "alerts.json").unlink(missing_ok=True))
         self.path_patch.start()
         self.digest_patch.start()
         self.addCleanup(self.path_patch.stop)
@@ -558,13 +581,20 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(status["sources"]["naukri"]["state"], "interaction_required")
         self.assertEqual(status["ats"]["barclays"]["state"], "ok")
         self.assertEqual(status["ats"]["deutsche-bank"]["state"], "error")
-        self.assertEqual([p["id"] for p in status["phases"]], [1, 2, "2b", 3, 4, 5, 6])
+        self.assertEqual([p["id"] for p in status["phases"]], [1, "1b", 2, 3, 4, 5, 6])
 
-    def test_secondary_window_only_when_primary_is_thin(self):
-        many = [self.card(str(100 + i), f"AVP Credit Risk Modelling {i}", "Barclays", "Pune, Maharashtra, India", "2 hours ago") for i in range(12)]
-        jobs, status = self.run_scan({"id:Barclays": many})
-        self.assertFalse(status["secondary_window_used"])
-        self.assertEqual(status["funnel"]["qualified_primary"], 12)
+    def test_a_missed_search_looks_further_back_next_time(self):
+        _, status = self.run_scan({})
+        self.assertEqual({q["window_hours"] for q in status["queries"]}, {72})  # never completed before: look back the full window
+        archive = json.loads(pipeline.ARCHIVE.read_text())
+        now = common.now_utc()
+        archive["li_ok"].update({"S03": common.iso(now - timedelta(hours=5)), "S05": common.iso(now - timedelta(hours=40)),
+                                 "S14": common.iso(now - timedelta(days=9))})
+        common.save_json(pipeline.ARCHIVE, archive)
+        _, status = self.run_scan({})
+        window = {q["id"]: q["window_hours"] for q in status["queries"]}
+        self.assertEqual((window["S03"], window["S05"], window["S14"]), (30, 44, 72))
+        self.assertEqual(len(window), len(status["queries"]))  # every search runs once: no second pass over 72 hours
 
     def test_rescan_keeps_first_reading_and_first_seen(self):
         card = self.card("7", "Director, IFRS 9 ECL", "KPMG India", "Mumbai, Maharashtra, India", "5 hours ago")
@@ -573,14 +603,51 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(first[0]["first_seen"], second[0]["first_seen"])
         self.assertEqual(len(second), 1)
 
-    def test_company_filter_and_keyword_fallback(self):
+    def test_employer_without_a_company_id_is_a_gap_not_a_keyword_scan(self):
         _, status = self.run_scan({})
-        modes = {q["label"]: q["mode"] for q in status["queries"] if q["kind"] == "company" and q["window_hours"] == 30}
+        modes = {q["label"]: q["mode"] for q in status["queries"] if q["kind"] == "company"}
         self.assertEqual(modes["Barclays"], "company_filter")
-        self.assertEqual(modes["UBS"], "keyword")
+        self.assertNotIn("UBS", modes)
         barclays = next(q for q in status["queries"] if q["label"] == "Barclays")
         self.assertNotIn("Barclays", barclays["keywords"])  # the employer is constrained by id, not by keyword
-        self.assertTrue(status["secondary_window_used"])
+        phase = next(p for p in status["phases"] if p["id"] == 2)
+        self.assertEqual((phase["state"], phase["no_company_id"], phase["company_filter"]), ("partial", 1, phase["queries"]))
+        self.assertEqual(status["sources"]["linkedin"]["no_company_id"], 1)
+
+    def test_a_run_started_on_the_earlier_workflow_still_finishes(self):
+        _, status = self.run_scan({}, argv=("--linkedin-shards-in", "linkedin-shards/*.json"))
+        self.assertEqual(status["state"], "complete")
+        self.assertTrue(status["queries"])
+
+    def test_skill_searches_then_descriptions_then_companies(self):
+        order, real_main = [], pipeline.main
+        card = self.card("1", "AVP - Credit Risk Modelling", "Barclays", "Pune", "2 hours ago")
+
+        def main():
+            search, detail = linkedin.search, linkedin.fetch_detail
+
+            def spy_search(*args):
+                order.append("company" if args[6] else "skill")
+                return search(*args)
+
+            def spy_detail(*args):
+                order.append("description")
+                return detail(*args)
+            linkedin.search, linkedin.fetch_detail = spy_search, spy_detail
+            real_main()
+
+        with patch.object(pipeline, "main", main):
+            self.run_scan({"model development": [card]})
+        self.assertEqual(list(dict.fromkeys(order)), ["skill", "description", "company"])
+
+    def test_company_scans_start_with_the_longest_waiting_employer(self):
+        self.run_scan({})
+        archive = json.loads(pipeline.ARCHIVE.read_text())
+        recent, old = common.iso(common.now_utc()), common.iso(common.now_utc() - timedelta(days=2))
+        archive["li_ok"] = {k: old if k == "kpmg" else recent for k in archive["li_ok"]}
+        common.save_json(pipeline.ARCHIVE, archive)
+        _, status = self.run_scan({})
+        self.assertEqual(next(q for q in status["queries"] if q["kind"] == "company")["employer_id"], "kpmg")
 
     def test_cold_cache_searches_before_throttled_id_refresh(self):
         order = []
@@ -602,10 +669,11 @@ class PipelineTests(unittest.TestCase):
         with patch.object(pipeline.Scan, "run_linkedin", search), patch.object(pipeline, "main", main):
             _, status = self.run_scan({}, warm_cache=False)
         phase = status["phases"][0]
-        self.assertEqual(order, ["search", "search", "search", "lookup"])
+        self.assertEqual(order, ["search", "search", "lookup"])
         self.assertEqual(phase["attempted"], phase["queries"])
         self.assertEqual(phase["completed"], phase["queries"])
-        self.assertEqual(phase["keyword_fallback"], phase["queries"])
+        company = next(p for p in status["phases"] if p["id"] == 2)
+        self.assertEqual((company["state"], company["queries"], company["no_company_id"]), ("failed", 0, 190))
         self.assertEqual(status["sources"]["linkedin"]["id_refresh"], {"attempted": 1, "refreshed": 0, "stopped": "HTTP 429"})
 
     def test_failed_search_is_attempted_but_not_completed(self):
@@ -616,39 +684,75 @@ class PipelineTests(unittest.TestCase):
             real_main()
 
         with patch.object(pipeline, "main", main):
-            _, status = self.run_scan({}, argv=("--max-queries", "2", "--no-secondary"))
-        phase = status["phases"][0]
+            _, status = self.run_scan({}, argv=("--max-queries", "2"))
+        phase = next(p for p in status["phases"] if p["id"] == 2)
         self.assertEqual((phase["attempted"], phase["completed"], phase["outcomes"]), (2, 0, {"http_503": 2}))
 
-    def test_invalid_shard_ranges(self):
-        for kind in ("employer", "skill"):
-            for args in ([f"--{kind}-start", "-1"], [f"--{kind}-start", "2", f"--{kind}-end", "1"]):
-                with self.subTest(args=args), patch.object(sys, "argv", ["pipeline", *args]), self.assertRaises(SystemExit) as err:
-                    pipeline.main()
-                self.assertEqual(err.exception.code, 2)
+    def test_empty_job_page_is_not_recorded_as_read(self):
+        avp = self.card("61", "AVP - Credit Risk Modelling", "Barclays", "Pune", "3 hours ago")
+        real_main = pipeline.main
 
-    def test_primary_shard_roundtrip(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "shard-1.json"
-            card = self.card("1", "VP Credit Risk Modeling", "Barclays", "Mumbai, India", "2 hours ago")
-            with patch.object(sys, "argv", ["pipeline", "--employer-start", "1", "--employer-end", "2", "--skill-end", "1",
-                                            "--linkedin-shard-out", str(path)]), patch.object(linkedin, "search", return_value=(
-                    [card], {"state": "ok", "returned": 1})), patch.object(pipeline.Scan, "publish", side_effect=AssertionError), \
-                    patch.object(naukri, "canary", side_effect=AssertionError):
-                pipeline.main()
-            data = json.loads(path.read_text())
-            self.assertEqual(len(data["queries"]), 2)
-            self.assertEqual(data["queries"][0]["id"], "C02")
-            self.assertEqual(len(data["observations"]), 2)
-            self.assertFalse(pipeline.ARCHIVE.exists())
-            (Path(tmp) / "duplicate.json").write_bytes(path.read_bytes())
-            with patch.object(pipeline.Scan, "run_linkedin", side_effect=AssertionError):
-                jobs, status = self.run_scan({}, argv=("--linkedin-shards-in", tmp, "--no-secondary"))
-            self.assertEqual(len(jobs), 1)
-            self.assertEqual(status["funnel"]["observations"], 2)
-            self.assertEqual(status["phases"][0]["completed"], 1)
-            self.assertGreater(status["phases"][0]["outcomes"]["skipped_missing_shard"], 0)
-            self.assertEqual(set(jobs[0]["sources"][0]["via"]), {q["id"] for q in data["queries"]})
+        def main():
+            linkedin.fetch_detail = lambda http, job_id: {}  # LinkedIn answered without a job page
+            real_main()
+        for attempt in range(1, 4):
+            with patch.object(pipeline, "main", main):
+                self.run_scan({"id:Barclays": [avp]})
+            job = next(iter(json.loads(pipeline.ARCHIVE.read_text())["jobs"].values()))
+            self.assertNotIn("detail_at", job)
+            self.assertGreaterEqual(job["detail_tries"], min(attempt, 3))
+        self.assertEqual(job["detail_tries"], 3)  # then it stops asking
+
+    def test_requirements_survive_after_the_description_is_dropped(self):
+        avp = self.card("62", "AVP - Credit Risk Modelling", "Barclays", "Pune", "3 hours ago")
+        real_main = pipeline.main
+
+        def main():
+            linkedin.fetch_detail = lambda http, job_id: {"description": RICH + "\nRequirements\n8-12 years of experience in credit risk\nStrong knowledge of SAS\nTableau preferred"}
+            real_main()
+        with patch.object(pipeline, "main", main):
+            jobs, _ = self.run_scan({"id:Barclays": [avp]})
+        self.assertEqual((jobs[0]["req"]["years_min"], jobs[0]["req"]["years_max"]), (8, 12))
+        self.assertIn("SAS", jobs[0]["req"]["must"])
+        self.assertEqual(jobs[0]["req"]["nice"], ["Tableau"])
+
+    def test_alert_roles_are_scored_and_naukri_is_covered(self):
+        now = common.now_utc()
+        row = {"title": "VP Credit Risk Modeling", "company": "Barclays", "location": "Mumbai", "received": common.iso(now - timedelta(hours=3))}
+        common.save_json(alerts.ALERTS, {"updated": common.iso(now), "rows": [
+            {**row, "platform": "naukri", "job_id": "251226000001", "url": "https://www.naukri.com/job-listings-vp-credit-risk-251226000001", "years": [10, 15]},
+            {**row, "platform": "linkedin", "job_id": "4500000001", "title": "Director Model Validation"},
+            {**row, "platform": "naukri", "job_id": "251226000002", "url": "https://evil.example/251226000002", "title": "AVP IFRS 9 Credit Risk"},
+            {**row, "platform": "indeed", "job_id": "123456789"},
+            {**row, "platform": "linkedin", "job_id": "4500000002", "received": common.iso(now - timedelta(days=9))},
+        ]})
+        jobs, status = self.run_scan({})
+        by_title = {j["title"]: j for j in jobs}
+        self.assertEqual(set(by_title), {"VP Credit Risk Modeling", "Director Model Validation", "AVP IFRS 9 Credit Risk"})
+        vp = by_title["VP Credit Risk Modeling"]
+        self.assertEqual((vp["platforms"], vp["precision"], vp["req"]["years_min"], vp["req"]["years_max"]), (["naukri"], "alert", 10, 15))
+        self.assertEqual(vp["sources"][0]["via"], ["alert:naukri"])
+        self.assertTrue(by_title["AVP IFRS 9 Credit Risk"]["sources"][0]["url"].startswith("https://www.naukri.com/"))
+        self.assertFalse(by_title["Director Model Validation"]["score"]["title_only"])  # its description is read like any LinkedIn role
+        self.assertEqual({k: status["sources"]["alerts"][k] for k in ("state", "linkedin", "naukri")}, {"state": "ok", "linkedin": 1, "naukri": 2})
+
+    def test_a_search_date_replaces_the_alert_date_without_calling_it_a_repost(self):
+        now = common.now_utc()
+        common.save_json(alerts.ALERTS, {"updated": common.iso(now), "rows": [{
+            "platform": "linkedin", "job_id": "77", "title": "x", "company": "y", "received": common.iso(now)}, {
+            "platform": "linkedin", "job_id": "4500000077", "title": "AVP - Credit Risk Modelling", "company": "Barclays", "location": "Pune",
+            "received": common.iso(now - timedelta(hours=30))}]})
+        self.run_scan({}, argv=("--max-details", "0"))
+        jobs, _ = self.run_scan({"id:Barclays": [self.card("4500000077", "AVP - Credit Risk Modelling", "Barclays", "Pune", "3 hours ago")]}, argv=("--max-details", "0"))
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual((jobs[0]["precision"], jobs[0]["posted_text"], jobs[0]["reposted"]), ("hour", "3 hours ago", False))
+
+    def test_silent_or_missing_alert_feed_is_a_gap(self):
+        self.assertEqual(alerts.read(common.now_utc(), 72)[1]["state"], "not_set_up")
+        common.save_json(alerts.ALERTS, {"updated": common.iso(common.now_utc() - timedelta(days=3)), "rows": []})
+        self.assertEqual(alerts.read(common.now_utc(), 72)[1]["state"], "stale")
+        alerts.ALERTS.write_text("{broken")
+        self.assertEqual(alerts.read(common.now_utc(), 72)[1]["state"], "unreadable")
 
     def test_generic_grade_title_is_classified_from_description(self):
         generic = self.card("55", "3562971-Manager", "EXL", "Gurugram, Haryana, India", "4 hours ago")
@@ -838,6 +942,63 @@ class PipelineTests(unittest.TestCase):
         gs = next(j for j in out if j["id"] == "gs1")
         self.assertTrue(gs["reposted"])
         self.assertEqual(gs["posted_at"], old_dt)
+
+    TITLE = "Risk - Credit Risk - Vice President - Bengaluru"
+
+    def portal_row(self, job_id, days_ago, title=None):
+        return {"company": "Genpact", "title": title or self.TITLE, "location": "Bengaluru, India", "url": f"https://genpact.example/{job_id}",
+                "job_id": job_id, "platform": "workday", "posted_iso": common.iso(common.now_utc() - timedelta(days=days_ago)), "description": RICH}
+
+    def test_new_requisition_with_an_old_title_is_a_new_vacancy(self):
+        first, _ = self.run_scan({}, ats_rows={"genpact": [self.portal_row("R1", 21)]})
+        advert = self.card("900", self.TITLE, "Genpact", "Bengaluru, India", "2 hours ago")
+        # LinkedIn is read before the portal, so the advert first lands on the old record and must follow its requisition
+        jobs, _ = self.run_scan({"id:Genpact": [advert]}, ats_rows={"genpact": [self.portal_row("R1", 21), self.portal_row("R2", 0.2)]})
+        self.assertEqual(len(jobs), 2)
+        old, new = sorted(jobs, key=lambda j: j["posted_at"])
+        self.assertEqual(old["id"], first[0]["id"])
+        self.assertEqual([s["url"] for s in old["sources"]], ["https://genpact.example/R1"])
+        self.assertEqual({s["url"] for s in new["sources"]}, {"https://genpact.example/R2", "https://www.linkedin.com/jobs/view/900"})
+        self.assertFalse(new["reposted"])
+        self.assertNotEqual(old["role_key"], new["role_key"])  # a mark on one must not hide the other
+        digest = json.loads((Path(os.environ["CRJS_DATA_DIR"]) / "digest.json").read_text())
+        self.assertIn(new["id"], digest["ids"])
+        again, _ = self.run_scan({"id:Genpact": [advert]}, ats_rows={"genpact": [self.portal_row("R1", 21), self.portal_row("R2", 0.2)]})
+        self.assertEqual({j["id"] for j in again}, {j["id"] for j in jobs})
+
+    def test_an_older_requisition_does_not_take_the_newer_ones_adverts(self):
+        advert = self.card("901", self.TITLE, "Genpact", "Bengaluru, India", "2 hours ago")
+        self.run_scan({"id:Genpact": [advert]}, ats_rows={"genpact": [self.portal_row("R2", 0.2)]})
+        jobs, _ = self.run_scan({}, ats_rows={"genpact": [self.portal_row("R1", 21), self.portal_row("R2", 0.2)]})
+        by_portal = {next(s["url"] for s in j["sources"] if s["platform"] == "workday"): j["platforms"] for j in jobs}
+        self.assertEqual(by_portal, {"https://genpact.example/R1": ["workday"], "https://genpact.example/R2": ["linkedin", "workday"]})
+
+    def test_same_round_requisitions_stay_one_role(self):
+        rows = [self.portal_row(f"R{i}", 1 + i / 10) for i in range(4)]
+        jobs, _ = self.run_scan({}, ats_rows={"genpact": rows})
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(len(jobs[0]["sources"]), 4)
+
+    def test_archive_records_merged_by_earlier_versions_are_separated(self):
+        now = common.now_utc()
+        at = lambda days: common.iso(now - timedelta(days=days))  # noqa: E731
+        def source(platform, job_id, days):
+            return {"platform": platform, "job_id": job_id, "url": f"https://{platform}.example/{job_id}", "posted_at": at(days),
+                    "first_seen": at(min(days, 2)), "last_seen": at(0), "precision": "day", "via": ["ats:goldman-sachs" if platform == "goldman" else "S03"]}
+        merged = {"id": "gs1", "title": self.TITLE, "company": "Goldman Sachs", "location": "Bengaluru, India", "first_seen": at(9),
+                  "last_seen": at(0), "assume_india": True, "reposted": True, "detail_at": at(8), "apply_url": "https://apply.example/new",
+                  "sources": {f"{p}:{i}": source(p, i, d) for p, i, d in (("goldman", "189946", 24), ("linkedin", "4001", 9),
+                                                                          ("goldman", "191135", 1), ("linkedin", "4002", 1))}}
+        common.save_json(pipeline.ARCHIVE, {"jobs": {"gs1": merged}})
+        for _ in range(2):  # the second pass must change nothing
+            pipeline.Scan(type("Args", (), {"max_queries": 0})()).publish(finished=False)
+            jobs = json.loads(pipeline.ARCHIVE.read_text())["jobs"]
+            self.assertEqual(len(jobs), 2)
+        new = next(j for k, j in jobs.items() if k != "gs1")
+        self.assertEqual(set(jobs["gs1"]["sources"]), {"goldman:189946", "linkedin:4001"})
+        self.assertEqual(set(new["sources"]), {"goldman:191135", "linkedin:4002"})
+        self.assertEqual((new["vacancy"], new["reposted"], new.get("detail_at")), ("goldman:191135", False, None))
+        self.assertNotIn("apply_url", jobs["gs1"])  # it could have led to either vacancy
 
     def test_ats_old_job_reposted_on_linkedin_is_flagged_reposted(self):
         now = common.now_utc()

@@ -11,6 +11,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 def _age(hours, precision=None):
     if hours is None:
         return "age unknown"
+    if precision == "alert":
+        return f"job alert {round(hours)}h ago"  # the email gives no posting date
     if (precision == "day" and hours >= 20) or hours >= 48:
         return f"{max(1, int(hours // 24))}d ago"  # day-level sources are quoted in days, as they state it
     return f"{round(hours)}h ago"
@@ -50,21 +52,23 @@ def write_digest(jobs, status, scoring, now):
     if not picks:
         lines.append("No role cleared the threshold in this window. Check source coverage on the dashboard before treating this as a quiet day.")
     for rank, job in enumerate(picks, 1):
-        verified = len(job["platforms"]) >= 2 or job["_age"] < windows["verified_single_platform_hours"]
+        verified = len(job["platforms"]) >= 2 or (job["_age"] < windows["verified_single_platform_hours"] and job.get("precision") != "alert")
+        req = job.get("req") or {}
+        asks = f" · asks {req['years_min']}{'-' + str(req['years_max']) if req.get('years_max') else '+'} yrs" if req.get("years_min") is not None else ""
         fresh = "verified fresh" if verified and job["_age"] <= windows["primary_hours"] else "fresh, single source" if job["_age"] <= windows["primary_hours"] else "recent"
         link = job.get("apply_url") or job["sources"][0]["url"]
         listing = next((s["url"] for s in job["sources"] if s["platform"] == "linkedin"), job["sources"][0]["url"])
         band_label = f" · {job['band']}" if job.get("band") else ""
         lines += [
             f"{rank}. **{job['title']}** · {job['company']} · {job['city']}",
-            f"   Score {job['score']['total']}{band_label} · {_age(job['_age'], job.get('precision'))} · {fresh}"
+            f"   Score {job['score']['total']}{band_label} · {_age(job['_age'], job.get('precision'))} · {fresh}{asks}"
             + (f" · {job['applicants_text']}" if job.get("applicants_text") else ""),
             f"   [Apply]({link}) · [Listing]({listing})",
         ]
     li = status["sources"].get("linkedin", {})
     lines += ["", f"Coverage: LinkedIn {li.get('ok', 0)}/{li.get('queries', 0)} queries answered, "
               f"career portals {status['sources'].get('ats', {}).get('ok', 0)}/{status['sources'].get('ats', {}).get('configured', 0)}, "
-              f"Naukri {status['sources'].get('naukri', {}).get('state', 'not run')}."]
+              f"job alert emails {status['sources'].get('alerts', {}).get('state', 'not run').replace('_', ' ')}."]
     for job in live:
         job.pop("_age", None)
     (DATA / "digest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

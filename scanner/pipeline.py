@@ -1,14 +1,15 @@
-"""Daily scan orchestration: the six phases of Section 3.3.
+"""Scan orchestration in six phases.
 
-  1 LinkedIn company scans     4 Career-portal (ATS) checks
-  2 LinkedIn skill searches    5 Deduplication, enrichment and ranking
-  3 Naukri.com                 6 Scoring, top-10 digest and publication
+  1 LinkedIn skill searches    4 Career-portal (ATS) checks
+  2 LinkedIn company scans     5 Deduplication, enrichment and ranking
+  3 Naukri.com, job alerts     6 Scoring, top-10 digest and publication
+
+LinkedIn tolerates a limited number of requests per run, so the work that finds the
+most roles goes first: skill searches, then descriptions, then company scans.
 """
 from __future__ import annotations
 
 import argparse
-import glob
-import json
 import os
 import re
 import threading
@@ -20,14 +21,17 @@ from pathlib import Path
 
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import ats, linkedin, naukri
+from . import alerts, ats, linkedin, naukri, requirements
 from .common import (CONFIG, DATA, STATE, Budget, Http, age_hours, iso, load_json, norm, norm_company, norm_title,
-                     now_utc, parse_iso, posted_estimate, save_json, stable_id)
+                     now_utc, parse_iso, posted_estimate, relative_bounds, save_json, stable_id)
 from .scoring import Scorer
 
-PRECISION_RANK = {"hour": 3, "day": 2, "coarse": 1, "updated": 0, None: -1}
+PRECISION_RANK = {"hour": 3, "day": 2, "coarse": 1, "updated": 0, "alert": 0, None: -1}
 ARCHIVE = STATE / "archive.json"
-
+LISTING_PLATFORMS = frozenset({"linkedin", "naukri"})  # their ids name an advert; an employer portal's id names the vacancy
+SAME_BATCH = timedelta(hours=72)  # requisitions with one title posted this close together are one hiring round
+DETAIL_FIELDS = ("description", "seniority_level", "employment_type", "job_function", "industries",
+                 "applicants_text", "applicants_n", "apply_url", "closed")
 
 IDS_RULE = 2  # bump to re-resolve LinkedIn company ids after the matching rule changes
 
@@ -55,11 +59,13 @@ class Scan:
         self.scoring = load_json(CONFIG / "scoring.json")
         self.search = load_json(CONFIG / "search.json")
         self.scorer = Scorer(self.scoring, self.employers)
+        self.req_terms = requirements.compile_terms(self.scoring)
         self.archive = load_json(ARCHIVE, {}) or {}
         self.archive.setdefault("jobs", {})
         self.archive.setdefault("sources", {})
         self.archive.setdefault("learned", {})
         self.archive.setdefault("history", [])
+        self.archive.setdefault("li_ok", {})
         for job in self.archive["jobs"].values():
             # First scan only: company scans matched on keywords alone, so one listing was credited to dozens of
             # employers' queries. Those credits are wrong; drop them.
@@ -75,7 +81,6 @@ class Scan:
         self.windows = self.scoring["windows"]
         self.li_http = Http(min_gap=float(os.environ.get("LI_MIN_GAP", 1.6)), max_gap=float(os.environ.get("LI_MAX_GAP", 3.2)))
         self.guard = linkedin.ThrottleGuard()
-        self.secondary_used = False
         self.details = {"read": 0, "failed": 0, "unread": 0}
         self.touched = set()
 
@@ -98,18 +103,43 @@ class Scan:
                                   "assume_india": assume_india, "targeted": targeted})
 
     def prepare_companies(self, queries):
-        """Prepare searches without HTTP; a cache miss uses the existing keyword fallback."""
-        resolved = 0
+        """Prepare searches without HTTP and return the ones worth sending.
+
+        Without a cached company id LinkedIn can only match the employer's name as a keyword, which returns
+        pages of other employers' listings. Those scans are sent only when company_keyword_fallback is on;
+        otherwise the employer waits until refresh_company_ids finds its id, and skill searches still cover it.
+        """
+        fallback = self.search["linkedin"].get("company_keyword_fallback", False)
+        ready = []
         for q in queries:
             entry = self.archive["learned"].get(q["employer_id"], {})
             hits = entry.get("linkedin_ids") if entry.get("ids_rule") == IDS_RULE else None
             if hits:
                 q.update(company_ids=[h["id"] for h in hits], keywords=linkedin.or_terms(self.search["linkedin"]["company_terms"]),
                          mode="company_filter", company_names=[h["name"] for h in hits])
-                resolved += 1
+                ready.append(q)
             else:
                 q["mode"] = "keyword"
-        return resolved
+                if fallback:
+                    ready.append(q)
+        # The longest-waiting employer goes first, so a scan that stops early does not always miss the same ones.
+        ready.sort(key=lambda q: self.archive["li_ok"].get(self.ok_key(q)) or "")
+        return ready
+
+    @staticmethod
+    def ok_key(q):
+        return q.get("employer_id") or q["id"]
+
+    def window_for(self, q):
+        """Hours to search back: the primary window, stretched to cover the time since this query last finished.
+
+        A query missed by a throttled run catches up on the next one, so no second pass over a longer window is needed.
+        """
+        primary, longest = self.windows["primary_hours"], self.windows["secondary_hours"]
+        last = parse_iso(self.archive["li_ok"].get(self.ok_key(q)))
+        if not last:
+            return longest
+        return min(longest, max(primary, int(age_hours(last, self.started)) + 4))
 
     def refresh_company_ids(self, queries, budget):
         """Best-effort cache maintenance for future scans, after all LinkedIn job reads."""
@@ -118,8 +148,9 @@ class Scan:
         stale = self.started - timedelta(days=30)
         # pages that share an employer's name but are not the employer (stadiums, fan pages, foreign branches)
         reject = re.compile(self.search["linkedin"].get("company_name_reject") or r"(?!)", re.I)
-        for q in queries:
-            if budget.spent or self.guard.events or self.guard.aborted or stats["attempted"] >= 5:
+        # Employers with no id yet come first (until one is found they have no company scan), technology firms last.
+        for q in sorted(queries, key=lambda q: (q.get("mode") == "company_filter", employers[q["employer_id"]]["tier"] == "E1")):
+            if budget.spent or self.guard.aborted or stats["attempted"] >= 8:
                 break
             emp = employers[q["employer_id"]]
             entry = self.archive["learned"].setdefault(emp["id"], {})
@@ -155,16 +186,16 @@ class Scan:
         for q in li["skill_queries"]:
             for index, location in enumerate(q.get("locations") or ["India"]):
                 skill.append({"id": q["id"] + (chr(97 + index) if q.get("locations") else ""), "kind": "skill", "label": q["label"],
-                              "set": q["set"], "keywords": q["keywords"], "location": location, "max_pages": li["max_pages_skill"]})
-        company = company[self.args.employer_start:self.args.employer_end]
-        skill = skill[self.args.skill_start:self.args.skill_end]
+                              "set": q["set"], "keywords": q["keywords"], "location": location, "max_pages": q.get("max_pages") or li["max_pages_skill"]})
         if self.args.max_queries:
             company, skill = company[: self.args.max_queries], skill[: max(1, self.args.max_queries // 3)]
         return company, skill
 
-    def run_linkedin(self, queries, hours, budget):
-        seconds, done = int(hours * 3600), 0
+    def run_linkedin(self, queries, budget):
+        done = 0
         for q in queries:
+            hours = self.window_for(q)
+            seconds = int(hours * 3600)
             record = {k: q[k] for k in ("id", "kind", "label", "keywords", "location", "mode", "company_names") if k in q}
             record.update(employer_id=q.get("employer_id"), set=q.get("set"), window_hours=hours)
             if self.guard.aborted or budget.spent:
@@ -185,7 +216,9 @@ class Scan:
                     estimate = posted_estimate(seen_at, linkedin.card_bounds(card), hours)
                     self.observe({**card, "platform": "linkedin"}, seen_at, estimate, q["id"], window=hours, assume_india=True,
                                  targeted=q.get("mode") == "company_filter")
-                done += int(status["state"] == "ok")
+                if status["state"] == "ok":
+                    done += 1
+                    self.archive["li_ok"][self.ok_key(q)] = iso(seen_at)
             self.queries.append(record)
             print(f"   {record['id']} {record['label'][:34]:34} {hours}h -> {record.get('state')} {record.get('returned', 0)}", flush=True)
         return done
@@ -195,19 +228,6 @@ class Scan:
         states = Counter(r["state"] for r in records)
         skipped = sum(n for state, n in states.items() if state.startswith("skipped_"))
         return {"attempted": planned - skipped, "outcomes": dict(states)}
-
-    def qualified_in_window(self, hours):
-        """Roles from this run that clear the threshold inside the window, after descriptions were read."""
-        count = 0
-        for key in self.touched:
-            job = self.archive["jobs"][key]
-            best = self.best_posted(job)
-            age = age_hours(parse_iso(best["posted_at"]), self.started) if best else None
-            if age is None or age > hours:
-                continue
-            probe = self.scorer.score(dict(job), age)
-            count += bool(probe["score"] and not probe["excluded"])
-        return count
 
     # ------------------------------------------------------------ ATS
     def run_ats(self, budget):
@@ -317,6 +337,11 @@ class Scan:
         return urlunsplit((scheme, netloc, path, urlencode(kept_q), ""))
 
     def role_key_for(self, job: dict) -> str:
+        """Employer + title, plus the requisition id for a later vacancy that reuses an earlier one's title."""
+        base = self.base_role_key(job)
+        return f"{base}|{job['vacancy']}" if job.get("vacancy") else base
+
+    def base_role_key(self, job: dict) -> str:
         emp = self.scorer.match_employer(job.get("company", ""))
         company_key = emp["id"] if emp else norm_company(job.get("company", ""))
         title = job.get("title", "")
@@ -329,6 +354,101 @@ class Scan:
 
     def _is_mergeable_role_key(self, job: dict, rk: str) -> bool:
         return not (job.get("generic_candidate") and rk.endswith(f"|generic|{job['id']}"))
+
+    # -------------------------------------------------------- one record per vacancy
+    @staticmethod
+    def _source_date(src):
+        """When a listing first went up. A 'last updated' stamp is not a posting date, so first sight stands in."""
+        seen, posted = parse_iso(src.get("first_seen")), parse_iso(src.get("posted_at"))
+        if posted and src.get("precision") != "updated":
+            return min(posted, seen) if seen else posted
+        return seen or posted
+
+    @classmethod
+    def _requisitions(cls, job, platform=None):
+        """[(date, source id)] for listings whose id names a vacancy, oldest first."""
+        found = [(cls._source_date(s), sid) for sid, s in (job.get("sources") or {}).items()
+                 if s.get("platform") not in LISTING_PLATFORMS and platform in (None, s.get("platform"))]
+        return sorted((d, sid) for d, sid in found if d)
+
+    def _vacancy_start(self, job):
+        dated = self._requisitions(job) or sorted(
+            (self._source_date(s), sid) for sid, s in (job.get("sources") or {}).items() if self._source_date(s))
+        return dated[0][0] if dated else parse_iso(job.get("first_seen")) or self.started
+
+    def _pick_vacancy(self, candidates, date, platform):
+        """Which of several records with one employer and title a new listing belongs to; None means a new vacancy."""
+        jobs = self.archive["jobs"]
+        if platform not in LISTING_PLATFORMS:
+            # A second requisition id on the same portal, posted well apart from the first, is a different vacancy.
+            candidates = [k for k in candidates if not self._requisitions(jobs[k], platform)
+                          or any(abs(date - d) <= SAME_BATCH for d, _ in self._requisitions(jobs[k], platform))]
+            return min(candidates, key=lambda k: abs(date - self._vacancy_start(jobs[k]))) if candidates else None
+        # An advert follows its vacancy: attach it to the latest one already open when the advert appeared.
+        order = sorted(candidates, key=lambda k: self._vacancy_start(jobs[k]))
+        opened = [k for k in order if self._vacancy_start(jobs[k]) <= date + timedelta(hours=48)]
+        return (opened or order[:1])[-1]
+
+    def _move_sources(self, old, new, sids):
+        """Hand listings from one record to another and rebuild the facts that depend on them."""
+        if not sids:
+            return
+        old.pop("apply_url", None)  # it may lead to the vacancy being moved; the listing link is used until the next read
+        for sid in sids:
+            new["sources"][sid] = old["sources"].pop(sid)
+        for job in (old, new):
+            srcs = job["sources"].values()
+            job["first_seen"] = min((s["first_seen"] for s in srcs if s.get("first_seen")), default=job.get("first_seen"))
+            job["last_seen"] = max((s["last_seen"] for s in srcs if s.get("last_seen")), default=job.get("last_seen"))
+            places = [s["location"] for s in srcs if s.get("location")]
+            if places and len(places) == len(job["sources"]):
+                job["locations"] = list(dict.fromkeys(places))
+            job["reposted"] = False
+            self._mark_cross_source_reposts(job)
+            self._pick_best_location(job)
+
+    def _adverts_after(self, job, start):
+        """Listings on LinkedIn and Naukri that went up once a vacancy opened at `start`, unless the record's own opened later still."""
+        own = self._requisitions(job)
+        until = own[0][0] if own and own[0][0] > start else None
+        slack, found = timedelta(hours=48), []
+        for sid, src in job["sources"].items():
+            date = self._source_date(src) if src.get("platform") in LISTING_PLATFORMS else None
+            if date and date >= start - slack and not (until and date >= until - slack):
+                found.append(sid)
+        return found
+
+    def split_vacancies(self):
+        """Separate records that earlier versions merged although the employer had opened a new requisition."""
+        jobs, made = self.archive["jobs"], 0
+        for key in list(jobs):
+            job = jobs[key]
+            if job.get("generic_candidate") or not self.scorer.role_fit(job.get("title", ""))[0]:
+                continue
+            platforms = {s["platform"] for s in job["sources"].values()} - LISTING_PLATFORMS
+            rounds = []
+            for platform in platforms:
+                groups = []
+                for date, sid in self._requisitions(job, platform):
+                    if groups and date - groups[-1][-1][0] <= SAME_BATCH:
+                        groups[-1].append((date, sid))
+                    else:
+                        groups.append([(date, sid)])
+                if len(groups) > len(rounds):
+                    rounds = groups
+            for group in reversed(rounds[1:]):
+                start, vacancy = group[0]
+                new_key = stable_id(self.base_role_key(job), vacancy)
+                if new_key in jobs:
+                    continue
+                new = {k: job[k] for k in ("title", "company", "company_raw", "location", "assume_india") if k in job}
+                new.update(id=new_key, vacancy=vacancy, alt_ids=[], locations=list(job.get("locations") or []), sources={})
+                self._move_sources(job, new, [sid for _, sid in group] + self._adverts_after(job, start))
+                jobs[new_key] = new
+                if key in self.touched:
+                    self.touched.add(new_key)
+                made += 1
+        return made
 
     @staticmethod
     def _merge_locations(target: dict, extra_locs):
@@ -505,8 +625,9 @@ class Scan:
         return len(merged_into)
 
     def merge(self):
-        """Phase 5: cross-platform dedup. LinkedIn is the source of truth for posting time."""
+        """Cross-platform dedup. LinkedIn is the source of truth for posting time, a requisition id for identity."""
         self.dedup_archive()
+        self.split_vacancies()
         jobs, now = self.archive["jobs"], iso(self.started)
         by_sid, by_url, by_role = {}, {}, {}
         for jid, existing in jobs.items():
@@ -515,9 +636,8 @@ class Scan:
                 nu = self._norm_url(src.get("url"))
                 if nu:
                     by_url[nu] = jid
-            rk = self.role_key_for(existing)
-            if self._is_mergeable_role_key(existing, rk):
-                by_role[rk] = jid
+            if self._is_mergeable_role_key(existing, self.role_key_for(existing)):
+                by_role.setdefault(self.base_role_key(existing), []).append(jid)
 
         touched = set()
         skipped = 0
@@ -535,17 +655,31 @@ class Scan:
             sid = f"{obs['platform']}:{obs['job_id']}"
             nu = self._norm_url(obs.get("url"))
             rk = f"{company_key}|generic|{obs['job_id']}" if generic else f"{company_key}|{norm_title(obs['title'])}"
-            base_key = stable_id(company_key, "generic", obs["job_id"]) if generic else stable_id(company_key, norm_title(obs["title"]))
+            listed = obs["seen_at"]
+            if obs["estimate"] and obs["estimate"][3] != "updated":
+                listed = min(obs["estimate"][0], listed)
 
-            key = by_sid.get(sid) or (by_url.get(nu) if nu else None) or (by_role.get(rk) if not generic else None) or (base_key if base_key in jobs else None)
+            key = by_sid.get(sid) or (by_url.get(nu) if nu else None)
+            siblings = [] if key or generic else by_role.get(rk, [])
+            if siblings:
+                key = self._pick_vacancy(siblings, listed, obs["platform"])
             if key is None:
-                key = base_key
+                # Listing ids go into the record id: a title reused years later must not inherit an old record's marks.
+                key = stable_id(company_key, "generic", obs["job_id"]) if generic else stable_id(rk, sid)
                 job = jobs[key] = {
                     "id": key, "title": obs["title"], "company": emp["name"] if emp else obs["company"],
                     "company_raw": obs["company"], "location": obs["location"],
                     "locations": [obs["location"]] if obs.get("location") else [],
                     "alt_ids": [], "first_seen": now, "sources": {},
                 }
+                if siblings:
+                    job["vacancy"] = sid
+                    for other in siblings:
+                        self._move_sources(jobs[other], job, self._adverts_after(jobs[other], listed))
+                    for moved, src in job["sources"].items():
+                        by_sid[moved] = by_url[self._norm_url(src.get("url"))] = key
+                if not generic:
+                    by_role.setdefault(rk, []).append(key)
             else:
                 job = jobs[key]
             touched.add(key)
@@ -560,13 +694,18 @@ class Scan:
                 src["via"], src["via_run"] = [], now
             src["last_seen"] = now
             src["url"] = obs["url"]
-            src["posted_text"] = obs.get("posted_text") or obs.get("posted_date") or obs.get("posted_iso") or ""
+            if obs.get("location"):
+                src["location"] = obs["location"]
+            if not (obs["via"].startswith("alert:") and src.get("posted_text")):
+                src["posted_text"] = obs.get("posted_text") or obs.get("posted_date") or obs.get("posted_iso") or ""
             if obs["via"] not in src["via"]:
                 src["via"].append(obs["via"])
             if obs.get("window"):
                 src["window_hours"] = min(obs["window"], src.get("window_hours") or obs["window"])
             if obs["estimate"]:
                 self.update_posted(src, obs["estimate"])
+            if obs.get("years"):
+                job["years_hint"] = list(obs["years"])
             self._merge_locations(job, [obs.get("location")])
             if obs["platform"] == "linkedin":
                 job["title"] = obs["title"]
@@ -584,30 +723,27 @@ class Scan:
             by_sid[sid] = key
             if nu:
                 by_url[nu] = key
-            if not generic:
-                by_role[rk] = key
-            else:
-                job_rk = self.role_key_for(job)
-                if self._is_mergeable_role_key(job, job_rk):
-                    by_role[job_rk] = key
         self.funnel["irrelevant_titles"] = skipped
         self.touched = touched
         return touched
 
     def compact(self):
-        """Keep keyword hits and an excerpt, not full descriptions, so the archive stays small."""
+        """Keep keyword hits, requirements and an excerpt, not full descriptions, so the archive stays small."""
         for job in self.archive["jobs"].values():
             desc = job.get("description") or ""
             if len(desc) >= 200:
                 job["skill_hits"] = self.scorer.skills(job["title"] + "\n" + desc)[1]
                 job["desc_chars"], job["excerpt"] = len(desc), desc[:700]
+                job["req"] = requirements.extract(desc, self.req_terms)
                 del job["description"]
 
     @staticmethod
     def update_posted(src, estimate):
         posted, earliest, latest, precision = estimate
         old = parse_iso(src.get("posted_at"))
-        if old:
+        if old and precision == "alert":
+            return
+        if old and src.get("precision") != "alert":  # an alert email only says the role was open by then
             inside = (earliest is None or old >= earliest - timedelta(minutes=5)) and old <= latest + timedelta(minutes=5)
             if inside and PRECISION_RANK.get(src.get("precision"), -1) >= PRECISION_RANK.get(precision, -1):
                 return  # the earlier, finer reading still agrees with what the source shows now
@@ -639,27 +775,32 @@ class Scan:
                 seen = self.best_posted(job)
                 if not seen or age_hours(parse_iso(seen["posted_at"]), self.started) > recent:
                     continue
-            if job.get("detail_at") or job.get("skill_hits") or len(job.get("description") or "") >= 200:
+            if job.get("closed") or len(job.get("description") or "") >= 200:
                 continue
-            li = next((s for s in job["sources"].values() if s["platform"] == "linkedin"), None)
-            if not li:
+            # Read on an earlier version, which kept no requirements: worth one more read, after everything unread.
+            again = bool(job.get("skill_hits")) and job.get("req") is None and not job.get("req_tried")
+            if not again and (job.get("detail_at") or job.get("skill_hits") or job.get("detail_tries", 0) >= 3):
                 continue
+            listings = [s for s in job["sources"].values() if s["platform"] == "linkedin"]
+            if not listings:
+                continue
+            li = max(listings, key=lambda s: s.get("posted_at") or "")
             best = self.best_posted(job)
             age = age_hours(parse_iso(best["posted_at"]), self.started) if best else None
             probe = self.scorer.score(dict(job), age)
             stale = age is None or age > self.windows["primary_hours"]
             if probe["excluded"] == "pending_description":
-                candidates.append((stale, -40, key, li["job_id"]))
+                candidates.append((again, stale, -40, key, li["job_id"]))
                 continue
             if not probe["score"] or probe["excluded"] in ("non_india", "junior", "other_risk", "engineering", "operations", "junior_grade", "irrelevant"):
                 continue
             if probe["score"]["role"] < 20:
                 continue
-            candidates.append((stale, -probe["score"]["base"], key, li["job_id"]))
+            candidates.append((again, stale, -probe["score"]["base"], key, li["job_id"]))
         candidates.sort()
         limit = max(0, self.args.max_details - self.details["read"])
         read = failed = 0
-        for _, _, key, job_id in candidates[:limit]:
+        for again, _, _, key, job_id in candidates[:limit]:
             if budget.spent or self.guard.aborted:
                 break
             detail = self.guard.run(lambda job_id=job_id: linkedin.fetch_detail(self.li_http, job_id), budget)
@@ -667,17 +808,27 @@ class Scan:
                 failed += 1
                 continue
             job = self.archive["jobs"][key]
+            if again:
+                job["req_tried"] = True
+            if not detail:  # LinkedIn answered without a job page: not a read, so try again on a later scan
+                job["detail_tries"] = job.get("detail_tries", 0) + 1
+                failed += 1
+                continue
             job["detail_at"] = iso(now_utc())
-            for field in ("description", "seniority_level", "employment_type", "job_function", "industries",
-                          "applicants_text", "applicants_n", "apply_url", "closed"):
+            for field in DETAIL_FIELDS:
                 if detail.get(field) not in (None, ""):
                     job[field] = detail[field][:8000] if field == "description" else detail[field]
+            src = job["sources"][f"linkedin:{job_id}"]
             if detail.get("reposted"):
-                job["reposted"] = True
+                src["reposted"] = True
+            if src.get("precision") == "alert" and relative_bounds(detail.get("posted_text")):
+                seen_at = now_utc()
+                self.update_posted(src, posted_estimate(seen_at, relative_bounds(detail["posted_text"])))
+                src["posted_text"] = detail["posted_text"]
             read += 1
         self.details["read"] += read
         self.details["failed"] += failed
-        self.details["unread"] = max(0, len(candidates) - read)
+        self.details["unread"] = max(0, sum(not c[0] for c in candidates) - sum(not c[0] for c in candidates[:read + failed]))
         return dict(self.details)
 
     # ------------------------------------------------------------ publish
@@ -685,6 +836,7 @@ class Scan:
         now = now_utc()
         self.compact()
         self.dedup_archive()
+        self.split_vacancies()
         jobs = self.archive["jobs"]
         cutoff = now - timedelta(days=self.windows["retain_days"])
         for key in [k for k, j in jobs.items() if (parse_iso(j.get("last_seen")) or now) < cutoff]:
@@ -715,7 +867,7 @@ class Scan:
                 (self.archive["sources"].get(k, {}).get("first_ok") or "") < job["first_seen"] for k in source_keys
             )
             out.append({
-                "id": job["id"], "role_key": self.role_key_for(job), "alt_ids": sorted(set(job.get("alt_ids") or [])),
+                "id": job["id"], "role_key": self.role_key_for(job), "alt_ids": sorted(set(job.get("alt_ids") or [])), "vacancy": job.get("vacancy"),
                 "title": job["title"], "company": job["company"],
                 "company_raw": job.get("company_raw") if job.get("company_raw") != job["company"] else None,
                 "employer_id": scored["employer_id"], "category": scored["category"], "tier": scored["tier"],
@@ -733,6 +885,7 @@ class Scan:
                 "badge": job.get("badge"), "seniority_level": job.get("seniority_level"), "employment_type": job.get("employment_type"),
                 "closed": bool(job.get("closed")), "excerpt": job.get("excerpt") or (job.get("description") or "")[:700],
                 "desc_chars": job.get("desc_chars") or len(job.get("description") or ""),
+                "req": job.get("req") or requirements.from_years(job.get("years_hint")),
                 "score": scored["score"], "matched": scored["matched"], "excluded": scored["excluded"], "band": scored["band"],
             })
         out.sort(key=lambda j: (j["excluded"] is not None, bool(j["reposted"]), -(j["score"]["total"]), j["posted_at"] or ""))
@@ -781,7 +934,7 @@ class Scan:
             "schema": 1, "state": "complete" if finished else "running", "started": iso(self.started), "finished": iso(now) if finished else None,
             "duration_seconds": round((now - self.started).total_seconds()), "trigger": os.environ.get("SCAN_TRIGGER") or os.environ.get("GITHUB_EVENT_NAME") or "local",
             "run_id": run_id, "run_url": f"https://github.com/{repo}/actions/runs/{run_id}" if run_id and repo else None,
-            "secondary_window_used": self.secondary_used, "phases": [{k: v for k, v in p.items() if not k.startswith("_")} for p in self.phases],
+            "phases": [{k: v for k, v in p.items() if not k.startswith("_")} for p in self.phases],
             "sources": self.sources, "funnel": self.funnel, "queries": self.queries, "ats": self.ats_status,
             "coverage_note": "Counts reflect what public, logged-out sources returned to this runner. A failed, capped or blocked source is a gap, not zero vacancies.",
         }
@@ -816,43 +969,6 @@ class Scan:
                 "scoring": self.scoring, "search": self.search}
 
     # ------------------------------------------------------------ run
-    def write_shard(self, path):
-        guard = {k: getattr(self.guard, k) for k in ("aborted", "cooled", "strikes", "events")}
-        payload = {"schema": 1, "guard": guard, "started": iso(self.started), "requests": self.li_http.requests,
-                   "queries": self.queries, "observations": self.observations}
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload, default=datetime.isoformat), encoding="utf-8")
-
-    def read_shards(self, pattern):
-        directory = Path(pattern)
-        paths = directory.glob('*.json') if directory.is_dir() else map(Path, glob.glob(pattern))
-        outcomes, seen = {}, set()
-        for path in sorted(paths):
-            shard = json.loads(path.read_text(encoding="utf-8"))
-            if shard.get("schema") != 1:
-                raise ValueError(f"Unsupported LinkedIn shard: {path}")
-            fresh = [q for q in shard["queries"] if q["id"] not in outcomes]
-            if not fresh:
-                continue
-            self.li_http.requests += shard["requests"]
-            guard = shard["guard"]
-            self.guard.aborted |= guard["aborted"]
-            self.guard.cooled |= guard["cooled"]
-            self.guard.events = max(self.guard.events, guard["events"])
-            self.guard.strikes = guard["strikes"]
-            outcomes.update((q["id"], q) for q in fresh)
-            for row in shard["observations"]:
-                key = (row["via"], row["job_id"])
-                if key in seen:
-                    continue
-                seen.add(key)
-                row["seen_at"] = parse_iso(row["seen_at"])
-                if row["estimate"]:
-                    *dates, precision = row["estimate"]
-                    row["estimate"] = (*map(parse_iso, dates), precision)
-                self.observations.append(row)
-        return outcomes
-
     def run(self):
         args = self.args
         if args.init or args.rescore:
@@ -873,64 +989,46 @@ class Scan:
             return
 
         company, skill = self.linkedin_queries()
-        primary, secondary = self.windows["primary_hours"], self.windows["secondary_hours"]
         li_budget = Budget(args.linkedin_minutes * 60)
         detail_budget = Budget(args.detail_minutes * 60)
         ats_only = bool(getattr(args, "ats_only", False))
 
         if not ats_only:
-            outcomes = self.read_shards(args.linkedin_shards_in) if args.linkedin_shards_in else None
-            if args.linkedin_shard_out and os.environ.get("LINKEDIN_PRIOR_GUARD"):
-                prior = json.loads(os.environ["LINKEDIN_PRIOR_GUARD"])
-                for key in ("aborted", "cooled", "strikes", "events"):
-                    setattr(self.guard, key, prior[key])
+            seen_at = now_utc()
+            alert_rows, alert_status = alerts.read(seen_at, self.windows["secondary_hours"])
+            for row in alert_rows:
+                self.observe(row, seen_at, row.pop("estimate"), "alert:" + row["platform"], assume_india=True)
 
-            def primary_search(queries):
-                if outcomes is None:
-                    return self.run_linkedin(queries, primary, li_budget)
-                for q in queries:
-                    self.queries.append(outcomes.get(q["id"], {**q, "window_hours": primary, "state": "skipped_missing_shard", "returned": 0}))
-                return sum(outcomes.get(q["id"], {}).get("state") == "ok" for q in queries)
-
-            p1 = self.phase(1, "LinkedIn company scans")
+            p1 = self.phase(1, "LinkedIn skill searches")
             with li_budget:
-                resolved = self.prepare_companies(company)
-                done = primary_search(company)
-            self.close(p1, "ok" if done == len(company) else "partial" if done else "failed", queries=len(company), completed=done,
-                       window_hours=primary, company_filter=resolved, keyword_fallback=len(company) - resolved, **self.search_counts(len(company)))
-
-            p2 = self.phase(2, "LinkedIn skill searches")
-            with li_budget:
-                done = primary_search(skill)
-            self.close(p2, "ok" if done == len(skill) else "partial" if done else "failed", queries=len(skill), completed=done, window_hours=primary,
+                done = self.run_linkedin(skill, li_budget)
+            self.close(p1, "ok" if done == len(skill) else "partial" if done else "failed", queries=len(skill), completed=done,
                        **self.search_counts(len(skill)))
 
-            if args.linkedin_shard_out:
-                self.write_shard(args.linkedin_shard_out)
-                return
-
+            # Descriptions decide the score, so they are read before company scans can use up LinkedIn's patience.
+            p1b = self.phase("1b", "Descriptions of the roles found so far")
             self.merge()
             with detail_budget:
-                self.enrich(detail_budget)
-            found = self.qualified_in_window(primary)
-            self.funnel["qualified_primary_before_supplement"] = found
-            if found < self.windows["secondary_trigger_below"] and not args.no_secondary:
-                self.secondary_used = True
-                p2b = self.phase("2b", f"Secondary window ({secondary}h) volume supplement")
-                with li_budget:
-                    done = self.run_linkedin(skill + company, secondary, li_budget)
-                self.close(p2b, "ok" if done == len(skill) + len(company) else "partial" if done else "failed",
-                           reason=f"only {found} roles cleared the threshold in {primary}h", queries=len(skill) + len(company), completed=done,
-                           **self.search_counts(len(skill) + len(company)))
+                detail = dict(self.enrich(detail_budget))
+            self.close(p1b, "ok" if not detail["failed"] and not detail["unread"] else "partial", **detail)
 
-            p3 = self.phase(3, "Naukri.com")
+            p2 = self.phase(2, "LinkedIn company scans")
+            ready = self.prepare_companies(company)
+            with li_budget:
+                done = self.run_linkedin(ready, li_budget)
+            waiting = sum(q["mode"] == "keyword" for q in company)
+            self.close(p2, "ok" if done == len(company) else "partial" if done else "failed", queries=len(ready), completed=done,
+                       company_filter=len(company) - waiting, no_company_id=waiting, **self.search_counts(len(ready)))
+
+            p3 = self.phase(3, "Naukri.com and job alert emails")
             rows, nk = naukri.canary(Http(min_gap=1, max_gap=2))
             seen_at = now_utc()
             for row in rows:
                 bounds = row.pop("_bounds", None)
                 self.observe(row, seen_at, posted_estimate(seen_at, bounds, 24), "naukri", assume_india=True)
-            self.sources["naukri"] = nk
-            self.close(p3, "ok" if nk["state"] == "ok" else "manual", **{("source_state" if k == "state" else k): v for k, v in nk.items()})
+            self.sources["naukri"], self.sources["alerts"] = nk, alert_status
+            self.close(p3, "ok" if "ok" in (nk["state"], alert_status["state"]) else "manual",
+                       naukri_search=nk["state"], alerts=alert_status["state"], alert_roles=len(alert_rows))
 
         p4 = self.phase(4, "Career-portal (ATS) checks")
         with Budget(args.ats_minutes * 60) as ats_budget:
@@ -946,9 +1044,9 @@ class Scan:
         else:
             with detail_budget:
                 detail = self.enrich(detail_budget)
-            with li_budget, Budget(min(60, li_budget.left)) as lookup_budget:
+            with li_budget, Budget(min(90, li_budget.left)) as lookup_budget:
                 refresh = self.refresh_company_ids(company, lookup_budget)
-            self.sources["linkedin"] = {"details": detail, "id_refresh": refresh}
+            self.sources["linkedin"] = {"details": detail, "id_refresh": refresh, "no_company_id": waiting}
         self.close(p5, "ok" if not detail["failed"] and not detail["unread"] else "partial", unique_roles=len(touched), descriptions=detail)
 
         p6 = self.phase(6, "Scoring, top-10 digest and publication")
@@ -958,7 +1056,7 @@ class Scan:
 
     def publish_rescore(self, previous):
         status = self.publish(finished=False)
-        for field in ("state", "finished", "duration_seconds", "trigger", "run_id", "run_url", "secondary_window_used"):
+        for field in ("state", "finished", "duration_seconds", "trigger", "run_id", "run_url"):
             status[field] = previous.get(field)
         status["rescored_at"] = iso(now_utc())
         save_json(DATA / "status.json", status, indent=1)
@@ -970,24 +1068,13 @@ def main():
     parser.add_argument("--rescore", action="store_true", help="re-apply scoring to the archive without any network calls")
     parser.add_argument("--max-queries", type=int, default=0, help="limit queries per phase (smoke test")
     parser.add_argument("--max-details", type=int, default=int(os.environ.get("MAX_DETAILS", 220)))
-    parser.add_argument("--no-secondary", action="store_true")
     parser.add_argument("--ats-only", action="store_true", help="skip LinkedIn and Naukri; run only career-portal (ATS) checks")
     parser.add_argument("--linkedin-minutes", type=float, default=float(os.environ.get("LINKEDIN_MINUTES", 40)))
     parser.add_argument("--detail-minutes", type=float, default=float(os.environ.get("DETAIL_MINUTES", 15)))
     parser.add_argument("--ats-minutes", type=float, default=float(os.environ.get("ATS_MINUTES", 12)))
-    for kind in ("employer", "skill"):
-        parser.add_argument(f"--{kind}-start", type=int, default=0, help="inclusive index")
-        parser.add_argument(f"--{kind}-end", type=int, default=None, help="exclusive index")
-    modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--linkedin-shard-out", type=Path)
-    modes.add_argument("--linkedin-shards-in", metavar="GLOB_OR_DIR")
+    # Ignored. A run that began on the earlier four-job workflow still passes it when its last job loads this version.
+    parser.add_argument("--linkedin-shards-in", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    for kind in ("employer", "skill"):
-        start, end = getattr(args, f"{kind}_start"), getattr(args, f"{kind}_end")
-        if start < 0 or (end is not None and end < start):
-            parser.error(f"{kind} range must satisfy 0 <= start <= end")
-    if (args.linkedin_shard_out or args.linkedin_shards_in) and (args.init or args.rescore or args.ats_only):
-        parser.error("shard modes cannot be combined with --init, --rescore, or --ats-only")
     Scan(args).run()
 
 
