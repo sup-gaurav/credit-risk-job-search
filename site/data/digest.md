@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 26 Dec 2026, 21:45 IST. Window: last 72 hours. 8 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 1 · Tier 3: 7.
+Scan finished 26 Dec 2026, 22:47 IST. Window: last 30 hours. 12 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 3 · Tier 3: 9.
 
 1. **RSK-Credit Risk** · Nomura · Mumbai
-   Score 80 · Tier 2 · 8h ago · verified fresh · asks 4-6 yrs
+   Score 80 · Tier 2 · 9h ago · verified fresh · asks 4-6 yrs
    [Apply](https://careers.nomura.com/Nomura/job/Mumbai-RSK-Credit-Risk/1425284800/) · [Listing](https://careers.nomura.com/Nomura/job/Mumbai-RSK-Credit-Risk/1425284800/)
-2. **Model Risk Lead** · Mizuho · Pune
-   Score 80 · Tier 2 · 34h ago · recent
-   [Apply](https://www.linkedin.com/jobs/view/4505239292) · [Listing](https://www.linkedin.com/jobs/view/4505239292)
-3. **Practice Director - Credit Risk & BFSI Solutions** · PayU · Bengaluru
-   Score 78 · Tier 2 · 38h ago · recent
-   [Apply](https://careers.payu.in/PayU/job/Bengaluru-Practice-Director-Credit-Risk-&-BFSI-Solutions/53470180/) · [Listing](https://careers.payu.in/PayU/job/Bengaluru-Practice-Director-Credit-Risk-&-BFSI-Solutions/53470180/)
-4. **Model Governance Senior Manager** · Wells Fargo · Bengaluru
-   Score 78 · Tier 2 · 2d ago · recent · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4505976503) · [Listing](https://www.linkedin.com/jobs/view/4505976503)
-5. **Wholesale Credit Risk Sanctioning - LevFin - AVP** · Barclays · Mumbai
-   Score 78 · Tier 2 · 2d ago · recent · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4503822872) · [Listing](https://www.linkedin.com/jobs/view/4503822872)
-6. **Credit Risk Senior Analyst, Assistant Vice President** · Citi · Mumbai
-   Score 77 · Tier 2 · 2d ago · recent · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4504947182) · [Listing](https://www.linkedin.com/jobs/view/4504947182)
-7. **Risk Management Reporting Analyst, AVP (Hybrid)** · Citi · Mumbai
-   Score 75 · Tier 2 · 2d ago · recent · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4504696911) · [Listing](https://www.linkedin.com/jobs/view/4504696911)
-8. **EY Assurance - Senior - FAAS Quant** · EY · Other India
-   Score 74 · Tier 3 · 2d ago · recent · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4497616941) · [Listing](https://www.linkedin.com/jobs/view/4497616941)
-9. **Senior Data Scientist (Collections)** · CreditSea · Other India
-   Score 72 · Tier 3 · 2d ago · recent · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4504212243) · [Listing](https://www.linkedin.com/jobs/view/4504212243)
-10. **EY-Assurance-Staff-FAAS-Quant** · EY · Other India
-   Score 72 · Tier 3 · 2d ago · recent · 137 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4495141996) · [Listing](https://www.linkedin.com/jobs/view/4495141996)
+2. **Associate, Policy Manager, Risk Management Group** · DBS Bank · Mumbai
+   Score 77 · Tier 2 · 6h ago · verified fresh · asks 8+ yrs · Over 200 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4482131264) · [Listing](https://www.linkedin.com/jobs/view/4482131264)
+3. **Lead Analyst - Strategic Modeling and Analytics-2** · First Citizens India · Bengaluru
+   Score 77 · Tier 2 · 28h ago · fresh, single source · asks 5+ yrs · 143 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4490392860) · [Listing](https://www.linkedin.com/jobs/view/4490392860)
+4. **Assistant Manager - Credit Analyst** · BNP Paribas · Mumbai
+   Score 71 · Tier 3 · 6h ago · verified fresh · Over 200 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4498508806) · [Listing](https://www.linkedin.com/jobs/view/4498508806)
+5. **RSK-Risk Methodology Group** · Nomura · Mumbai
+   Score 67 · Tier 3 · 9h ago · verified fresh · asks 5+ yrs
+   [Apply](https://careers.nomura.com/Nomura/job/Mumbai-RSK-Risk-Methodology-Group/1293197900/) · [Listing](https://careers.nomura.com/Nomura/job/Mumbai-RSK-Risk-Methodology-Group/1293197900/)
+6. **Senior Credit Analyst** · IDFC First Bank · Mumbai
+   Score 67 · Tier 3 · 27h ago · fresh, single source · asks 10+ yrs · Over 200 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4471500007) · [Listing](https://www.linkedin.com/jobs/view/4471500007)
+7. **Senior Manager-Data Science-Data Scientist** · EXL Service · Delhi NCR
+   Score 64 · Tier 3 · 4h ago · verified fresh · Over 200 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4446587217) · [Listing](https://www.linkedin.com/jobs/view/4446587217)
+8. **Senior Data Scientist** · Persistent Systems · Pune
+   Score 62 · Tier 3 · 13h ago · fresh, single source · asks 12+ yrs · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4505280278) · [Listing](https://www.linkedin.com/jobs/view/4505280278)
+9. **Senior Specialist - Global Product Management - Data Analytics and Agentic AI** · Mastercard · Pune
+   Score 60 · Tier 3 · 2h ago · verified fresh · Over 200 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4480040008) · [Listing](https://www.linkedin.com/jobs/view/4480040008)
+10. **Team Lead - Risk Technology (Structured Credit & VaR Platform)** · Millennium · Bengaluru
+   Score 60 · Tier 3 · 23h ago · fresh, single source · 57 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4497510908) · [Listing](https://www.linkedin.com/jobs/view/4497510908)
 
-Coverage: LinkedIn 0/115 queries answered, career portals 222/269, job alert emails not set up.
+Coverage: LinkedIn 56/115 queries answered, career portals 220/269, job alert emails not set up.
