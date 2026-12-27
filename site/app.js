@@ -44,7 +44,7 @@ const store = (() => {
 
 const S = {
   tab: 'shortlist', jobs: [], status: null, cfg: null, loadError: null, loaded: false, run: null,
-  f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: true, onlyNew: false, excluded: false, q: ''},
+  f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: true, onlyNew: false, second: false, excluded: false, q: ''},
   sort: {key: 'posted', dir: -1}, limit: 50,
   marks: store.get('marks', {}), markFps: store.get('mark_fps', {}), markAt: store.get('mark_at', {}), _sharedUrls: new Set(), checks: store.get('checks', {}),
   tracker: store.get('tracker', {}), profile: store.get('profile', null), sync: store.get('sync', null),
@@ -116,6 +116,9 @@ function getMark(j) {
   for (const fp of jobFps(j)) if (fpCounts(j, fp)) return S.markFps[fp];
   return '';
 }
+const jobIds = j => [j.id, ...(j.alt_ids || [])];
+/* When you marked the role itself. Marks made before marks had dates return nothing. */
+const markedAt = j => jobIds(j).map(id => S.markAt[`id:${id}`]).filter(Boolean).sort().pop();
 function readTracking() {
   S.marks = store.get('marks', {}); S.markFps = store.get('mark_fps', {}); S.markAt = store.get('mark_at', {});
   S.tracker = store.get('tracker', {}); S.profile = store.get('profile', null);
@@ -135,6 +138,8 @@ function syncMarkFps() {
     if (!m) continue;
     for (const fp of jobFps(j)) {
       if (S.markFps[fp] === m) continue;
+      // You removed the mark from this employer and title later than you marked this role, so the removal stands.
+      if (!S.markFps[fp] && S.markAt[fp] > (markedAt(j) || '')) continue;
       S.markFps[fp] = m; changed = true;
       // Links picked up here carry no date: you marked the role, not this link.
       if (fp.startsWith('role:')) S.markAt[fp] = S.markAt[`id:${j.id}`] || now; else delete S.markAt[fp];
@@ -436,8 +441,11 @@ function renderTabs() {
 function shortlistBase() { return S.jobs.filter(j => !j.closed).map(j => ({j, L: live(j)})); }
 const NON_INDIA_CITIES = new Set(['Outside India', 'Dubai', 'Riyadh', 'Doha', 'Abu Dhabi', 'Jeddah', 'Muscat', 'Manama', 'Kuwait City']);
 const isIndia = j => j.city_group !== 'none' && !NON_INDIA_CITIES.has(j.city);
+const STRONG_SCORE = 75, SECOND_LOOK_DAYS = 14;
+const isSecondLook = ({j, L}) => getMark(j) === 'skip' && !L.excluded && L.total >= STRONG_SCORE && Date.now() - Date.parse(j.first_seen) <= SECOND_LOOK_DAYS * 864e5;
 function matchesFilters({j, L}, opts = {}) {
-  const f = S.f, q = f.q.trim().toLowerCase();
+  const f = S.f.second ? {...S.f, window: 0, onlyNew: false, hideReposts: false, hideDone: false} : S.f, q = f.q.trim().toLowerCase();
+  if (f.second && !isSecondLook({j, L})) return false;
   if (!f.excluded && L.excluded) return false;
   if (f.indiaOnly && !isIndia(j)) return false;
   if (f.window && (L.age == null || L.age > f.window)) return false;
@@ -556,6 +564,14 @@ const markSel = j => {
   return `<select class="mark" data-mark="${esc(j.id)}" data-testid="select-mark-${esc(j.id)}" aria-label="Tracking status for ${esc(j.title)}">${[['', 'New'], ['saved', 'Saved'], ['applied', 'Applied'], ['skip', 'Skip']].map(([v, l]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 };
 
+/* Second look: a skipped role with its date and the two ways back. */
+const secondLookCell = j => {
+  const at = markedAt(j);
+  return `<div class="sub" data-testid="second-date-${esc(j.id)}">${at ? `Skipped ${esc(rel(at))}` : `First seen ${esc(fmtIST(j.first_seen))}`}</div><div class="links">
+    <button class="btn sm" data-set-mark="" data-id="${esc(j.id)}" data-testid="button-reopen-${esc(j.id)}">Reopen</button>
+    <button class="btn sm" data-set-mark="applied" data-id="${esc(j.id)}" data-testid="button-applied-${esc(j.id)}">I applied</button></div>`;
+};
+
 function syncSelection() {
   const ids = new Set(filtered().map(({j}) => j.id));
   S.selected = new Set([...S.selected].filter(id => ids.has(id)));
@@ -603,7 +619,8 @@ function viewShortlist() {
     ['', `${li.ok ?? 0}/${li.queries ?? 0}`, 'LinkedIn queries answered', `${at.ok ?? 0}/${at.configured ?? 0} career portals`],
   ];
   const rows = filtered();
-  const hiddenDone = f.hideDone ? shortlistBase().filter(x => matchesFilters(x, {ignoreHideDone: true}) && isDone(x.j)).length : 0;
+  const secondN = shortlistBase().filter(x => isSecondLook(x) && (!f.indiaOnly || isIndia(x.j))).length;
+  const hiddenDone = f.hideDone && !f.second ? shortlistBase().filter(x => matchesFilters(x, {ignoreHideDone: true}) && isDone(x.j)).length : 0;
   const win = f.window || 1e9;
   const rankedTop = shortlistBase()
     .filter(x => !x.L.excluded && (!f.indiaOnly || isIndia(x.j)) && (!f.hideReposts || !x.j.reposted) && x.L.age != null && x.L.age <= win && !isDone(x.j))
@@ -649,10 +666,12 @@ function viewShortlist() {
     <label class="check"><input type="checkbox" data-t="target" data-testid="toggle-target"${f.target ? ' checked' : ''}>Target employers</label>
     <label class="check"><input type="checkbox" data-t="verified" data-testid="toggle-verified"${f.verified ? ' checked' : ''}>Verified fresh</label>
     <label class="check"><input type="checkbox" data-t="onlyNew" data-testid="toggle-only-new"${f.onlyNew ? ' checked' : ''}>New in 24h</label>
+    <label class="check" title="Skipped roles that are still open, first seen in the last ${SECOND_LOOK_DAYS} days and scoring ${STRONG_SCORE}+"><input type="checkbox" data-t="second" data-testid="toggle-second-look"${f.second ? ' checked' : ''}>Second look (${secondN})</label>
     <label class="check"><input type="checkbox" data-t="hideReposts" data-testid="toggle-hide-reposts"${f.hideReposts ? ' checked' : ''}>Hide reposts</label>
     <label class="check"><input type="checkbox" data-t="hideDone" data-testid="toggle-hide-done"${f.hideDone ? ' checked' : ''}>Hide applied and skipped</label>
     <label class="check"><input type="checkbox" data-t="excluded" data-testid="toggle-excluded"${f.excluded ? ' checked' : ''}>Show filtered-out</label>
   </div>
+  ${f.second ? `<div class="note" data-testid="note-second-look">${ico('info')}<span>Roles you skipped that are still open, were first seen in the last ${SECOND_LOOK_DAYS} days and score ${STRONG_SCORE}+ today. The posting window, repost and “hide applied and skipped” filters do not apply here.</span></div>` : ''}
   <div class="bulk-actions" role="group" aria-label="Bulk job tracking">
     <label class="check"><input type="checkbox" id="select-all-jobs" data-testid="select-all-jobs">Select all matching jobs</label>
     <span id="selection-count" class="sub" role="status" aria-live="polite"></span>
@@ -675,11 +694,11 @@ function viewShortlist() {
       <td class="nowrap">${esc(fmtAge(L.age, j.precision))}<div style="margin-top:4px">${freshTag(L)}</div></td>
       <td class="muted">${esc(j.applicants_text || j.badge || '—')}</td>
       <td><div class="tags">${srcTags(j)}</div></td>
-      <td>${markSel(j)}</td>
+      <td>${f.second ? secondLookCell(j) : markSel(j)}</td>
       <td>${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm', `link-apply-${esc(j.id)}`)}</td></tr>`;
     }).join('')}
     </tbody></table></div>${rows.length > shown.length ? `<div class="more"><button class="btn" data-act="more" data-testid="button-more">Show ${Math.min(50, rows.length - shown.length)} more</button></div>` : ''}`
-    : `<div class="panel empty" data-testid="empty-roles"><h3>No roles match these filters</h3><p>Try a wider window or clear a filter.</p><button class="btn" data-act="clear" data-testid="button-clear">Clear filters</button></div>`}
+    : `<div class="panel empty" data-testid="empty-roles"><h3>${f.second ? 'No skipped role needs a second look' : 'No roles match these filters'}</h3><p>${f.second ? `None is still open, first seen in the last ${SECOND_LOOK_DAYS} days and scoring ${STRONG_SCORE}+.` : 'Try a wider window or clear a filter.'}</p><button class="btn" data-act="clear" data-testid="button-clear">Clear filters</button></div>`}
   </section>`;
 }
 
@@ -911,6 +930,7 @@ function viewLogic() {
     <h3>Tracking and fit</h3>
     <ul><li>Marks, stages, notes and your profile stay in this browser, or in your own private repository if you connect one on the Tracker tab. They are never written to the public repository.</li>
       <li>Skip and Applied follow a role through reposts and new links. A mark matched only by employer and title stops counting for roles first posted more than ${REPOST_DAYS} days after you made it, and never covers a new requisition.</li>
+      <li><b>Second look</b> on the Shortlist brings back skipped roles that are still open, were first seen in the last ${SECOND_LOOK_DAYS} days and score ${STRONG_SCORE}+ today.</li>
       <li>Years and skills are read from the wording of each description. With a profile, the top 10 and the score sort move a role up or down by up to 5 points for skills, and down by up to 10 for experience. The score and tier shown do not change.</li></ul>
     <h3>Limits</h3>
     <ul><li>Sources are read logged-out. LinkedIn may rate limit; missing queries show as gaps under Coverage.</li><li>Scores are rule-based points, not a résumé match. Read the posting before applying.</li><li>${esc(sc.note)}</li></ul>
@@ -996,7 +1016,7 @@ function render(keepFocus) {
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); $('#btn-theme').innerHTML = ico(t === 'dark' ? 'sun' : 'moon'); }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-save],[data-quick-skip],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
+  const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-save],[data-quick-skip],[data-set-mark],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
   if (!t) return;
   if (e.target.closest('a[href]') && !t.dataset.goto) return;
   if (e.target.closest('select,input,label,textarea')) return;
@@ -1019,6 +1039,14 @@ document.addEventListener('click', async e => {
     toast(`Skipped "${j.title}".`);
     return;
   }
+  if (d.setMark != null) {
+    const j = S.jobs.find(x => x.id === d.id);
+    if (!j) return;
+    applyMarks([j], d.setMark);
+    render();
+    toast(d.setMark ? `Marked "${j.title}" as Applied.` : `Reopened "${j.title}".`);
+    return;
+  }
   if (t.id === 'btn-refresh') return openRefresh();
   if (t.id === 'btn-theme') return setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   if (d.tab) { S.tab = d.tab; render(); window.scrollTo(0, 0); return; }
@@ -1033,7 +1061,7 @@ document.addEventListener('click', async e => {
     case 'refresh': return openRefresh();
     case 'more': S.limit += 50; return render();
     case 'clear-selection': S.selected.clear(); return syncSelection();
-    case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: false, onlyNew: false, excluded: false, q: ''}; return render();
+    case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: false, onlyNew: false, second: false, excluded: false, q: ''}; return render();
     case 'csv': return csv();
     case 'close-drawer': return $('#drawer').close();
     case 'close-modal': return $('#modal').close();
