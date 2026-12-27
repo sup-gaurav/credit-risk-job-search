@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-27T11:03:40.498Z",
+ "updated": "2026-12-27T13:03:40.485Z",
  "unparsed": 0,
  "rows": [
   {
@@ -20,6 +20,33 @@
    "location": "Hyderabad",
    "url": "https://www.linkedin.com/jobs/view/4423619576",
    "received": "2026-12-27T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446325447",
+   "title": "Senior Manager",
+   "company": "Bank of America",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446325447",
+   "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446726489",
+   "title": "4604092-Senior Manager",
+   "company": "EXL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446726489",
+   "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446732423",
+   "title": "1984856-Senior Manager",
+   "company": "EXL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446732423",
+   "received": "2026-12-27T12:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -230,6 +257,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4496133144",
+   "title": "Senior Manager - Business Consulting PI - TMT - CNS - BC - FINANCE - Gurgaon",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4496133144",
+   "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4496918319",
    "title": "Risk - Credit Risk - Associate - Bengaluru",
    "company": "Goldman Sachs",
@@ -371,6 +407,24 @@
    "location": "Apply with resume & profile",
    "url": "https://www.linkedin.com/jobs/view/4505217421",
    "received": "2026-12-26T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505277819",
+   "title": "Analytics and Modeling Associate Manager",
+   "company": "Accenture services Pvt Ltd",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505277819",
+   "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505280703",
+   "title": "Analytics and Modeling Specialist",
+   "company": "Accenture services Pvt Ltd",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505280703",
+   "received": "2026-12-27T12:57:13.000Z"
   },
   {
    "platform": "linkedin",
