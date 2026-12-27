@@ -12,6 +12,7 @@ from datetime import timedelta
 from .common import CONFIG, age_hours, iso, load_json, parse_iso
 
 ALERTS = CONFIG.parent / "inbox" / "alerts.json"
+WEEK_HOURS = 168
 STALE_HOURS = 36  # the script writes at least once a day, so a longer silence means it has stopped
 _NAUKRI_URL = re.compile(r"https://www\.naukri\.com/[\w/.-]*\d{6,}$")
 
@@ -38,6 +39,16 @@ def _row(raw, now, hours):
     # The posting date is not in the email. The role was open when the alert arrived, which is what the date records.
     return {"platform": platform, "job_id": job_id, "title": title, "company": company, "location": _text(raw.get("location")),
             "url": url, "posted_text": "in a job alert email", "years": years, "estimate": (received, None, received, "alert")}
+
+
+def count_naukri(archive, rows, status, now):
+    """Keep a week's tally of Naukri alert roles. The inbox file holds about three days, too short to judge the alerts by."""
+    if status["state"] == "not_set_up":
+        return
+    log = archive.setdefault("naukri_alerts", {"since": iso(now), "seen": {}})
+    log["seen"].update({r["job_id"]: iso(r["estimate"][0]) for r in rows if r["platform"] == "naukri"})
+    log["seen"] = {k: v for k, v in log["seen"].items() if age_hours(parse_iso(v), now) <= WEEK_HOURS}
+    status.update(naukri_7d=len(log["seen"]), naukri_since=log["since"])
 
 
 def read(now, hours):

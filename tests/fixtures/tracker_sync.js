@@ -1,9 +1,9 @@
 // Browser test of the tracker, private sync, dated marks and fit. GitHub is simulated; nothing leaves this machine.
 // Serve the repository root (python -m http.server 8765 --bind 127.0.0.1), then: node tests/fixtures/tracker_sync.js
-const {chromium} = require('playwright');
+const {chromium} = require('playwright'), fs = require('fs'), root = require('path').join(__dirname, '../..');
 const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
 const DAY = 24, REPO = 'someone/job-tracker', file = {sha: null, text: null};
-let isPrivate = true, conflictOnce = false, writes = 0, count = 0;
+let alertFeed = {state: 'not_set_up'}, isPrivate = true, conflictOnce = false, writes = 0, count = 0;
 const assert = (ok, what) => { if (!ok) throw new Error(what); count++; };
 const job = (id, title, extra = {}) => ({id, role_key: `bank|${title.toLowerCase()}`, alt_ids: [], title, company: 'Bank', location: 'Pune, India', city: 'Pune', cities: ['Pune'],
   city_group: 'primary', platforms: ['linkedin'], posted_at: ago(3), precision: 'hour', posted_text: '3 hours ago', first_seen: ago(3), matched: {}, excluded: null, closed: false, reposted: false,
@@ -17,7 +17,9 @@ const job = (id, title, extra = {}) => ({id, role_key: `bank|${title.toLowerCase
     page.on('pageerror', e => errors.push(e.message));
     page.setJobs = list => { jobs = list; };
     await page.route('**/site/data/jobs.json*', r => r.fulfill({json: {jobs}}));
-    await page.route('**/site/data/status.json*', r => r.fulfill({json: {state: 'complete', finished: ago(1), started: ago(2), funnel: {qualified_primary: 50}, sources: {linkedin: {state: 'ok'}, alerts: {state: 'not_set_up'}}, queries: []}}));
+    await page.route('**/site/data/status.json*', r => r.fulfill({json: {state: 'complete', finished: ago(1), started: ago(2), funnel: {qualified_primary: 50}, sources: {linkedin: {state: 'ok'}, alerts: alertFeed}, queries: []}}));
+    // The published config may be older than this checkout, so take the search settings from the repository.
+    await page.route('**/site/data/config.json*', async r => r.fulfill({json: {...JSON.parse(fs.readFileSync(`${root}/site/data/config.json`)), search: JSON.parse(fs.readFileSync(`${root}/config/search.json`))}}));
     await page.route('https://api.fontshare.com/**', r => r.abort());
     await page.route('https://api.github.com/**', async r => {
       const req = r.request(), path = new URL(req.url()).pathname;
@@ -174,6 +176,16 @@ const job = (id, title, extra = {}) => ({id, role_key: `bank|${title.toLowerCase
     await D.evaluate(at => { const r = JSON.parse(localStorage.getItem('crjs.skip_reasons')); r.h2.t = at; localStorage.setItem('crjs.skip_reasons', JSON.stringify(r)); }, ago(31 * DAY));
     await D.evaluate(() => localStorage.removeItem('crjs.sync')); await D.open(); await D.click('[data-testid="tab-tracker"]');
     assert(!await D.locator('[data-testid="skips-pay"]').count(), 'skips older than 30 days are not counted');
+
+    // Naukri alert health
+    const naukri = async p => { await p.open(); const short = await p.locator('[data-testid="note-naukri-short"]').count(); await p.click('[data-testid="tab-coverage"]'); const full = p.locator('[data-testid="note-naukri-health"]'); const text = await full.count() ? await full.innerText() : ''; await p.click('[data-testid="tab-shortlist"]'); return [short, text]; };
+    assert((await naukri(F)).join() === '0,', 'no notice before alert emails are connected');
+    alertFeed = {state: 'ok', returned: 60, linkedin: 59, naukri: 1, naukri_7d: 4, naukri_since: ago(9 * DAY)};
+    let [short, text] = await naukri(F);
+    assert(short === 1 && /4 roles in the last 7 days/.test(text) && ['credit risk modelling', 'model validation', 'model risk management', 'IFRS 9', 'ECL', 'credit policy', 'credit strategy'].every(k => text.includes(k)), 'under 5 a week lists the alerts to create: ' + text);
+    alertFeed = {...alertFeed, naukri_since: ago(2 * DAY)}; [, text] = await naukri(F);
+    assert(/when counting began/.test(text), 'the first week says when counting began');
+    alertFeed = {...alertFeed, naukri_7d: 5}; assert((await naukri(F)).join() === '0,', '5 in a week is enough');
 
     for (const p of [A, B, C, D, F, G]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
     console.log(`PASS: ${count} tracker, sync and fit assertions`);

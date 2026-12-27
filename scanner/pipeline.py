@@ -1058,6 +1058,7 @@ class Scan:
         if not ats_only:
             seen_at = now_utc()
             alert_rows, alert_status = alerts.read(seen_at, self.windows["secondary_hours"])
+            alerts.count_naukri(self.archive, alert_rows, alert_status, seen_at)
             for row in alert_rows:
                 self.observe(row, seen_at, row.pop("estimate"), "alert:" + row["platform"], assume_india=True)
 

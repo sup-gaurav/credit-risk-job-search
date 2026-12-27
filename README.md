@@ -61,6 +61,7 @@ Naukri asks automated clients for an interactive check, so its search cannot be 
 
 **Check:** the execution log ends with "Set up", and `inbox/alerts.json` appears here. After the next scan the Coverage tab shows the number of roles under "Job alert emails".
 **If it fails:** "GitHub refused the token" means the token lacks Contents access to this repository. "Stopped" on the Coverage tab means no write for 36 hours: look at Executions in the script project, usually an expired token. "Not understood" counts cards whose layout the script did not recognise.
+**If few arrive:** when fewer than 5 Naukri alert roles arrive in 7 days, the dashboard lists the alerts to create: credit risk modelling, model validation, model risk management, IFRS 9, ECL, credit policy and credit strategy. The scanner keeps its own 7-day count, because the inbox file holds about three days.
 
 ## Tracker and sync
 
