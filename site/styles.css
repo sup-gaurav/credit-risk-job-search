@@ -199,6 +199,13 @@ dialog::backdrop { background: rgb(8 14 11 / .45); }
 .step .row { display: flex; gap: var(--s2); margin-top: var(--s3); flex-wrap: wrap; }
 .step .row input { flex: 1 1 200px; }
 .toast { position: fixed; left: 50%; bottom: var(--s6); transform: translate(-50%, 20px); background: var(--text); color: var(--bg); padding: var(--s2) var(--s4); border-radius: var(--r-md); font-size: var(--text-sm); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: calc(100vw - 2rem); }
+.daily { padding: var(--s4) var(--s5); }
+.daily ol { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.daily li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: var(--s2) 0; border-top: 1px solid var(--border); }
+.daily .t { font-weight: 700; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: var(--text); overflow-wrap: anywhere; }
+.daily .t:hover { color: var(--accent); }
+.daily p { margin: var(--s3) 0 0; }
+@media (max-width: 700px) { .daily li { grid-template-columns: auto minmax(0, 1fr); } .daily li .links { grid-column: 1 / -1; } }
 .skip-bar { position: fixed; z-index: 30; left: 50%; bottom: var(--s6); transform: translateX(-50%); display: flex; align-items: center; gap: var(--s3); width: max-content; max-width: calc(100vw - 2 * var(--s4)); padding: var(--s2) var(--s3) var(--s2) var(--s4); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow); font-size: var(--text-sm); }
 body:has(.skip-bar) .toast { opacity: 0; } /* the bar already confirms the skip */
 .skip-bar .q { font-weight: 700; }
