@@ -118,7 +118,13 @@ main:focus { outline: none; }
 .pick .t:hover { color: var(--accent); }
 .pick .m { font-size: var(--text-sm); color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .pick .m b { color: var(--text); font-weight: 500; }
-.pick .side { display: flex; align-items: center; gap: var(--s3); }
+.pick .side { display: flex; align-items: center; gap: var(--s2); }
+.pick .tags { margin-top: 6px; }
+.pick .tags + .tags { margin-top: 4px; }
+.btn.star { min-width: 34px; width: 34px; padding: 0; border-color: transparent; background: transparent; color: var(--muted); }
+.btn.star:hover { background: var(--surface-2); color: var(--text); }
+.btn.star.on { color: var(--warn); }
+.btn.star.on svg { fill: currentColor; }
 
 /* ---------- score + tags */
 .score { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: var(--r-md); font-weight: 700; font-size: var(--text-base); line-height: 1; background: var(--surface-2); color: var(--text); flex: none; }
@@ -132,6 +138,7 @@ main:focus { outline: none; }
 .tag.warn { background: var(--warn-soft); color: var(--warn); }
 .tag.bad { background: var(--danger-soft); color: var(--danger); }
 .tag.info { background: var(--info-soft); color: var(--info); }
+.tag.new { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--s1); }
 
 /* ---------- tables */
@@ -151,8 +158,9 @@ tbody tr.rowlink { cursor: pointer; }
 tbody tr.rowlink:hover { background: var(--surface-2); }
 td.num, th.num { text-align: right; }
 .role { min-width: 240px; max-width: 420px; }
-.role .t { font-weight: 700; overflow-wrap: anywhere; }
+.role .t { font-weight: 700; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .role .c { color: var(--muted); overflow-wrap: anywhere; }
+.role .role-meta { margin-top: 6px; }
 .muted { color: var(--muted); }
 .nowrap { white-space: nowrap; }
 .mono { font-family: var(--mono); font-size: var(--text-xs); overflow-wrap: anywhere; }

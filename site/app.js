@@ -25,6 +25,7 @@ const ICONS = {
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   down: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
@@ -460,10 +461,90 @@ function filtered() {
   return rows;
 }
 const freshTag = L => `<span class="tag ${L.fs.cls}" title="${esc(L.fs.why)}">${ico(L.fs.icon)}${esc(L.fs.label)}</span>`;
-const fitTags = (j, L) => {
+const GRADE_RX = [
+  [/\b(?:managing director|md)\b/i, 'MD'],
+  [/\bsvp\b/i, 'SVP'],
+  [/\bevp\b/i, 'EVP'],
+  [/\bavp\b|assistant vice president/i, 'AVP'],
+  [/\bdvp\b|deputy vice president/i, 'DVP'],
+  [/\bvp\b|vice president/i, 'VP'],
+  [/\bassociate director\b/i, 'Associate Director'],
+  [/\bdirector\b/i, 'Director'],
+  [/\bhead\b/i, 'Head'],
+  [/\bprincipal\b/i, 'Principal'],
+  [/\bsenior manager\b|\bsr\.?\s*manager\b/i, 'Senior Manager'],
+  [/\bassistant manager\b/i, 'Assistant Manager'],
+  [/\bmanager\b/i, 'Manager'],
+  [/\bsenior consultant\b|\bsr\.?\s*consultant\b/i, 'Senior Consultant'],
+  [/\bsenior (?:\w+ ){0,2}analyst\b|\bsr\.?\s*(?:\w+ ){0,2}analyst\b/i, 'Senior Analyst'],
+  [/\blead\b/i, 'Lead'],
+];
+function gradeOf(j) {
+  const title = j.title || '';
+  for (const [rx, label] of GRADE_RX) if (rx.test(title)) return label;
+  const fallback = j.score?.seniority_label;
+  return fallback && fallback !== 'Not stated' ? fallback : '';
+}
+const gradeTag = j => {
+  const g = gradeOf(j);
+  return g ? `<span class="tag info" title="Seniority grade">${esc(g)}</span>` : '';
+};
+function workModeTag(j) {
+  const text = `${j.title || ''} ${j.location || ''} ${j.city || ''} ${j.excerpt || ''}`;
+  if (/\bhybrid\b/i.test(text)) return '<span class="tag">Hybrid</span>';
+  if (/\bremote\b|\bwork from home\b|\bwfh\b/i.test(text)) return '<span class="tag">Remote</span>';
+  return '';
+}
+const yearsTag = (j, L) => {
   const y = yearsText(j.req), f = L.fit;
-  return (y ? `<span class="tag${f && f.years === 'ok' ? ' good' : f && f.years ? ' warn' : ''}" title="Experience asked for in the posting">${esc(y)}</span>` : '')
-    + (f && f.gaps.length ? `<span class="tag" title="Must-have skills not in your profile: ${esc(f.gaps.join(', '))}">${f.gaps.length} gap${f.gaps.length === 1 ? '' : 's'}</span>` : '');
+  return y ? `<span class="tag${f && f.years === 'short' ? ' warn' : ''}" title="Experience asked for in the posting">${esc(y)}</span>` : '';
+};
+function skillLists(j, L) {
+  const gaps = (L.fit && L.fit.gaps) ? L.fit.gaps : [];
+  const gapSet = new Set(gaps);
+  const haveSet = new Set(S.profile?.skills || []);
+  const raw = haveSet.size > 0
+    ? [
+        ...(j.req?.must || []).filter(s => haveSet.has(s)),
+        ...(j.matched?.stack || []),
+        ...(j.matched?.core || []),
+        ...(j.matched?.techniques || []),
+        ...(j.req?.nice || []).filter(s => haveSet.has(s)),
+      ]
+    : [
+        ...(j.req?.must || []),
+        ...(j.matched?.stack || []),
+        ...(j.matched?.core || []),
+        ...(j.matched?.techniques || []),
+      ];
+  const seen = new Set(), positive = [];
+  for (const s of raw) {
+    if (!s || seen.has(s) || gapSet.has(s)) continue;
+    seen.add(s);
+    positive.push(s);
+  }
+  return {positive, gaps};
+}
+const posSkillTags = (list, max = 5) => {
+  if (!list.length) return '';
+  const shown = list.slice(0, max), rest = list.slice(max);
+  return shown.map(s => `<span class="tag good">${esc(s)}</span>`).join('')
+    + (rest.length ? `<span class="tag" title="${esc(rest.join(', '))}">+${rest.length}</span>` : '');
+};
+const gapSkillTags = (gaps, max = 4) => {
+  if (!gaps.length) return '';
+  const shown = gaps.slice(0, max), rest = gaps.slice(max);
+  return shown.map(s => `<span class="tag bad" title="Must-have skill not in your profile">−${esc(s)}</span>`).join('')
+    + (rest.length ? `<span class="tag bad" title="More missing must-have skills: ${esc(rest.join(', '))}">+${rest.length}</span>` : '')
+    + `<span class="sr">${gaps.length} gap${gaps.length === 1 ? '' : 's'}</span>`;
+};
+const saveStarBtn = (j, i) => {
+  const saved = getMark(j) === 'saved';
+  return `<button class="btn sm star${saved ? ' on' : ''}" data-quick-save="${esc(j.id)}" data-testid="button-save-pick-${i + 1}" aria-pressed="${saved}" aria-label="${saved ? 'Remove saved mark for' : 'Save'} ${esc(j.title)}" title="${saved ? 'Remove saved mark' : 'Save role'}">${ico('star')}</button>`;
+};
+const fitTags = (j, L) => {
+  const {positive, gaps} = skillLists(j, L);
+  return yearsTag(j, L) + posSkillTags(positive, 5) + gapSkillTags(gaps, 4);
 };
 const srcTags = j => j.platforms.map(p => `<span class="tag">${esc(pname(p))}</span>`).join('');
 const cityLabel = j => {
@@ -547,11 +628,14 @@ function viewShortlist() {
   return `<section class="view">
   <div class="kpis">${kpis.map(([c, v, l, d], i) => `<div class="kpi ${c}" data-testid="kpi-${i}"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div><div class="d">${esc(d)}</div></div>`).join('')}</div>
   ${notes.join('')}
-  <div class="head"><h2 class="h2">Top ${top.length || 10} to apply</h2><span class="sub">${f.window ? `Last ${f.window >= 168 ? '7 days' : f.window + 'h'}` : 'All dates'}, ${hasProfile() ? 'new first, then score adjusted for your fit' : 'new first, then score and freshness'}</span></div>
-  ${top.length ? `<ol class="top10">${top.map(({j, L}, i) => `<li class="pick" data-testid="pick-${i + 1}">
+  <div class="head"><h2 class="h2">Top ${top.length || 10} to apply</h2><span class="sub">${f.window ? `Last ${f.window >= 168 ? '7 days' : f.window + 'h'}` : 'All dates'}, ${hasProfile() ? 'new first, then score adjusted for your fit' : 'ranked by score then freshness · <a href="#main" data-goto="tracker">Set your profile to see your fit</a>'}</span></div>
+  ${top.length ? `<ol class="top10">${top.map(({j, L}, i) => {
+      const {positive, gaps} = skillLists(j, L);
+      return `<li class="pick" data-testid="pick-${i + 1}">
       <span class="rank">${i + 1}</span>
-      <div><button class="t" data-open="${esc(j.id)}" data-testid="button-open-pick-${i + 1}">${esc(j.title)}</button><div class="m"><b>${esc(j.company)}</b> · ${cityLabel(j)} · ${esc(fmtAge(L.age, j.precision))}${j.applicants_text ? ' · ' + esc(j.applicants_text) : ''}</div><div class="tags" style="margin-top:6px">${freshTag(L)}${isNew(j) ? '<span class="tag good">New</span>' : ''}${j.reposted ? `<span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? `<span class="tag">${esc(j.tier)}</span>` : ''}${fitTags(j, L)}</div></div>
-      <div class="side">${scoreBox(j, L)}<button class="btn sm ghost" data-quick-skip="${esc(j.id)}" data-testid="button-skip-pick-${i + 1}" title="Skip this role permanently">Skip</button>${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm primary', `link-apply-pick-${i + 1}`)}</div></li>`).join('')}</ol>`
+      <div><button class="t" data-open="${esc(j.id)}" data-testid="button-open-pick-${i + 1}">${esc(j.title)}</button><div class="m"><b>${esc(j.company)}</b> · ${cityLabel(j)} · ${esc(fmtAge(L.age, j.precision))}${j.applicants_text ? ' · ' + esc(j.applicants_text) : ''}</div><div class="tags">${isNew(j) ? '<span class="tag new">New</span>' : ''}${freshTag(L)}${j.reposted ? `<span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? `<span class="tag">${esc(j.tier)}</span>` : ''}${gradeTag(j)}${yearsTag(j, L)}${workModeTag(j)}</div>${positive.length ? `<div class="tags">${posSkillTags(positive, 5)}</div>` : ''}${gaps.length ? `<div class="tags">${gapSkillTags(gaps, 4)}</div>` : ''}</div>
+      <div class="side">${scoreBox(j, L)}${saveStarBtn(j, i)}<button class="btn sm" data-quick-skip="${esc(j.id)}" data-testid="button-skip-pick-${i + 1}" title="Skip this role permanently">Skip</button>${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm primary', `link-apply-pick-${i + 1}`)}</div></li>`;
+    }).join('')}</ol>`
     : `<div class="panel empty" data-testid="empty-top"><h3>Nothing cleared the threshold in this window</h3><p>Widen the window, or check coverage before treating this as a quiet day.</p></div>`}
   <div class="head"><h2 class="h2">All roles</h2><div class="links"><span class="sub" data-testid="text-count">${rows.length} shown${hiddenDone ? ` · ${hiddenDone} skipped/applied hidden` : ''}</span><button class="btn sm" data-act="csv" data-testid="button-csv">${ico('down')} CSV</button></div></div>
   <div class="filters" role="group" aria-label="Filters">
@@ -580,16 +664,20 @@ function viewShortlist() {
     <span class="sub bulk-scope">Select all includes matching jobs behind “Show more”, not jobs outside your filters.</span>
   </div>
   ${rows.length ? `<div class="tablewrap"><table data-testid="table-roles"><thead><tr><th><span class="sr">Select jobs</span></th><th>${sortBtn('score', 'Score')}</th><th>Role</th><th>Location</th><th>${sortBtn('posted', 'Posted')}</th><th>${sortBtn('applicants', 'Applicants')}</th><th>Found on</th><th>Track</th><th><span class="sr">Apply</span></th></tr></thead><tbody>
-    ${shown.map(({j, L}) => `<tr class="rowlink${L.excluded ? ' dim' : ''}" tabindex="0" data-open="${esc(j.id)}" data-testid="row-role-${esc(j.id)}">
+    ${shown.map(({j, L}) => {
+      const {positive, gaps} = skillLists(j, L);
+      const roleMeta = `${gradeTag(j)}${yearsTag(j, L)}${workModeTag(j)}${posSkillTags(positive, 5)}${gapSkillTags(gaps, 4)}`;
+      return `<tr class="rowlink${L.excluded ? ' dim' : ''}" tabindex="0" data-open="${esc(j.id)}" data-testid="row-role-${esc(j.id)}">
       <td class="job-selection"><input type="checkbox" data-select-job="${esc(j.id)}" data-testid="select-job-${esc(j.id)}" aria-label="Select ${esc(j.title)} at ${esc(j.company)}"></td>
       <td>${scoreBox(j, L)}</td>
-      <td class="role"><div class="t">${esc(j.title)}</div><div class="c">${esc(j.company)}${isNew(j) ? ' <span class="tag good">New</span>' : ''}${j.reposted ? ` <span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${j.tier ? ` <span class="tag">${esc(j.tier)}</span>` : ''}${L.excluded ? ` <span class="tag bad">${esc(exLabel(L.excluded))}</span>` : ''}${j.score.title_only ? ' <span class="tag" title="Description not read; skills estimated from the title">Title only</span>' : ''} ${fitTags(j, L)}</div></td>
+      <td class="role"><div class="t">${esc(j.title)}${isNew(j) ? '<span class="tag new">New</span>' : ''}</div><div class="c">${esc(j.company)}${j.tier ? ` <span class="tag">${esc(j.tier)}</span>` : ''}${j.reposted ? ` <span class="tag warn"${j.original_posted_at ? ` title="Originally posted ${esc(fmtIST(j.original_posted_at))}"` : ''}>Repost</span>` : ''}${L.excluded ? ` <span class="tag bad">${esc(exLabel(L.excluded))}</span>` : ''}${j.score.title_only ? ' <span class="tag" title="Description not read; skills estimated from the title">Title only</span>' : ''}</div>${roleMeta ? `<div class="tags role-meta">${roleMeta}</div>` : ''}</td>
       <td>${cityLabel(j)}</td>
       <td class="nowrap">${esc(fmtAge(L.age, j.precision))}<div style="margin-top:4px">${freshTag(L)}</div></td>
       <td class="muted">${esc(j.applicants_text || j.badge || '—')}</td>
       <td><div class="tags">${srcTags(j)}</div></td>
       <td>${markSel(j)}</td>
-      <td>${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm', `link-apply-${esc(j.id)}`)}</td></tr>`).join('')}
+      <td>${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm', `link-apply-${esc(j.id)}`)}</td></tr>`;
+    }).join('')}
     </tbody></table></div>${rows.length > shown.length ? `<div class="more"><button class="btn" data-act="more" data-testid="button-more">Show ${Math.min(50, rows.length - shown.length)} more</button></div>` : ''}`
     : `<div class="panel empty" data-testid="empty-roles"><h3>No roles match these filters</h3><p>Try a wider window or clear a filter.</p><button class="btn" data-act="clear" data-testid="button-clear">Clear filters</button></div>`}
   </section>`;
@@ -903,12 +991,21 @@ function render(keepFocus) {
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); $('#btn-theme').innerHTML = ico(t === 'dark' ? 'sun' : 'moon'); }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-skip],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
+  const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-save],[data-quick-skip],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
   if (!t) return;
   if (e.target.closest('a[href]') && !t.dataset.goto) return;
   if (e.target.closest('select,input,label,textarea')) return;
   const d = t.dataset;
   if (d.bulkMark != null) return bulkMark(d.bulkMark);
+  if (d.quickSave) {
+    const j = S.jobs.find(x => x.id === d.quickSave);
+    if (!j) return;
+    const next = getMark(j) === 'saved' ? '' : 'saved';
+    applyMarks([j], next);
+    render();
+    toast(next ? `Saved "${j.title}".` : 'Removed saved mark.');
+    return;
+  }
   if (d.quickSkip) {
     const j = S.jobs.find(x => x.id === d.quickSkip);
     if (!j) return;
