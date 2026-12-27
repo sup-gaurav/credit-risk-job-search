@@ -123,8 +123,11 @@ class Scan:
                 if fallback:
                     ready.append(q)
         # The longest-waiting employer goes first, so a scan that stops early does not always miss the same ones.
-        ready.sort(key=lambda q: self.archive["li_ok"].get(self.ok_key(q)) or "")
-        return ready
+        return self.oldest_first(ready)
+
+    def oldest_first(self, queries):
+        """Order searches by their last success: never-completed ones first, the given order as the tie-break."""
+        return sorted(queries, key=lambda q: self.archive["li_ok"].get(self.ok_key(q)) or "")
 
     @staticmethod
     def ok_key(q):
@@ -187,6 +190,7 @@ class Scan:
             for index, location in enumerate(q.get("locations") or ["India"]):
                 skill.append({"id": q["id"] + (chr(97 + index) if q.get("locations") else ""), "kind": "skill", "label": q["label"],
                               "set": q["set"], "keywords": q["keywords"], "location": location, "max_pages": q.get("max_pages") or li["max_pages_skill"]})
+        skill = self.oldest_first(skill)
         if self.args.max_queries:
             company, skill = company[: self.args.max_queries], skill[: max(1, self.args.max_queries // 3)]
         return company, skill
@@ -928,6 +932,7 @@ class Scan:
             )
         self.sources["ats"] = {"configured": len(self.ats_status), "ok": ats_ok,
                                "state": "not_run" if not self.ats_status else "ok" if ats_ok == len(self.ats_status) else "partial" if ats_ok else "failed"}
+        keys = {self.ok_key(q) for q in li_queries}
         run_id = os.environ.get("GITHUB_RUN_ID")
         repo = os.environ.get("GITHUB_REPOSITORY")
         status = {
@@ -936,6 +941,7 @@ class Scan:
             "run_id": run_id, "run_url": f"https://github.com/{repo}/actions/runs/{run_id}" if run_id and repo else None,
             "phases": [{k: v for k, v in p.items() if not k.startswith("_")} for p in self.phases],
             "sources": self.sources, "funnel": self.funnel, "queries": self.queries, "ats": self.ats_status,
+            "li_ok": {k: v for k, v in self.archive["li_ok"].items() if k in keys},
             "coverage_note": "Counts reflect what public, logged-out sources returned to this runner. A failed, capped or blocked source is a gap, not zero vacancies.",
         }
         if finished:

@@ -731,6 +731,49 @@ class PipelineTests(unittest.TestCase):
         _, status = self.run_scan({})
         self.assertEqual(next(q for q in status["queries"] if q["kind"] == "company")["employer_id"], "kpmg")
 
+    def test_a_blocked_scan_puts_the_missed_searches_first_next_time(self):
+        self.run_scan({})
+        archive = json.loads(pipeline.ARCHIVE.read_text())
+        archive["li_ok"] = {k: common.iso(common.now_utc() - timedelta(hours=4)) for k in archive["li_ok"]}
+        common.save_json(pipeline.ARCHIVE, archive)
+        ran, real_main = [], pipeline.main
+
+        def main():
+            search = linkedin.search
+
+            def blocked_after_three(http, keywords, *args):
+                if len(ran) >= 3:
+                    raise linkedin.Throttled("HTTP 429")
+                ran.append(keywords)
+                return search(http, keywords, *args)
+            linkedin.search = blocked_after_three
+            real_main()
+
+        with patch.object(pipeline, "main", main), patch.object(linkedin.time, "sleep"):
+            _, blocked = self.run_scan({})
+        skill = [q for q in blocked["queries"] if q["kind"] == "skill"]
+        answered, missed = [q["id"] for q in skill if q["state"] == "ok"], [q["id"] for q in skill if q["state"] != "ok"]
+        self.assertEqual((len(answered), len(missed)), (3, len(skill) - 3))
+        self.assertTrue(blocked["sources"]["linkedin"]["aborted"])
+        _, after = self.run_scan({})
+        order = [q["id"] for q in after["queries"] if q["kind"] == "skill"]
+        self.assertEqual(order, missed + answered)
+        self.assertEqual(set(after["li_ok"]) & set(order), set(order))  # the Coverage tab gets each search's last success
+
+    def test_planned_linkedin_requests_do_not_go_up(self):
+        planned = []
+        real = pipeline.Scan.run_linkedin
+
+        def spy(scan, queries, budget):
+            planned.append(sum(q["max_pages"] for q in queries))
+            return real(scan, queries, budget)
+
+        with patch.object(pipeline.Scan, "run_linkedin", spy):
+            self.run_scan({})
+            self.run_scan({})
+        self.assertEqual(planned[0::2], [168, 168])  # skill-search pages planned on 27 Dec 2026
+        self.assertLessEqual(common.load_json(common.CONFIG / "search.json")["linkedin"]["max_pages_company"], 5)
+
     def test_cold_cache_searches_before_throttled_id_refresh(self):
         order = []
         real_prepare = pipeline.Scan.run_linkedin
