@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-27T07:03:40.864Z",
+ "updated": "2026-12-27T09:03:39.813Z",
  "unparsed": 0,
  "rows": [
   {
@@ -217,7 +217,7 @@
    "company": "EY",
    "location": "Kolkata",
    "url": "https://www.linkedin.com/jobs/view/4494824010",
-   "received": "2026-12-24T08:57:13.000Z"
+   "received": "2026-12-24T10:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -335,15 +335,6 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4503807158",
    "received": "2026-12-24T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4503822872",
-   "title": "Wholesale Credit Risk Sanctioning - LevFin - AVP",
-   "company": "Barclays",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4503822872",
-   "received": "2026-12-24T08:57:13.000Z"
   },
   {
    "platform": "linkedin",
