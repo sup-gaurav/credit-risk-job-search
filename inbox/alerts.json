@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-27T03:03:40.045Z",
+ "updated": "2026-12-27T05:03:40.425Z",
  "unparsed": 0,
  "rows": [
   {
@@ -101,6 +101,42 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4471381774",
    "received": "2026-12-25T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4471741223",
+   "title": "Oracle Finance-OFSAA-Senior",
+   "company": "EY",
+   "location": "Noida",
+   "url": "https://www.linkedin.com/jobs/view/4471741223",
+   "received": "2026-12-27T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4471743167",
+   "title": "Oracle Finance-OFSAA-Senior",
+   "company": "EY",
+   "location": "Kochi",
+   "url": "https://www.linkedin.com/jobs/view/4471743167",
+   "received": "2026-12-27T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4471746056",
+   "title": "Agile-SAP SAC-Senior",
+   "company": "EY",
+   "location": "Noida",
+   "url": "https://www.linkedin.com/jobs/view/4471746056",
+   "received": "2026-12-27T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4471747000",
+   "title": "Agile-SAP SAC-Senior",
+   "company": "EY",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4471747000",
+   "received": "2026-12-27T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -362,6 +398,15 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4504696911",
    "received": "2026-12-24T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4504715153",
+   "title": "Associate Specialist, Data Analytics | Advanced Microsoft Excel (incl. VBA), Microsoft Access and SQL skills, Power BI, Power Apps / Power Automate",
+   "company": "Northern Trust",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4504715153",
+   "received": "2026-12-27T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
