@@ -14,7 +14,7 @@ Each scan runs in this order, so that the most productive steps are done before 
 | 1b | Descriptions, applicant counts and apply links for the most promising unread roles found so far | LinkedIn job pages |
 | 2 | One query per target employer, restricted with LinkedIn's company filter: `"credit risk" OR "risk analytics" OR "risk modeling" OR "IFRS 9" OR "Basel" OR "model risk" OR "model validation"`, India, up to 5 pages, longest-waiting employer first | LinkedIn public job search |
 | 3 | One Naukri probe, and the roles from your LinkedIn and Naukri job alert emails when connected | Naukri.com, `inbox/alerts.json` |
-| 4 | Public job feeds for 393 India-based GCC and MNC employers, searched for credit risk terms and filtered strictly to India | Workday, Oracle HCM, Eightfold, Phenom, Radancy, Avature, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, public listings |
+| 4 | Public job feeds for 393 India-based GCC and MNC employers, searched for credit risk terms and filtered strictly to India. Portals that answer and take a search term are then asked for two more terms, which take turns so that all eight run every four scans | Workday, Oracle HCM, Eightfold, Phenom, Radancy, Avature, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, public listings |
 | 5 | Matching and deduplication, descriptions of the remaining promising roles, then lookups of missing LinkedIn company ids | LinkedIn job pages |
 | 6 | Scoring, tiering, top-10 digest, publication | — |
 
@@ -123,7 +123,7 @@ FINAL_SCORE = min(cap, role fit (0-35) + skills match (0-25) + employer tier (0-
 - **Generic titles**: some employers post bare grades ("Manager", "Assistant Vice President"). When one comes back from an employer-restricted credit-risk search, its description is read and it is kept only if it names "credit risk" and at least four core terms.
 - **Seniority** also sets a cap so grades land in the bands the master prompt assigns: only VP, AVP and Director titles can reach Tier 1; Senior Manager and Manager cap at Tier 2; Senior Analyst caps at Tier 3 outside tier-1 banks.
 - **Freshness** is recalculated in the browser, so a score drifts down as a listing ages.
-- **Exclusions**: interns and trainees; operational, market, fraud and other non-credit risk; software engineering and delivery roles without modeling; collections, recovery and underwriting operations; locations outside India; Analyst and Associate grades below the top-tier firms.
+- **Exclusions**: interns and trainees; operational, market, fraud and other non-credit risk; software engineering and delivery roles without modeling; collections, recovery and underwriting operations; goodwill, asset and medical impairment; locations outside India; Analyst and Associate grades below the top-tier firms.
 
 The master prompt's Section 3.4 formula was cut off after "FINA", so these weights are an implementation of the tier, exclusion, geography and freshness rules it does state. Everything is in [`config/scoring.json`](config/scoring.json); change it and push, and the dashboard re-scores stored roles without searching again.
 
@@ -154,7 +154,7 @@ tests/                  offline tests; no test touches the network
 ## Changing things
 
 - **Add or edit an employer**: edit `config/employers.json`. `aliases` decide which company names map to it; `query` is the term used in the LinkedIn company search; `ats` selects a job-feed adapter (`workday`, `oracle`, `greenhouse`, `lever`, `smartrecruiters`).
-- **Change a query**: edit `config/search.json`.
+- **Change a query**: edit `config/search.json`. `ats.extra_terms` are the portal terms that take turns; Workday uses only its own three. Give a replaced LinkedIn search a new id, so it does not inherit the old one's last success.
 - **Change weights, keywords or windows**: edit `config/scoring.json`.
 - **Change the schedule**: edit the cron line in `.github/workflows/scan.yml` (UTC) and `schedule` in `config/search.json` (display only).
 

@@ -116,6 +116,18 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(score("VP Credit Risk", "Citi", "London, United Kingdom")["excluded"], "non_india")
         self.assertEqual(score("Collections Executive", "Bajaj Finance Limited")["excluded"], "irrelevant")
 
+    def test_policy_impairment_and_ai_risk_titles_qualify(self):
+        for title in ("Head of Credit Policy", "Head - Credit Policy & Underwriting", "AVP Impairment", "AVP - Impairment & Provisioning",
+                      "Credit Strategy Manager", "AI Risk Governance Lead", "Model Governance Lead", "Regulatory Capital Manager",
+                      "Quantitative Risk Manager", "Financial Asset Impairment Manager"):
+            self.assertIsNone(score(title, "Barclays")["excluded"], title)
+        self.assertGreaterEqual(score("AVP Impairment", "Barclays")["score"]["total"], 75)
+
+    def test_non_credit_titles_stay_filtered_out(self):
+        for title in ("Data Engineer", "Senior Data Engineer", "Fraud Operations Manager", "Goodwill Impairment Manager",
+                      "Hearing Impairment Specialist", "IT Impairment Developer", "Credit Underwriting Manager", "Data Governance Manager"):
+            self.assertIsNotNone(score(title, "Barclays")["excluded"], title)
+
     def test_market_risk_model_roles_are_not_credit_roles(self):
         self.assertEqual(score("Model validation - Market Risk", "MUFG")["excluded"], "other_risk")
         self.assertEqual(score("Lead Model Validation_Pricing Models", "MUFG")["excluded"], "other_risk")
@@ -295,6 +307,55 @@ class AtsTests(unittest.TestCase):
                 states = [scan.ats_status[f"wd-{i}"]["state"] for i in range(1, 6)]
                 self.assertEqual(states.count("blocked"), 3)
                 self.assertEqual(states.count("skipped_throttled"), 2)
+
+    def test_extra_portal_terms_take_turns_and_stop_when_a_vendor_fails(self):
+        from types import SimpleNamespace
+        kinds = {"or": "oracle", "sr": "smartrecruiters", "ph": "phenom", "wd": "workday", "gh": "greenhouse"}
+        employers = [{"n": i, "id": f"{k}{i}", "name": f"{k}{i}", "aliases": [], "ats": {"type": t}}
+                     for k, t in kinds.items() for i in range(20)]
+        calls = []
+
+        def fake_scan(http, emp, terms, settings, budget):
+            extra = settings.get("only_terms")
+            calls.append((emp["ats"]["type"], tuple(extra or ())))
+            if emp["ats"]["type"] == "phenom" or (extra and emp["ats"]["type"] == "smartrecruiters"):
+                return [], {"state": "error", "error": "offline"}
+            row = {"company": emp["name"], "title": "Credit Policy Manager", "location": "Pune", "url": "https://x", "platform": emp["ats"]["type"]}
+            return [{**row, "job_id": "usual"}] + ([{**row, "job_id": "new"}] if extra else []), {"state": "ok", "returned": 1}
+
+        config = common.load_json(common.CONFIG / "search.json")["ats"]
+        with patch.object(pipeline, "ARCHIVE", Path(_tmp) / "none.json"), patch.object(pipeline, "load_json", side_effect=lambda p, d=None: d if p.name in ("none.json", "gcc_listing_sources.json") else common.load_json(p, d)), \
+                patch.object(ats, "scan_employer", side_effect=fake_scan):
+            scan = pipeline.Scan(SimpleNamespace(max_queries=0))
+            scan.employers = {"employers": employers}
+            used = []
+            for _ in range(4):
+                calls.clear()
+                detail = scan.run_ats(common.Budget(60))
+                extra = [c for c in calls if c[1]]
+                used += next(iter({c[1] for c in extra}))
+                asked = {t: sum(c[0] == t for c in extra) for t in kinds.values()}
+                self.assertEqual((asked["oracle"], asked["workday"], asked["greenhouse"], asked["phenom"]), (20, 0, 0, 0))
+                self.assertLess(asked["smartrecruiters"], 20)  # three failures in a row end its extra requests
+                self.assertEqual(detail["extra_listings"], 20)
+        self.assertEqual(sorted(used), sorted(config["extra_terms"]))
+        self.assertEqual(len(used), 8)
+        self.assertEqual(scan.ats_status["sr0"]["state"], "ok")  # a failed extra search is not a gap in the usual one
+
+    def test_extra_terms_reach_every_adapter_that_takes_one(self):
+        class Recorder:
+            def __init__(self):
+                self.sent = []
+
+            def get(self, url, **kwargs):
+                self.sent.append(url + json.dumps(kwargs))
+                return type("R", (), {"status_code": 200, "text": "<rss></rss>", "json": lambda self: {"data": {"positions": []}}})()
+        cfg = {"host": "h.example", "site": "s", "company": "c", "domain": "d", "path": "/p/search-results"}
+        for name in ats.EXTRA_TERM_TYPES:
+            http = Recorder()
+            ats.ADAPTERS[name](http, {"name": "X"}, cfg, ["credit risk"], {"only_terms": ["impairment"]}, common.Budget(60))
+            self.assertEqual(len(http.sent), 1, name)
+            self.assertIn("impairment", http.sent[0], name)
 
     def test_active_registry_india_only_and_100_plus_ats(self):
         from collections import Counter
@@ -647,7 +708,7 @@ class PipelineTests(unittest.TestCase):
     def test_dedup_across_queries_and_platforms(self):
         avp = self.card("1", "AVP - Credit Risk Modelling", "Barclays", "Noida, Uttar Pradesh, India", "3 hours ago")
         jobs, status = self.run_scan(
-            {"id:Barclays": [avp], "IFRS9": [avp], "id:JPMorgan": [self.card("2", "Vice President, Model Validation", "JPMorganChase", "Mumbai Metropolitan Region", "14 hours ago")]},
+            {"id:Barclays": [avp], "model development": [avp], "id:JPMorgan": [self.card("2", "Vice President, Model Validation", "JPMorganChase", "Mumbai Metropolitan Region", "14 hours ago")]},
             ats_rows={"barclays": [{"company": "Barclays", "title": "AVP – Credit Risk Modelling", "location": "Noida", "url": "https://search.jobs.barclays/x", "job_id": "R9", "platform": "workday", "posted_text": "Posted Today"}]},
         )
         by_title = {j["title"]: j for j in jobs}

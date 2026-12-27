@@ -302,6 +302,7 @@ class Scan:
                             shared_http.cooldown("myworkdayjobs.com", 15.0)
             return emp, rows, status, seen_at, http.requests
 
+        found = {}
         with ThreadPoolExecutor(max_workers=10) as pool:
             for emp, rows, status, seen_at, requests_made in pool.map(work, targets):
                 status.update(name=emp["name"], type=emp["ats"]["type"], requests=requests_made,
@@ -314,7 +315,62 @@ class Scan:
                     src["last_ok"] = iso(seen_at)
                 for row in rows:
                     self.observe(row, seen_at, ats.posted_from_row(row, seen_at), key, assume_india=True)
+                    found.setdefault(emp["id"], set()).add(str(row.get("job_id")))
                 print(f"   {emp['name'][:30]:30} {emp['ats']['type']:15} {status['state']} {status.get('returned', '')} {status.get('error', '')}", flush=True)
+        return self.run_extra_terms(shared_http, targets, found, budget)
+
+    def run_extra_terms(self, http, targets, found, budget):
+        """Second pass over the portals that answered, with the next few of the extra search terms.
+
+        The terms take turns, so all of them run every few scans for a small number of requests each time. A portal
+        type that is failing, or starts to, gets no extra requests. A failure here never marks the portal as a gap.
+        """
+        settings = self.search["ats"]
+        extra, size = settings.get("extra_terms") or [], settings.get("extra_terms_per_scan", 2)
+        if not extra or budget.spent:
+            return {}
+        turn = self.archive.get("extra_turn", 0) % len(extra)
+        terms = [extra[(turn + i) % len(extra)] for i in range(min(size, len(extra)))]
+        self.archive["extra_turn"] = (turn + len(terms)) % len(extra)
+        asked, answered = Counter(), Counter()
+        for emp in targets:
+            asked[emp["ats"]["type"]] += 1
+            answered[emp["ats"]["type"]] += self.ats_status[emp["id"]]["state"] == "ok"
+        lock = threading.Lock()
+        strikes = {t: 0 if answered[t] * 2 >= asked[t] else 3 for t in asked}
+        ready = [e for e in targets if e["ats"]["type"] in ats.EXTRA_TERM_TYPES and self.ats_status[e["id"]]["state"] == "ok"]
+
+        def work(emp):
+            vendor = emp["ats"]["type"]
+            with lock:
+                if strikes[vendor] >= 3 or budget.spent:
+                    return emp, [], None, now_utc(), 0
+            counted, seen_at = _CountingHttp(http), now_utc()
+            rows, status = ats.scan_employer(counted, emp, terms, {**settings, "only_terms": terms}, budget)
+            with lock:
+                if status["state"] == "ok" and strikes[vendor] < 3:
+                    strikes[vendor] = 0
+                elif status["state"] not in ("ok", "budget_exhausted"):
+                    strikes[vendor] += 3 if status["state"] in ("blocked", "throttled") else 1
+            return emp, rows, status, seen_at, counted.requests
+
+        summary = Counter()
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            for emp, rows, status, seen_at, requests_made in pool.map(work, ready):
+                summary["requests"] += requests_made
+                if status is None:
+                    summary["skipped"] += 1
+                    continue
+                summary["answered" if status["state"] == "ok" else "failed"] += 1
+                new = [r for r in rows if str(r.get("job_id")) not in found.get(emp["id"], ())]
+                for row in new:
+                    self.observe(row, seen_at, ats.posted_from_row(row, seen_at), "ats:" + emp["id"], assume_india=True)
+                summary["listings"] += len(new)
+                record = self.ats_status[emp["id"]]
+                record["requests"] += requests_made
+                record["returned"] = record.get("returned", 0) + len(new)
+        return {"extra_terms": ", ".join(terms), "extra_requests": summary["requests"], "extra_listings": summary["listings"],
+                "extra_portals": f"{summary['answered']} answered, {summary['failed']} failed, {summary['skipped']} skipped"}
 
     # ------------------------------------------------------------ merge
     _DROP_QUERY_KEYS = frozenset({"trk", "refid", "trackingid", "position", "pagenum", "currentpage", "source"})
@@ -1038,9 +1094,9 @@ class Scan:
 
         p4 = self.phase(4, "Career-portal (ATS) checks")
         with Budget(args.ats_minutes * 60) as ats_budget:
-            self.run_ats(ats_budget)
+            extra = self.run_ats(ats_budget) or {}
         ok = sum(1 for s in self.ats_status.values() if s["state"] == "ok")
-        self.close(p4, "ok" if ok == len(self.ats_status) else "partial" if ok else "failed", portals=len(self.ats_status), responded=ok)
+        self.close(p4, "ok" if ok == len(self.ats_status) else "partial" if ok else "failed", portals=len(self.ats_status), responded=ok, **extra)
 
         p5 = self.phase(5, "Deduplication, enrichment and ranking")
         touched = self.merge()
