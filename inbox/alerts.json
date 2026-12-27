@@ -1,8 +1,44 @@
 {
  "schema": 1,
- "updated": "2026-12-27T02:53:37.941Z",
+ "updated": "2026-12-27T03:03:40.045Z",
  "unparsed": 0,
  "rows": [
+  {
+   "platform": "linkedin",
+   "job_id": "4411670446",
+   "title": "Senior Analyst/Lead Analyst/Principal Analyst – Private Credit (Asset Management)",
+   "company": "D. E. Shaw India Private Limited",
+   "location": "Hyderabad",
+   "url": "https://www.linkedin.com/jobs/view/4411670446",
+   "received": "2026-12-27T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4423619576",
+   "title": "FS-RISK CONSULTING-FSRM - QTB-Senior",
+   "company": "EY",
+   "location": "Hyderabad",
+   "url": "https://www.linkedin.com/jobs/view/4423619576",
+   "received": "2026-12-27T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446736312",
+   "title": "1970747-Lead Assistant Manager",
+   "company": "EXL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446736312",
+   "received": "2026-12-27T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446745215",
+   "title": "1970745-Assistant Vice President",
+   "company": "EXL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446745215",
+   "received": "2026-12-27T02:57:13.000Z"
+  },
   {
    "platform": "linkedin",
    "job_id": "4455207320",
@@ -29,6 +65,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4462948446",
    "received": "2026-12-25T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4464415718",
+   "title": "Area Credit Manager",
+   "company": "ABC - Aditya Birla Housing Finance Limited",
+   "location": "Maharashtra, India",
+   "url": "https://www.linkedin.com/jobs/view/4464415718",
+   "received": "2026-12-27T02:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -110,6 +155,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4489574478",
    "received": "2026-12-26T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4489598380",
+   "title": "Institutional Credit Management - Underwriter - Officer",
+   "company": "Citi",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4489598380",
+   "received": "2026-12-27T02:57:13.000Z"
   },
   {
    "platform": "linkedin",
