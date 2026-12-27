@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-27T05:03:40.425Z",
+ "updated": "2026-12-27T07:03:40.864Z",
  "unparsed": 0,
  "rows": [
   {
@@ -217,7 +217,7 @@
    "company": "EY",
    "location": "Kolkata",
    "url": "https://www.linkedin.com/jobs/view/4494824010",
-   "received": "2026-12-24T06:57:13.000Z"
+   "received": "2026-12-24T08:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -236,15 +236,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4495795526",
    "received": "2026-12-26T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4496645295",
-   "title": "Corporate Credit Analysis - Leveraged Finance - Senior Vice President",
-   "company": "Citi",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4496645295",
-   "received": "2026-12-24T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -290,15 +281,6 @@
    "location": "Mumbai Metropolitan Region",
    "url": "https://www.linkedin.com/jobs/view/4497615883",
    "received": "2026-12-25T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4497616941",
-   "title": "EY Assurance - Senior - FAAS Quant",
-   "company": "EY",
-   "location": "Kochi",
-   "url": "https://www.linkedin.com/jobs/view/4497616941",
-   "received": "2026-12-24T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -361,7 +343,7 @@
    "company": "Barclays",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4503822872",
-   "received": "2026-12-24T06:57:13.000Z"
+   "received": "2026-12-24T08:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -383,21 +365,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4504485523",
-   "title": "Senior Manager, Deal Advisory & Research COE",
-   "company": "Standard Chartered India",
-   "location": "Bengaluru East",
-   "url": "https://www.linkedin.com/jobs/view/4504485523",
-   "received": "2026-12-24T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4504696911",
    "title": "Risk Management Reporting Analyst, AVP (Hybrid)",
    "company": "Citi",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4504696911",
-   "received": "2026-12-24T06:57:13.000Z"
+   "received": "2026-12-24T10:57:13.000Z"
   },
   {
    "platform": "linkedin",
