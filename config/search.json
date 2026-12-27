@@ -17,14 +17,16 @@
       {"id": "S16", "set": "Core credit risk", "label": "Counterparty Credit Risk", "keywords": "\"counterparty credit risk\" OR (\"counterparty risk\" AND (VP OR AVP OR Director OR senior))"},
       {"id": "S01", "set": "Core credit risk", "label": "Credit Risk + AVP", "keywords": "\"credit risk\" AND AVP", "locations": ["Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India", "Pune, Maharashtra, India", "Gurugram, Haryana, India", "Hyderabad, Telangana, India"]},
       {"id": "S02", "set": "Core credit risk", "label": "Credit Risk + Director", "keywords": "\"credit risk\" AND Director", "locations": ["Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India", "Pune, Maharashtra, India", "Gurugram, Haryana, India", "Hyderabad, Telangana, India"]},
-      {"id": "S06", "set": "Technical skills", "label": "IFRS 9", "keywords": "\"IFRS 9\" OR IFRS9", "max_pages": 2},
-      {"id": "S08", "set": "Technical skills", "label": "PD LGD EAD", "keywords": "PD AND LGD AND EAD", "max_pages": 2},
-      {"id": "S11", "set": "Technical skills", "label": "CCAR", "keywords": "CCAR", "max_pages": 2},
-      {"id": "S09", "set": "Technical skills", "label": "CECL", "keywords": "CECL", "max_pages": 2}
+      {"id": "S17", "set": "Technical skills", "label": "Impairment / Provisioning + Credit", "keywords": "(impairment OR provisioning) AND credit", "max_pages": 2},
+      {"id": "S18", "set": "Technical skills", "label": "Regulatory Capital / Quantitative Risk", "keywords": "\"regulatory capital\" OR \"quantitative risk\"", "max_pages": 2},
+      {"id": "S19", "set": "Functional areas", "label": "Credit Policy / Credit Strategy", "keywords": "\"credit policy\" OR \"credit strategy\"", "max_pages": 2},
+      {"id": "S20", "set": "Functional areas", "label": "Model Governance / AI Risk", "keywords": "\"model governance\" OR \"AI risk\"", "max_pages": 2}
     ]
   },
   "ats": {
     "search_terms": ["credit risk", "risk model", "risk analytics", "model validation", "IFRS 9", "counterparty risk"],
+    "extra_terms": ["credit policy", "credit strategy", "portfolio analytics", "model governance", "AI risk governance", "impairment", "regulatory capital", "quantitative risk"],
+    "extra_terms_per_scan": 2,
     "workday_search_terms": ["credit risk", "risk analytics", "model risk"],
     "max_pages": 2,
     "workday_max_pages": 1,

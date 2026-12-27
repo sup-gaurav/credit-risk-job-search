@@ -52,6 +52,15 @@ def _day_bounds(date_text: str, seen: datetime):
     return dt + (latest - dt) / 2, dt, latest, "day"
 
 
+# Portals whose search takes a term, so a scan can add a few more. Workday is left out: it refuses most requests already.
+EXTRA_TERM_TYPES = frozenset({"oracle", "smartrecruiters", "eightfold", "phenom", "successfactors", "radancy", "avature"})
+
+
+def _terms(settings, usual):
+    """The adapter's usual search terms, or the extra ones when this is the second pass."""
+    return settings.get("only_terms") or usual
+
+
 def workday(http: Http, emp: dict, cfg: dict, terms: list[str], settings: dict, budget: Budget):
     host, site = cfg["host"], cfg["site"]
     tenant = host.split(".")[0]
@@ -171,7 +180,9 @@ def lever(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
 
 def smartrecruiters(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     rows, seen = [], set()
-    for term in terms[:3]:
+    for term in _terms(settings, terms[:3]):
+        if budget.spent:
+            return rows, "budget_exhausted"
         resp = http.get(f"https://api.smartrecruiters.com/v1/companies/{cfg['company']}/postings",
                         params={"country": "in", "q": term, "limit": 100})
         if resp.status_code != 200:
@@ -191,7 +202,7 @@ def smartrecruiters(http: Http, emp: dict, cfg: dict, terms, settings, budget: B
 def oracle(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     host, site = cfg["host"].rstrip("/"), cfg["site"]
     rows, seen = [], set()
-    for term in terms:
+    for term in _terms(settings, terms):
         if budget.spent:
             return rows, "budget_exhausted"
         finder = f'findReqs;siteNumber={site},facetsList=LOCATIONS;POSTING_DATES,limit=25,keyword="{term}",sortBy=POSTING_DATES_DESC'
@@ -248,7 +259,7 @@ def eightfold(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget)
     host = cfg["host"].strip().rstrip("/")
     domain = cfg["domain"].strip()
     rows, seen = [], set()
-    for term in ("credit risk", "risk"):
+    for term in _terms(settings, ("credit risk", "risk")):
         if budget.spent:
             return rows, "budget_exhausted"
         resp = http.get(
@@ -296,7 +307,7 @@ def phenom(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     base_locale = path.rsplit("/search-results", 1)[0]
     rows, seen = [], set()
     ddo_rx = re.compile(r"phApp\.ddo\s*=\s*(\{.*?\});\s*(?:phApp\.|</script>)", re.S)
-    for term in ("credit risk", "risk"):
+    for term in _terms(settings, ("credit risk", "risk")):
         if budget.spent:
             return rows, "budget_exhausted"
         resp = http.get(
@@ -347,7 +358,7 @@ def phenom(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
 def successfactors(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     host = cfg["host"].strip().rstrip("/")
     rows, seen = [], set()
-    for term in ("credit risk", "risk"):
+    for term in _terms(settings, ("credit risk", "risk")):
         if budget.spent:
             return rows, "budget_exhausted"
         resp = http.get(
@@ -483,7 +494,7 @@ def radancy(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     rows, seen = [], set()
     now = now_utc()
     headers = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/html"}
-    for term in ("credit risk", "risk"):
+    for term in _terms(settings, ("credit risk", "risk")):
         if budget.spent:
             return rows, "budget_exhausted"
         resp = http.get(
@@ -561,7 +572,9 @@ def avature(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     host = cfg["host"].strip().rstrip("/")
     path = cfg["path"].strip().rstrip("/")
     india_only = bool(cfg.get("india_only"))
-    search_terms = ("credit risk", "risk") if india_only else ("credit risk India", "risk India")
+    search_terms = _terms(settings, ("credit risk", "risk"))
+    if not india_only:
+        search_terms = [f"{term} India" for term in search_terms]
     rows, seen = [], set()
     for term in search_terms:
         if budget.spent:

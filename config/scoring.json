@@ -78,7 +78,7 @@
     "portfolio risk",
     "credit portfolio analytic",
     "risk model",
-    "impairment model",
+    "impairment",
     "loss forecast",
     "early warning"
    ],
@@ -101,7 +101,9 @@
     "decision scien",
     "risk decision",
     "counterparty credit",
-    "risk method"
+    "risk method",
+    "\\bai\\b.{0,12}\\brisk\\b.{0,12}govern",
+    "\\bai (model )?risk\\b"
    ],
    "cap": 100
   },
@@ -127,6 +129,7 @@
     "predictive model",
     "modell?ing",
     "credit research",
+    "\\bai governance\\b",
     "credit analyst",
     "fixed income",
     "\\brisk\\b"
@@ -403,8 +406,15 @@
    "id": "operations",
    "label": "Collections, recovery, underwriting or credit operations",
    "title": "collection|recover|underwrit|credit manager|credit officer|credit operations|credit ops|credit admin|relationship manager|\\bsales\\b|branch|loan officer|credit processing|credit appraisal|credit control|accounts receivable|customer service|call cent|back office|\\bkyc\\b|documentation|disbursement|credit monitoring officer|field",
-   "unless_title": "analytics|model|strateg|data scien|quant|scorecard|portfolio risk",
-   "kept_when": "Kept when the title also names analytics, modeling, strategy or portfolio risk."
+   "unless_title": "analytics|model|strateg|data scien|quant|scorecard|portfolio risk|credit polic",
+   "kept_when": "Kept when the title also names analytics, modeling, strategy, credit policy or portfolio risk."
+  },
+  {
+   "id": "other_impairment",
+   "label": "Impairment that is not credit loss",
+   "title": "(goodwill|asset|hearing|visual|vision|speech|cognitive|physical|sensory)\\W+impair",
+   "unless_title": "credit|ifrs|financial asset|loan|non.performing",
+   "kept_when": "Goodwill, tangible-asset and medical impairment. Kept when the title names credit, IFRS, loans or financial assets."
   },
   {
    "id": "non_india",
