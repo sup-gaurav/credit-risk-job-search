@@ -47,7 +47,7 @@ const S = {
   f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: true, onlyNew: false, second: false, excluded: false, q: ''},
   sort: {key: 'posted', dir: -1}, limit: 50,
   marks: store.get('marks', {}), markFps: store.get('mark_fps', {}), markAt: store.get('mark_at', {}), _sharedUrls: new Set(), checks: store.get('checks', {}),
-  tracker: store.get('tracker', {}), profile: store.get('profile', null), sync: store.get('sync', null),
+  tracker: store.get('tracker', {}), skipReasons: store.get('skip_reasons', {}), skipAsk: null, profile: store.get('profile', null), sync: store.get('sync', null),
   selected: new Set(),
   empF: {category: '', hiring: false},
 };
@@ -121,10 +121,10 @@ const jobIds = j => [j.id, ...(j.alt_ids || [])];
 const markedAt = j => jobIds(j).map(id => S.markAt[`id:${id}`]).filter(Boolean).sort().pop();
 function readTracking() {
   S.marks = store.get('marks', {}); S.markFps = store.get('mark_fps', {}); S.markAt = store.get('mark_at', {});
-  S.tracker = store.get('tracker', {}); S.profile = store.get('profile', null);
+  S.tracker = store.get('tracker', {}); S.skipReasons = store.get('skip_reasons', {}); S.profile = store.get('profile', null);
 }
 function saveTracking() {
-  store.set('marks', S.marks); store.set('mark_fps', S.markFps); store.set('mark_at', S.markAt); store.set('tracker', S.tracker);
+  store.set('marks', S.marks); store.set('mark_fps', S.markFps); store.set('mark_at', S.markAt); store.set('tracker', S.tracker); store.set('skip_reasons', S.skipReasons);
 }
 function syncMarkFps() {
   readTracking();
@@ -148,11 +148,27 @@ function syncMarkFps() {
   }
   if (changed) saveTracking();
 }
-function applyMarks(list, value) {
+/* Why roles were skipped: {role id: {reason, t}}. A removed skip leaves {off, t}, so another device learns that too. */
+const SKIP_REASONS = [['too_junior', 'Too junior'], ['too_senior', 'Too senior'], ['wrong_function', 'Wrong function'], ['location', 'Location'], ['pay', 'Pay'], ['already_applied', 'Already applied'], ['other', 'Other']];
+const REASON_DAYS = 30;
+function noteSkip(id, was, value, now) {
+  if (value === 'skip' && was !== 'skip') { S.skipReasons[id] = {reason: '', t: now}; return true; }
+  if (value !== 'skip' && S.skipReasons[id] && !S.skipReasons[id].off) S.skipReasons[id] = {off: true, t: now};
+  return false;
+}
+const reasonId = j => jobIds(j).find(id => S.skipReasons[id]) || j.id;
+function skipCounts() {
+  const out = {}, since = new Date(Date.now() - REASON_DAYS * 864e5).toISOString();
+  for (const r of Object.values(S.skipReasons)) if (!r.off && r.t >= since) out[r.reason || ''] = (out[r.reason || ''] || 0) + 1;
+  return out;
+}
+/* past: you applied before today, or outside this page, so no date is recorded. */
+function applyMarks(list, value, past = false) {
   if (!list.length) return;
-  const now = new Date().toISOString();
+  const now = new Date().toISOString(), skipped = [];
   for (const j of list) {
-    const fps = jobFps(j);
+    const fps = jobFps(j), was = getMark(j), rid = reasonId(j);
+    if (noteSkip(rid, was, value, now)) skipped.push(rid);
     if (value) S.marks[j.id] = value;
     else { delete S.marks[j.id]; for (const aid of j.alt_ids || []) delete S.marks[aid]; }
     for (const fp of fps) {
@@ -163,8 +179,9 @@ function applyMarks(list, value) {
     if (e && markOf(e.stage) !== value) { e.stage = value; e.t = now; }
     if (!e && (value === 'saved' || value === 'applied')) S.tracker[j.id] = {...snapshot(j), stage: value, t: now};
     const kept = entryFor(j);
-    if (value === 'applied' && kept && !kept.applied) kept.applied = now;
+    if (value === 'applied' && was !== 'applied' && !past && kept && !kept.applied) kept.applied = now;
   }
+  S.skipAsk = skipped.length ? {ids: skipped, title: skipped.length === 1 ? list.find(j => reasonId(j) === skipped[0]).title : ''} : null;
   saveTracking();
   scheduleSync();
 }
@@ -179,14 +196,16 @@ const tracked = () => Object.entries(S.tracker).filter(([, e]) => e.stage !== 's
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const isOpen = e => !['offer', 'rejected', 'withdrawn'].includes(e.stage);
 const isDue = e => !!e.followup && isOpen(e) && e.followup <= today();
-function setEntry(id, change) {
+function setEntry(id, change, past = false) {
   const j = S.jobs.find(x => x.id === id || (x.alt_ids || []).includes(id));
   const key = S.tracker[id] ? id : (j && entryId(j)) || id;
   if (!S.tracker[key] && !j) return;
+  const was = markOf(S.tracker[key]?.stage);
   if (change.stage !== undefined) {
     const mark = markOf(change.stage);
-    if (j && getMark(j) !== mark) applyMarks([j], mark);
+    if (j && getMark(j) !== mark) applyMarks([j], mark, past);
     else if (!j) {
+      S.skipAsk = noteSkip(key, was, mark, new Date().toISOString()) ? {ids: [key], title: S.tracker[key].title} : null;
       const fp = `id:${key}`;
       if (mark) { S.marks[key] = mark; S.markFps[fp] = mark; } else { delete S.marks[key]; delete S.markFps[fp]; }
       S.markAt[fp] = new Date().toISOString();
@@ -194,20 +213,42 @@ function setEntry(id, change) {
   }
   const entry = S.tracker[key] || {...snapshot(j), stage: ''};
   S.tracker[key] = Object.assign(entry, change, {t: new Date().toISOString()});
-  if (markOf(entry.stage) === 'applied' && !entry.applied) entry.applied = entry.t;
+  if (markOf(entry.stage) === 'applied' && was !== 'applied' && !past && !entry.applied) entry.applied = entry.t;
   saveTracking();
   scheduleSync();
+}
+
+/* One optional tap after a skip. It sits inside the role panel when that is open, because the panel blocks the page behind it. */
+function chooseReason(reason) {
+  const ask = S.skipAsk, now = new Date().toISOString();
+  if (!ask) return;
+  if (reason === 'already_applied') {
+    applyMarks(S.jobs.filter(j => ask.ids.includes(reasonId(j))), 'applied', true);
+    for (const id of ask.ids) if (S.tracker[id] && S.tracker[id].stage === 'skip') setEntry(id, {stage: 'applied'}, true);
+  }
+  for (const id of ask.ids) S.skipReasons[id] = {reason, t: now};
+  S.skipAsk = null;
+  saveTracking(); scheduleSync();
+}
+function renderSkipBar() {
+  let bar = $('#skip-bar');
+  if (!S.skipAsk) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'skip-bar'; bar.className = 'skip-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Reason for skipping'); }
+  const {ids, title} = S.skipAsk;
+  bar.innerHTML = `<span class="q">${title ? `Skipped “${esc(title.length > 48 ? title.slice(0, 47) + '…' : title)}”. Why?` : `Skipped ${ids.length} roles. Why?`} <span class="sub">Optional</span></span>
+    <div class="chips">${SKIP_REASONS.map(([k, l]) => `<button class="chip" data-reason="${k}" data-testid="reason-${k}">${l}</button>`).join('')}</div><button class="btn ghost icon sm" data-act="no-reason" data-testid="reason-none" aria-label="Close without a reason">${ico('x')}</button>`;
+  ($('#drawer').open ? $('#drawer') : document.body).appendChild(bar);
 }
 
 /* ---------------------------------------------------------------- private sync: one file in your own private repository */
 const SYNC_FILE = 'tracker.json';
 const later = (a, b) => (a || '') >= (b || '') ? a : b;
 const canon = v => Array.isArray(v) ? `[${v.map(canon).join()}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(v[k])).join()}}` : JSON.stringify(v ?? null);
-const localDoc = () => ({schema: 1, marks: S.marks, mark_fps: S.markFps, mark_at: S.markAt, tracker: S.tracker, profile: S.profile, checks: S.checks});
+const localDoc = () => ({schema: 1, marks: S.marks, mark_fps: S.markFps, mark_at: S.markAt, tracker: S.tracker, skip_reasons: S.skipReasons, profile: S.profile, checks: S.checks});
 /* The newer change wins, item by item, so edits made on two devices are both kept. */
 function mergeDocs(a, b) {
   const keys = (x, y) => new Set([...Object.keys(x || {}), ...Object.keys(y || {})]);
-  const out = {schema: 1, marks: {}, mark_fps: {}, mark_at: {}, tracker: {}, checks: {}};
+  const out = {schema: 1, marks: {}, mark_fps: {}, mark_at: {}, tracker: {}, skip_reasons: {}, checks: {}};
   const [fa, fb, ta, tb] = [a.mark_fps || {}, b.mark_fps || {}, a.mark_at || {}, b.mark_at || {}];
   for (const k of new Set([...keys(fa, fb), ...keys(ta, tb)])) {
     const at = later(ta[k], tb[k]);
@@ -219,9 +260,9 @@ function mergeDocs(a, b) {
     const v = out.mark_at[`id:${id}`] ? out.mark_fps[`id:${id}`] : a.marks?.[id] || b.marks?.[id];
     if (v) out.marks[id] = v;
   }
-  for (const id of keys(a.tracker, b.tracker)) {
-    const [x, y] = [a.tracker?.[id], b.tracker?.[id]];
-    out.tracker[id] = !y || (x && (x.t || '') >= (y.t || '')) ? x : y;
+  for (const part of ['tracker', 'skip_reasons']) for (const id of keys(a[part], b[part])) { // files saved before skip reasons existed have none
+    const [x, y] = [a[part]?.[id], b[part]?.[id]];
+    out[part][id] = !y || (x && (x.t || '') >= (y.t || '')) ? x : y;
   }
   for (const id of keys(a.checks, b.checks)) out.checks[id] = later(a.checks?.[id], b.checks?.[id]);
   out.profile = !b.profile || (a.profile && (a.profile.t || '') >= (b.profile.t || '')) ? a.profile || null : b.profile;
@@ -257,7 +298,7 @@ async function syncNow() {
       const merged = mergeDocs(localDoc(), remote || {});
       const changedHere = canon(merged) !== canon(localDoc());
       if (changedHere) {
-        S.marks = merged.marks; S.markFps = merged.mark_fps; S.markAt = merged.mark_at; S.tracker = merged.tracker; S.checks = merged.checks; S.profile = merged.profile;
+        S.marks = merged.marks; S.markFps = merged.mark_fps; S.markAt = merged.mark_at; S.tracker = merged.tracker; S.skipReasons = merged.skip_reasons; S.checks = merged.checks; S.profile = merged.profile;
         saveTracking(); store.set('checks', S.checks); store.set('profile', S.profile);
       }
       if (!remote || canon(merged) !== canon(remote)) {
@@ -566,8 +607,8 @@ const markSel = j => {
 
 /* Second look: a skipped role with its date and the two ways back. */
 const secondLookCell = j => {
-  const at = markedAt(j);
-  return `<div class="sub" data-testid="second-date-${esc(j.id)}">${at ? `Skipped ${esc(rel(at))}` : `First seen ${esc(fmtIST(j.first_seen))}`}</div><div class="links">
+  const at = markedAt(j), why = SKIP_REASONS.find(([k]) => k === S.skipReasons[reasonId(j)]?.reason);
+  return `${why ? `<span class="tag">${esc(why[1])}</span>` : ''}<div class="sub" data-testid="second-date-${esc(j.id)}">${at ? `Skipped ${esc(rel(at))}` : `First seen ${esc(fmtIST(j.first_seen))}`}</div><div class="links">
     <button class="btn sm" data-set-mark="" data-id="${esc(j.id)}" data-testid="button-reopen-${esc(j.id)}">Reopen</button>
     <button class="btn sm" data-set-mark="applied" data-id="${esc(j.id)}" data-testid="button-applied-${esc(j.id)}">I applied</button></div>`;
 };
@@ -727,7 +768,7 @@ function openDrawer(id) {
   const parts = [['Role fit', s.role, w.role, s.role_class], ['Skills match', s.skills, w.skills, s.title_only ? 'Estimated from title; description not read' : ''], ['Employer', s.employer, w.employer, e ? `${S.cfg.categories[e.category]} · ${S.cfg.tiers[e.tier]}` : 'Outside the target list'], ['Seniority', s.seniority, w.seniority, s.seniority_label], ['Location', s.location, w.location, j.city], ['Freshness', L.fresh, w.freshness, `${fmtAge(L.age, j.precision)}${j.applicants_text ? ', ' + j.applicants_text : ''}`]];
   const kw = [...(j.matched?.core || []), ...(j.matched?.techniques || []), ...(j.matched?.stack || [])];
   const d = $('#drawer');
-  d.innerHTML = `<div class="in" data-testid="drawer-role">
+  d.innerHTML = `<div class="in" data-testid="drawer-role" data-open-id="${esc(j.id)}">
     <div class="dhead">${scoreBox(j, L)}<div><h2>${esc(j.title)}</h2><div class="sub">${esc(j.company)}${j.company_raw ? ` (${esc(j.company_raw)})` : ''} · ${esc(j.location || j.city)}</div></div><button class="btn ghost icon x" data-act="close-drawer" data-testid="button-close-drawer" aria-label="Close">${ico('x')}</button></div>
     <div class="links">${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn primary', 'link-apply-drawer')}${j.sources.map(x => ext(x.url, esc(pname(x.platform)) + ' listing ' + ico('out'), 'btn')).join('')}</div>
     <div><h3 class="h3">Your tracking</h3>${trackFields(j.id, entryFor(j) || {stage: getMark(j)}, j.title)}</div>
@@ -748,6 +789,7 @@ function openDrawer(id) {
     ${j.excerpt ? `<div><h3 class="h3">Description excerpt</h3><p class="excerpt" style="margin-top:12px">${esc(j.excerpt)}${j.desc_chars > j.excerpt.length ? '…' : ''}</p></div>` : ''}
   </div>`;
   if (!d.open) d.showModal();
+  renderSkipBar();
 }
 
 /* ---------------------------------------------------------------- employers */
@@ -821,6 +863,7 @@ function viewTracker() {
   const list = tracked().sort(([, a], [, b]) => rank(a) - rank(b) || (a.followup || '9999').localeCompare(b.followup || '9999') || (b.t || '').localeCompare(a.t || ''));
   const count = Object.fromEntries(STAGES.map(([v]) => [v, list.filter(([, e]) => e.stage === v).length]));
   const label = Object.fromEntries(STAGES);
+  const skips = skipCounts(), skipTotal = Object.keys(skips).length;
   const p = S.profile || {}, have = new Set(p.skills || []);
   const card = ([id, e]) => {
     const j = S.jobs.find(x => x.id === id || (x.alt_ids || []).includes(id));
@@ -835,6 +878,7 @@ function viewTracker() {
     <div class="head"><h2 class="h2">Tracker</h2><span class="sub${S.syncError ? ' bad' : ''}" id="sync-state" data-testid="sync-state">${esc(syncText())}</span></div>
     ${list.length ? `<p class="sub">${STAGES.filter(([v]) => count[v]).map(([v]) => `${count[v]} ${label[v].toLowerCase()}`).join(' · ')}</p><ol class="tracks">${list.map(card).join('')}</ol>`
       : `<div class="panel empty" data-testid="empty-tracker"><h3>Nothing tracked yet</h3><p>Mark a role Saved or Applied, or add a note to it, and it appears here.</p></div>`}
+    <div class="panel pad" data-testid="panel-skip-reasons"><h3 class="h3">Skips in the last ${REASON_DAYS} days</h3>${skipTotal ? `<div class="tags" style="margin-top:12px">${[...SKIP_REASONS, ['', 'No reason given']].filter(([k]) => skips[k]).sort(([a], [b]) => skips[b] - skips[a]).map(([k, l]) => `<span class="tag" data-testid="skips-${k || 'none'}">${l} <b>${skips[k]}</b></span>`).join('')}</div>` : '<p class="sub" style="margin-top:8px">None recorded yet. After you skip a role you can tap a reason, and the totals appear here.</p>'}</div>
     <details class="fold" data-testid="fold-profile"${hasProfile() ? '' : ' open'}><summary>Your profile <span>${hasProfile() ? `${p.years ? p.years + ' years, ' : ''}${have.size} skills` : 'not set: roles are ranked by score only'}</span></summary><div class="fold-in">
       <p class="sub">Used to show gaps and adjust the ranking on this page. It never hides a role, and it is kept only in this browser${S.sync ? ' and your private repository' : ''}.</p>
       <label class="field">Years of relevant experience<input type="number" id="pf-years" min="0" max="45" step="1" value="${esc(p.years || '')}" data-testid="input-years"></label>
@@ -843,7 +887,7 @@ function viewTracker() {
       <fieldset class="skills"><legend>Skills you have</legend>${Object.keys(skillTerms()).map(t => `<label class="check"><input type="checkbox" data-skill="${esc(t)}"${have.has(t) ? ' checked' : ''}>${esc(t)}</label>`).join('')}</fieldset>
       <div class="row"><button class="btn primary" data-act="save-profile" data-testid="button-save-profile">Save profile</button>${hasProfile() ? '<button class="btn" data-act="clear-profile">Remove profile</button>' : ''}</div></div></details>
     <details class="fold" data-testid="fold-sync"${S.syncError ? ' open' : ''}><summary>Sync between devices <span>${S.sync ? esc(S.sync.repo) : 'off'}</span></summary><div class="fold-in">
-      ${S.sync ? `<p class="sub">Marks, stages, follow-ups, notes and your profile are kept in ${esc(SYNC_FILE)} in ${esc(S.sync.repo)}. When two devices change the same role, the later change is kept.</p>
+      ${S.sync ? `<p class="sub">Marks, stages, follow-ups, notes, skip reasons and your profile are kept in ${esc(SYNC_FILE)} in ${esc(S.sync.repo)}. When two devices change the same role, the later change is kept.</p>
         <div class="row"><button class="btn" data-act="sync-now" data-testid="button-sync-now">Sync now</button><button class="btn" data-act="sync-off" data-testid="button-sync-off">Disconnect this browser</button></div>`
       : `<ol class="sub"><li>${ext('https://github.com/new?name=job-tracker&visibility=private', 'Create a private repository')}, for example job-tracker.</li><li>${ext('https://github.com/settings/personal-access-tokens/new', 'Create a fine-grained token')} limited to that repository, with Contents: Read and write.</li><li>Enter both here, then repeat this step on your other device.</li></ol>
         <label class="field">Private repository<input type="text" id="sy-repo" placeholder="${esc(meta('crjs-owner') || 'owner')}/job-tracker" autocomplete="off" autocapitalize="none" spellcheck="false" data-testid="input-sync-repo"></label>
@@ -928,9 +972,10 @@ function viewLogic() {
     <h3>Refresh</h3>
     <ul><li>The schedule and the Refresh button start the same GitHub Actions workflow. Nothing runs on a paid service.</li><li>GitHub may start scheduled runs late at busy times.</li></ul>
     <h3>Tracking and fit</h3>
-    <ul><li>Marks, stages, notes and your profile stay in this browser, or in your own private repository if you connect one on the Tracker tab. They are never written to the public repository.</li>
+    <ul><li>Marks, stages, notes, skip reasons and your profile stay in this browser, or in your own private repository if you connect one on the Tracker tab. They are never written to the public repository.</li>
       <li>Skip and Applied follow a role through reposts and new links. A mark matched only by employer and title stops counting for roles first posted more than ${REPOST_DAYS} days after you made it, and never covers a new requisition.</li>
       <li><b>Second look</b> on the Shortlist brings back skipped roles that are still open, were first seen in the last ${SECOND_LOOK_DAYS} days and score ${STRONG_SCORE}+ today.</li>
+      <li>After a skip you can tap a reason. “Already applied” saves the role as Applied without a date, so it does not count as an application made today. The Tracker tab shows ${REASON_DAYS}-day totals.</li>
       <li>Years and skills are read from the wording of each description. With a profile, the top 10 and the score sort move a role up or down by up to 5 points for skills, and down by up to 10 for experience. The score and tier shown do not change.</li></ul>
     <h3>Limits</h3>
     <ul><li>Sources are read logged-out. LinkedIn may rate limit; missing queries show as gaps under Coverage.</li><li>Scores are rule-based points, not a résumé match. Read the posting before applying.</li><li>${esc(sc.note)}</li></ul>
@@ -1011,12 +1056,13 @@ function render(keepFocus) {
   const focusId = keepFocus && document.activeElement?.id, pos = focusId === 'q' ? document.activeElement.selectionStart : null;
   main.innerHTML = ({shortlist: viewShortlist, tracker: viewTracker, employers: viewEmployers, launcher: viewLauncher, coverage: viewCoverage, logic: viewLogic}[S.tab])();
   if (S.tab === 'shortlist') syncSelection();
+  renderSkipBar();
   if (focusId === 'q') { const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
 }
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); $('#btn-theme').innerHTML = ico(t === 'dark' ? 'sun' : 'moon'); }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-save],[data-quick-skip],[data-set-mark],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
+  const t = e.target.closest('[data-tab],[data-act],[data-bulk-mark],[data-quick-save],[data-quick-skip],[data-set-mark],[data-reason],[data-open],[data-window],[data-band],[data-sort],[data-ecat],[data-check],[data-goto],#btn-refresh,#btn-theme');
   if (!t) return;
   if (e.target.closest('a[href]') && !t.dataset.goto) return;
   if (e.target.closest('select,input,label,textarea')) return;
@@ -1039,6 +1085,14 @@ document.addEventListener('click', async e => {
     toast(`Skipped "${j.title}".`);
     return;
   }
+  if (d.reason) {
+    const n = S.skipAsk?.ids.length, inDrawer = $('#drawer').open && $('#drawer [data-open-id]')?.dataset.openId;
+    chooseReason(d.reason);
+    render();
+    if (inDrawer) openDrawer(inDrawer);
+    toast(d.reason === 'already_applied' ? `${n > 1 ? n + ' roles' : 'Role'} saved as Applied.` : 'Reason saved.');
+    return;
+  }
   if (d.setMark != null) {
     const j = S.jobs.find(x => x.id === d.id);
     if (!j) return;
@@ -1049,7 +1103,7 @@ document.addEventListener('click', async e => {
   }
   if (t.id === 'btn-refresh') return openRefresh();
   if (t.id === 'btn-theme') return setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  if (d.tab) { S.tab = d.tab; render(); window.scrollTo(0, 0); return; }
+  if (d.tab) { S.tab = d.tab; S.skipAsk = null; render(); window.scrollTo(0, 0); return; }
   if (d.goto) { e.preventDefault(); $('#drawer').open && $('#drawer').close(); S.tab = d.goto; render(); window.scrollTo(0, 0); return; }
   if (d.open) return openDrawer(d.open);
   if (d.window != null) { S.f.window = +d.window; S.limit = 50; return render(); }
@@ -1059,6 +1113,7 @@ document.addEventListener('click', async e => {
   if (d.check) { S.checks[d.check] = new Date().toISOString(); store.set('checks', S.checks); scheduleSync(); return render(); }
   switch (d.act) {
     case 'refresh': return openRefresh();
+    case 'no-reason': S.skipAsk = null; return renderSkipBar();
     case 'more': S.limit += 50; return render();
     case 'clear-selection': S.selected.clear(); return syncSelection();
     case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: false, onlyNew: false, second: false, excluded: false, q: ''}; return render();
@@ -1114,7 +1169,7 @@ document.addEventListener('change', e => {
   }
 });
 window.addEventListener('storage', e => { // another tab of this browser changed something
-  if (!['crjs.marks', 'crjs.mark_fps', 'crjs.mark_at', 'crjs.tracker', 'crjs.profile'].includes(e.key)) return;
+  if (!['crjs.marks', 'crjs.mark_fps', 'crjs.mark_at', 'crjs.tracker', 'crjs.skip_reasons', 'crjs.profile'].includes(e.key)) return;
   readTracking();
   if (!isTyping()) render();
 });
@@ -1122,7 +1177,7 @@ document.addEventListener('input', e => { if (e.target.id === 'q') { S.f.q = e.t
   else if (e.target.dataset.notes != null) { const el = e.target; clearTimeout(S._notes); S._notes = setTimeout(() => setEntry(el.dataset.notes, {notes: el.value.slice(0, 5000)}), 500); } });
 document.addEventListener('keydown', e => { const r = e.target.closest?.('tr[data-open]'); if (r && e.target === r && e.key === 'Enter') openDrawer(r.dataset.open); });
 for (const id of ['drawer', 'modal']) $('#' + id).addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$('#drawer').addEventListener('close', () => { if (S.stale) { S.stale = false; render(); } });
+$('#drawer').addEventListener('close', () => { renderSkipBar(); if (S.stale) { S.stale = false; render(); } });
 $('#skip-link').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
 
 document.querySelectorAll('[data-ico]').forEach(n => { n.innerHTML = ico(n.dataset.ico); });

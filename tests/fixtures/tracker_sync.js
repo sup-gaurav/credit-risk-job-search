@@ -143,7 +143,39 @@ const job = (id, title, extra = {}) => ({id, role_key: `bank|${title.toLowerCase
     const applied = await G.evaluate(() => JSON.parse(localStorage.getItem('crjs.tracker')).g2);
     assert(applied.stage === 'applied' && applied.applied, 'I applied saves the role as applied, with today as the date');
 
-    for (const p of [A, B, F, G]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
+    // Skip reasons: recorded, counted, and carried between two devices, starting from a file saved before they existed
+    const old2 = {schema: 1, marks: {h9: 'skip'}, mark_fps: {'id:h9': 'skip'}, mark_at: {'id:h9': ago(20)}, tracker: {h8: {title: 'Kept', company: 'Bank', stage: 'saved', notes: 'earlier note', t: ago(20)}}, checks: {}, profile: null};
+    file.text = JSON.stringify(old2); file.sha = 'old';
+    const list = ['h1', 'h2', 'h3', 'h4', 'h5', 'h9'].map((id, i) => job(id, `VP Role ${i}`));
+    const reasons = p => p.evaluate(() => JSON.parse(localStorage.getItem('crjs.skip_reasons')));
+    const syncTab = async p => { await p.click('[data-testid="tab-tracker"]'); await p.waitForTimeout(300); await p.evaluate(() => { document.querySelector('#toast').textContent = ''; }); await p.click('[data-testid="fold-sync"] > summary'); await p.click('[data-testid="button-sync-now"]'); await p.waitForFunction(() => document.querySelector('#toast').textContent === 'Synced.'); await p.waitForTimeout(100); };
+    const C = await device(list), D = await device(list);
+    await connect(C); await synced(C); await connect(D); await synced(D);
+    assert(JSON.parse(file.text).tracker.h8.notes === 'earlier note' && JSON.parse(file.text).marks.h9 === 'skip', 'a sync file without skip reasons still loads and keeps its notes and marks');
+    await C.click('[data-testid="tab-shortlist"]'); await D.click('[data-testid="tab-shortlist"]');
+    await C.locator('[data-testid="select-mark-h1"]').selectOption('skip'); await C.click('[data-testid="reason-too_junior"]');
+    assert(!await C.locator('#skip-bar').count() && (await reasons(C)).h1.reason === 'too_junior', 'one tap records the reason');
+    await D.locator('[data-testid="select-mark-h2"]').selectOption('skip'); await D.click('[data-testid="reason-pay"]');
+    await D.locator('[data-testid="row-role-h3"] .role').click(); await D.locator('#drawer [data-testid="select-stage-h3"]').selectOption('skip');
+    await D.click('#drawer [data-testid="reason-already_applied"]');
+    const h3 = await D.evaluate(() => [JSON.parse(localStorage.getItem('crjs.marks')).h3, JSON.parse(localStorage.getItem('crjs.tracker')).h3]);
+    assert(h3[0] === 'applied' && h3[1].stage === 'applied' && !h3[1].applied, 'Already applied saves as Applied, without claiming it was today: ' + JSON.stringify(h3));
+    await D.keyboard.press('Escape');
+    await C.locator('[data-testid="select-job-h4"]').check(); await C.locator('[data-testid="select-job-h5"]').check(); await C.click('[data-testid="bulk-skip"]');
+    assert(/Skipped 2 roles/.test(await C.locator('#skip-bar').innerText()), 'a bulk skip asks once'); await C.click('[data-testid="reason-location"]');
+    await syncTab(C); await syncTab(D); await syncTab(C);
+    const [rc, rd] = [await reasons(C), await reasons(D)];
+    const want = {h1: 'too_junior', h2: 'pay', h3: 'already_applied', h4: 'location', h5: 'location'};
+    for (const [id, why] of Object.entries(want)) assert(rc[id]?.reason === why && rd[id]?.reason === why && JSON.parse(file.text).skip_reasons[id].reason === why, `reason for ${id} is on both devices and in the file`);
+    assert(await C.locator('[data-testid="skips-location"]').innerText() === 'Location\n2' && await D.locator('[data-testid="skips-too_junior"]').innerText() === 'Too junior\n1', 'the 30-day count matches on both devices');
+    await C.click('[data-testid="tab-shortlist"]'); await C.click('[data-testid="toggle-second-look"]'); await C.click('[data-testid="button-reopen-h1"]');
+    await syncTab(C); await syncTab(D);
+    assert(!await D.locator('[data-testid="skips-too_junior"]').count(), 'reopening a role removes its reason on the other device too');
+    await D.evaluate(at => { const r = JSON.parse(localStorage.getItem('crjs.skip_reasons')); r.h2.t = at; localStorage.setItem('crjs.skip_reasons', JSON.stringify(r)); }, ago(31 * DAY));
+    await D.evaluate(() => localStorage.removeItem('crjs.sync')); await D.open(); await D.click('[data-testid="tab-tracker"]');
+    assert(!await D.locator('[data-testid="skips-pay"]').count(), 'skips older than 30 days are not counted');
+
+    for (const p of [A, B, C, D, F, G]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
     console.log(`PASS: ${count} tracker, sync and fit assertions`);
   } catch (e) { console.log('FAIL:', e.message); process.exitCode = 1; }
   await browser.close();
