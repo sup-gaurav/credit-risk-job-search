@@ -187,7 +187,24 @@ const job = (id, title, extra = {}) => ({id, role_key: `bank|${title.toLowerCase
     assert(/when counting began/.test(text), 'the first week says when counting began');
     alertFeed = {...alertFeed, naukri_7d: 5}; assert((await naukri(F)).join() === '0,', '5 in a week is enough');
 
-    for (const p of [A, B, C, D, F, G]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
+    // Daily target
+    const strong = (id, base, extra) => job(id, `VP Target ${id}`, {score: {base, cap: 100}, ...extra});
+    const istMidnight = Date.parse(new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata'}).format(new Date()) + 'T00:00:00+05:30');
+    const entry = at => ({title: 'x', company: 'Bank', stage: 'applied', applied: new Date(at).toISOString(), t: ago(1)});
+    const H = await device([strong('t1', 76), strong('t2', 84), strong('t3', 80), strong('t4', 82), strong('t5', 78), strong('t6', 70), strong('t7', 90, {reposted: true}), strong('t8', 40)],
+      {tracker: {done1: entry(istMidnight + 1000), done2: entry(istMidnight - 1000), done3: {...entry(istMidnight + 1000), stage: ''}}});
+    const daily = () => H.locator('[data-testid="panel-daily"] li .t').evaluateAll(r => r.map(x => x.dataset.open).join());
+    const target = () => H.locator('[data-testid="text-applied-today"]').innerText();
+    assert(await target() === 'Applied today: 1 of 5', 'only applications since midnight IST count: ' + await target());
+    assert(await daily() === 't2,t4,t3,t5,t1', 'the best five unmarked roles, best first, without reposts: ' + await daily());
+    await H.click('[data-testid="daily-applied-t2"]');
+    assert(await target() === 'Applied today: 2 of 5' && (await daily()).startsWith('t4,t3,t5,t1'), 'I applied counts today and the list moves on');
+    await H.click('[data-testid="daily-skip-t4"]'); await H.click('[data-testid="reason-already_applied"]');
+    assert(await target() === 'Applied today: 2 of 5', 'Already applied does not count towards today');
+    await H.click('[data-testid="daily-skip-t3"]'); await H.click('[data-testid="daily-skip-t5"]');
+    assert(await daily() === 't1,t6' && /Only 2 unmarked roles score 75\+/.test(await H.locator('[data-testid="text-daily-short"]').innerText()), 'a short list says so and is not padded: ' + await daily());
+
+    for (const p of [A, B, C, D, F, G, H]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
     console.log(`PASS: ${count} tracker, sync and fit assertions`);
   } catch (e) { console.log('FAIL:', e.message); process.exitCode = 1; }
   await browser.close();

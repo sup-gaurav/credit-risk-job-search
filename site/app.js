@@ -642,6 +642,25 @@ function bulkMark(value) {
   toast(`${list.length} job${list.length === 1 ? '' : 's'} marked ${value === 'skip' ? 'Skip' : value === 'applied' ? 'Applied' : value === 'saved' ? 'Saved' : 'New'}.`);
 }
 
+/* Daily target: what you applied to today (IST) and the best unmarked roles, whatever the filters below say. */
+const DAILY_TARGET = 5;
+const istDay = d => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata'}).format(new Date(d));
+const appliedToday = () => Object.values(S.tracker).filter(e => e.applied && markOf(e.stage) === 'applied' && istDay(e.applied) === istDay(Date.now())).length;
+function bestUnmarked() {
+  const seen = new Set();
+  return shortlistBase().filter(({j, L}) => !L.excluded && L.total >= STRONG_SCORE && isIndia(j) && !j.reposted && !getMark(j))
+    .sort((a, b) => b.L.rank - a.L.rank || (a.L.age ?? 1e9) - (b.L.age ?? 1e9))
+    .filter(({j}) => { const k = j.role_key || j.id; return !seen.has(k) && seen.add(k); }).slice(0, DAILY_TARGET);
+}
+function dailyPanel() {
+  const n = appliedToday(), best = bestUnmarked();
+  return `<div class="panel daily" data-testid="panel-daily">
+    <div class="head"><h2 class="h2" data-testid="text-applied-today">Applied today: ${n} of ${DAILY_TARGET}</h2><span class="sub">${n >= DAILY_TARGET ? 'Target reached. ' : ''}The best unmarked roles scoring ${STRONG_SCORE}+, reposts left out</span></div>
+    ${best.length ? `<ol>${best.map(({j, L}) => `<li data-testid="daily-${esc(j.id)}">${scoreBox(j, L)}<div><button class="t" data-open="${esc(j.id)}">${esc(j.title)}</button><div class="sub">${esc(j.company)} · ${esc(j.city)} · ${esc(fmtAge(L.age, j.precision))}</div></div>
+      <div class="links">${ext(applyUrl(j), 'Apply ' + ico('out'), 'btn sm primary')}<button class="btn sm" data-set-mark="applied" data-id="${esc(j.id)}" data-testid="daily-applied-${esc(j.id)}">I applied</button><button class="btn sm" data-quick-skip="${esc(j.id)}" data-testid="daily-skip-${esc(j.id)}">Skip</button></div></li>`).join('')}</ol>` : ''}
+    ${best.length < DAILY_TARGET ? `<p class="sub" data-testid="text-daily-short">${best.length ? `Only ${best.length} unmarked role${best.length === 1 ? ' scores' : 's score'} ${STRONG_SCORE}+ right now.` : `No unmarked role scores ${STRONG_SCORE}+ right now.`} Weaker roles are not added to fill the list.</p>` : ''}</div>`;
+}
+
 function viewShortlist() {
   const st = S.status, sc = S.cfg.scoring, w = sc.windows;
   if (st.state === 'never_run') {
@@ -687,6 +706,7 @@ function viewShortlist() {
   return `<section class="view">
   <div class="kpis">${kpis.map(([c, v, l, d], i) => `<div class="kpi ${c}" data-testid="kpi-${i}"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div><div class="d">${esc(d)}</div></div>`).join('')}</div>
   ${notes.join('')}
+  ${dailyPanel()}
   <div class="head"><h2 class="h2">Top ${top.length || 10} to apply</h2><span class="sub">${f.window ? `Last ${f.window >= 168 ? '7 days' : f.window + 'h'}` : 'All dates'}, ${hasProfile() ? 'new first, then score adjusted for your fit' : 'ranked by score then freshness · <a href="#main" data-goto="tracker">Set your profile to see your fit</a>'}</span></div>
   ${top.length ? `<ol class="top10">${top.map(({j, L}, i) => {
       const {positive, gaps} = skillLists(j, L);
@@ -991,6 +1011,7 @@ function viewLogic() {
       <li>Skip and Applied follow a role through reposts and new links. A mark matched only by employer and title stops counting for roles first posted more than ${REPOST_DAYS} days after you made it, and never covers a new requisition.</li>
       <li><b>Second look</b> on the Shortlist brings back skipped roles that are still open, were first seen in the last ${SECOND_LOOK_DAYS} days and score ${STRONG_SCORE}+ today.</li>
       <li>After a skip you can tap a reason. “Already applied” saves the role as Applied without a date, so it does not count as an application made today. The Tracker tab shows ${REASON_DAYS}-day totals.</li>
+      <li><b>Applied today</b> counts the roles you marked Applied since midnight IST, towards ${DAILY_TARGET}. The list below it holds up to ${DAILY_TARGET} unmarked roles in India scoring ${STRONG_SCORE}+, without reposts, ordered by score and fit. It stays short when fewer qualify.</li>
       <li>Years and skills are read from the wording of each description. With a profile, the top 10 and the score sort move a role up or down by up to 5 points for skills, and down by up to 10 for experience. The score and tier shown do not change.</li></ul>
     <h3>Limits</h3>
     <ul><li>Sources are read logged-out. LinkedIn may rate limit; missing queries show as gaps under Coverage.</li><li>Scores are rule-based points, not a résumé match. Read the posting before applying.</li><li>${esc(sc.note)}</li></ul>
@@ -1113,7 +1134,7 @@ document.addEventListener('click', async e => {
     if (!j) return;
     applyMarks([j], d.setMark);
     render();
-    toast(d.setMark ? `Marked "${j.title}" as Applied.` : `Reopened "${j.title}".`);
+    toast(d.setMark ? `Marked "${j.title}" as Applied. ${appliedToday()} of ${DAILY_TARGET} today.` : `Reopened "${j.title}".`);
     return;
   }
   if (t.id === 'btn-refresh') return openRefresh();
