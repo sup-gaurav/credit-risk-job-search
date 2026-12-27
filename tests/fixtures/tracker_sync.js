@@ -127,7 +127,23 @@ const job = (id, title, extra = {}) => ({id, role_key: `bank|${title.toLowerCase
     assert(await F.locator('[data-testid="row-role-f1"]', {hasText: '2 gaps'}).count() === 1, 'gaps are shown');
     await F.locator('[data-testid="row-role-f1"] .role').click();
     assert(/18–22 yrs[\s\S]*you have 10/.test(await F.locator('[data-testid="panel-asks"]').innerText()), 'the panel compares experience');
-    for (const p of [A, B, F]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
+    // Second look
+    const twin = {role_key: 'bank|vp twin'};
+    const G = await device([job('g1', 'VP Undated'), job('g2', 'VP Dated', {posted_at: ago(9 * DAY), reposted: true}), job('g3', 'VP Long ago', {first_seen: ago(15 * DAY)}),
+      job('g4', 'VP Weak', {score: {base: 60, cap: 100}}), job('g5', 'VP Closed', {closed: true}), job('g6', 'VP Unmarked'), job('g7', 'VP Twin', twin), job('g8', 'VP Twin', twin)],
+    {marks: {g1: 'skip', g2: 'skip', g3: 'skip', g4: 'skip', g5: 'skip', g7: 'skip', g8: 'skip'}, mark_fps: {'id:g2': 'skip', 'id:g7': 'skip', 'id:g8': 'skip'}, mark_at: {'id:g2': ago(50), 'id:g7': ago(5), 'id:g8': ago(5)}});
+    await G.click('[data-testid="toggle-second-look"]');
+    const ids = () => G.locator('[data-testid^="row-role-"]').evaluateAll(r => r.map(x => x.dataset.open).sort().join());
+    assert(await ids() === 'g1,g2,g7,g8', 'only strong, open, recent skips get a second look: ' + await ids());
+    assert(/^First seen/.test(await G.locator('[data-testid="second-date-g1"]').innerText()) && /^Skipped 2d ago/.test(await G.locator('[data-testid="second-date-g2"]').innerText()), 'the skip date is shown, or first seen when there is none');
+    await G.click('[data-testid="button-reopen-g1"]'); await G.click('[data-testid="button-reopen-g7"]'); await G.click('[data-testid="button-applied-g2"]');
+    assert(await ids() === 'g8', 'handled roles leave the list: ' + await ids());
+    await G.open();
+    assert(await row(G, 'g1') && await row(G, 'g7') && !await row(G, 'g8'), 'reopened roles stay open after a reload, even beside a skipped role with the same title');
+    const applied = await G.evaluate(() => JSON.parse(localStorage.getItem('crjs.tracker')).g2);
+    assert(applied.stage === 'applied' && applied.applied, 'I applied saves the role as applied, with today as the date');
+
+    for (const p of [A, B, F, G]) assert(!p.errors.length, 'page errors: ' + p.errors.join('; '));
     console.log(`PASS: ${count} tracker, sync and fit assertions`);
   } catch (e) { console.log('FAIL:', e.message); process.exitCode = 1; }
   await browser.close();
