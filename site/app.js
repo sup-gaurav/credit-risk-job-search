@@ -341,7 +341,7 @@ function live(j) {
 const bandCls = b => b === 'Tier 1' ? 't1' : b === 'Tier 2' ? 't2' : b === 'Tier 3' ? 't3' : 'x';
 const scoreBox = (j, L) => `<span class="score ${bandCls(L.band)}" title="${esc(L.band || 'Filtered out')}">${L.total}<small>${L.band ? L.band.replace('Tier ', 'T') : 'OUT'}</small></span>`;
 const applyUrl = j => safeUrl(j.apply_url) || safeUrl((j.sources.find(s => s.platform === 'linkedin') || j.sources[0] || {}).url);
-const PLATFORM = {linkedin: 'LinkedIn', naukri: 'Naukri', workday: 'Workday', greenhouse: 'Greenhouse', lever: 'Lever', smartrecruiters: 'SmartRecruiters', oracle: 'Oracle HCM', ashby: 'Ashby', eightfold: 'Eightfold', phenom: 'Phenom', successfactors: 'SuccessFactors', goldman: 'Goldman Careers', career_portal: 'Career Portal'};
+const PLATFORM = {linkedin: 'LinkedIn', naukri: 'Naukri', workday: 'Workday', greenhouse: 'Greenhouse', lever: 'Lever', smartrecruiters: 'SmartRecruiters', oracle: 'Oracle HCM', ashby: 'Ashby', eightfold: 'Eightfold', phenom: 'Phenom', radancy: 'Radancy', avature: 'Avature', successfactors: 'SuccessFactors', goldman: 'Goldman Careers', career_portal: 'Career Portal'};
 const pname = p => PLATFORM[p] || p;
 const exLabel = id => id === 'irrelevant' ? 'Not relevant' : ((S.cfg.scoring.exclusions.find(x => x.id === id) || {}).label || id);
 const emp = id => S.cfg.employers.find(e => e.id === id);
@@ -885,7 +885,7 @@ function viewLogic() {
       <li><b>Descriptions.</b> The most promising unread roles get their description, applicant count and apply link read before anything else is searched.</li>
       <li><b>LinkedIn company scans.</b> One search per employer, restricted with LinkedIn’s company filter, for any of ${se.linkedin.company_terms.map(t => `“${esc(t)}”`).join(', ')}, up to ${se.linkedin.max_pages_company} pages. The employer waiting longest goes first. An employer whose company id is not known yet is listed as a gap, not searched by name.</li>
       <li><b>Job alert emails.</b> Roles from your own LinkedIn and Naukri alerts, when connected. Naukri’s search itself needs an interactive check, so it also opens from the Search launcher.</li>
-      <li><b>Career portals.</b> Public job feeds on Workday, Oracle, Eightfold, Phenom, SuccessFactors, Greenhouse, Lever, SmartRecruiters and Ashby for employers that expose one, searched for ${se.ats.search_terms.map(t => `“${esc(t)}”`).join(', ')}.</li>
+      <li><b>Career portals.</b> Public job feeds on Workday, Oracle, Eightfold, Phenom, Radancy, Avature, SuccessFactors, Greenhouse, Lever, SmartRecruiters and Ashby for employers that expose one, searched for ${se.ats.search_terms.map(t => `“${esc(t)}”`).join(', ')}.</li>
       <li><b>Matching.</b> Listings merge on employer, normalised title and city. A new requisition on the same portal, posted more than 72 hours from the earlier one, is a separate vacancy with its own adverts and posting date. LinkedIn is the source of truth for posting time.</li>
       <li><b>Scoring and digest.</b> Every role is scored, the top 10 are written to a digest and the dashboard is republished.</li>
     </ol>

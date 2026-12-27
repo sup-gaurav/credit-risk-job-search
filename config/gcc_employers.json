@@ -167,12 +167,10 @@
         "Barclays Bank",
         "Barclays Global Service Centre"
       ],
-      "careers_url": "https://search.jobs.barclays/india",
+      "careers_url": "https://search.jobs.barclays/",
       "ats": {
-        "type": "workday",
-        "host": "barclays.wd3.myworkdayjobs.com",
-        "site": "External_Career_Site_Barclays",
-        "india_only": false,
+        "type": "radancy",
+        "host": "search.jobs.barclays",
         "verified": true
       },
       "conditional": false,
@@ -442,12 +440,11 @@
         "US Bancorp",
         "U.S. Bancorp"
       ],
-      "careers_url": "https://careers.usbank.com/",
+      "careers_url": "https://careers.usbank.com/global/en/search-results",
       "ats": {
-        "type": "workday",
-        "host": "usbank.wd1.myworkdayjobs.com",
-        "site": "US_Bank_Careers",
-        "india_only": false,
+        "type": "phenom",
+        "host": "careers.usbank.com",
+        "path": "/global/en/search-results",
         "verified": true
       },
       "conditional": false,
@@ -491,12 +488,10 @@
       "aliases": [
         "Capital One"
       ],
-      "careers_url": "https://www.capitalonecareers.com/",
+      "careers_url": "https://www.capitalonecareers.com/search-jobs",
       "ats": {
-        "type": "workday",
-        "host": "capitalone.wd12.myworkdayjobs.com",
-        "site": "Capital_One",
-        "india_only": false,
+        "type": "radancy",
+        "host": "www.capitalonecareers.com",
         "verified": true
       },
       "conditional": false,
@@ -781,12 +776,11 @@
         "NAB India",
         "NAB Innovation Centre India"
       ],
-      "careers_url": "https://www.nab.com.au/about-us/careers",
+      "careers_url": "https://nab.eightfold.ai/careers",
       "ats": {
-        "type": "workday",
-        "host": "nab.wd3.myworkdayjobs.com",
-        "site": "nab_careers",
-        "india_only": false,
+        "type": "eightfold",
+        "host": "nab.eightfold.ai",
+        "domain": "nab.com.au",
         "verified": true
       },
       "conditional": false,
@@ -1105,8 +1099,14 @@
         "Deloitte USI",
         "Deloitte Touche Tohmatsu"
       ],
-      "careers_url": "https://usijobs.deloitte.com/en_US/careersUSI",
-      "ats": null,
+      "careers_url": "https://usijobs.deloitte.com/en_US/careersUSI/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "usijobs.deloitte.com",
+        "path": "/en_US/careersUSI/SearchJobs",
+        "india_only": true,
+        "verified": true
+      },
       "conditional": false,
       "points": null,
       "note": ""
@@ -2944,8 +2944,12 @@
         "Moody's Corporation",
         "Moodys"
       ],
-      "careers_url": "https://careers.moodys.com/en/location/india-jobs/49841/1269750/2",
-      "ats": null,
+      "careers_url": "https://careers.moodys.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.moodys.com",
+        "verified": true
+      },
       "conditional": false,
       "points": null,
       "note": ""
@@ -6921,11 +6925,10 @@
         "Unilever",
         "Hindustan Unilever"
       ],
-      "careers_url": "https://unilever.wd3.myworkdayjobs.com/Unilever_Experienced_Professionals",
+      "careers_url": "https://careers.unilever.com/search-jobs",
       "ats": {
-        "type": "workday",
-        "host": "unilever.wd3.myworkdayjobs.com",
-        "site": "Unilever_Experienced_Professionals",
+        "type": "radancy",
+        "host": "careers.unilever.com",
         "verified": true
       },
       "conditional": false,
@@ -6945,11 +6948,11 @@
         "Procter & Gamble",
         "P&G"
       ],
-      "careers_url": "https://pg.wd5.myworkdayjobs.com/1000",
+      "careers_url": "https://www.pgcareers.com/in/en/search-results",
       "ats": {
-        "type": "workday",
-        "host": "pg.wd5.myworkdayjobs.com",
-        "site": "1000",
+        "type": "phenom",
+        "host": "www.pgcareers.com",
+        "path": "/in/en/search-results",
         "verified": true
       },
       "conditional": false,
@@ -6980,6 +6983,2710 @@
       "note": "",
       "linkedin_scan": false,
       "n": 310
+    },
+    {
+      "id": "3m",
+      "name": "3M",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial & Technology MNC GCC (India)",
+      "query": "3M",
+      "aliases": [
+        "3M"
+      ],
+      "careers_url": "https://careers.3m.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.3m.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 311
+    },
+    {
+      "id": "alter-domus",
+      "name": "Alter Domus",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Fund & Corporate Services MNC (India)",
+      "query": "Alter Domus",
+      "aliases": [
+        "Alter Domus"
+      ],
+      "careers_url": "https://careers.alterdomus.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.alterdomus.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 312
+    },
+    {
+      "id": "amgen",
+      "name": "Amgen",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Biopharma MNC GCC (India)",
+      "query": "Amgen",
+      "aliases": [
+        "Amgen"
+      ],
+      "careers_url": "https://careers.amgen.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.amgen.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 313
+    },
+    {
+      "id": "arm",
+      "name": "Arm",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Semiconductor IP MNC (India)",
+      "query": "Arm",
+      "aliases": [
+        "Arm"
+      ],
+      "careers_url": "https://careers.arm.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.arm.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 314
+    },
+    {
+      "id": "bat",
+      "name": "British American Tobacco",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Consumer Goods MNC GBS (India)",
+      "query": "British American Tobacco",
+      "aliases": [
+        "British American Tobacco"
+      ],
+      "careers_url": "https://careers.bat.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.bat.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 315
+    },
+    {
+      "id": "baxter",
+      "name": "Baxter",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Healthcare & MedTech MNC (India)",
+      "query": "Baxter",
+      "aliases": [
+        "Baxter"
+      ],
+      "careers_url": "https://jobs.baxter.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.baxter.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 316
+    },
+    {
+      "id": "bd",
+      "name": "BD (Becton Dickinson)",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global MedTech MNC (India)",
+      "query": "BD (Becton Dickinson)",
+      "aliases": [
+        "BD (Becton Dickinson)"
+      ],
+      "careers_url": "https://jobs.bd.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.bd.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 317
+    },
+    {
+      "id": "boeing",
+      "name": "Boeing",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Aerospace MNC GCC (India)",
+      "query": "Boeing",
+      "aliases": [
+        "Boeing"
+      ],
+      "careers_url": "https://jobs.boeing.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.boeing.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 318
+    },
+    {
+      "id": "carrier",
+      "name": "Carrier",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Climate & Industrial MNC GCC (India)",
+      "query": "Carrier",
+      "aliases": [
+        "Carrier"
+      ],
+      "careers_url": "https://jobs.carrier.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.carrier.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 319
+    },
+    {
+      "id": "chevron",
+      "name": "Chevron",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Energy MNC Engineering & Tech Hub (India)",
+      "query": "Chevron",
+      "aliases": [
+        "Chevron"
+      ],
+      "careers_url": "https://careers.chevron.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.chevron.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 320
+    },
+    {
+      "id": "comcast",
+      "name": "Comcast",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Media & Telecom MNC GCC (India)",
+      "query": "Comcast",
+      "aliases": [
+        "Comcast"
+      ],
+      "careers_url": "https://jobs.comcast.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.comcast.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 321
+    },
+    {
+      "id": "ford",
+      "name": "Ford Motor Company",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Automotive MNC GCC (India)",
+      "query": "Ford Motor Company",
+      "aliases": [
+        "Ford Motor Company"
+      ],
+      "careers_url": "https://www.careers.ford.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "www.careers.ford.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 322
+    },
+    {
+      "id": "icon",
+      "name": "ICON plc",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Clinical Research MNC (India)",
+      "query": "ICON plc",
+      "aliases": [
+        "ICON plc"
+      ],
+      "careers_url": "https://careers.iconplc.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.iconplc.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 323
+    },
+    {
+      "id": "ikea",
+      "name": "IKEA",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Retail MNC GCC (India)",
+      "query": "IKEA",
+      "aliases": [
+        "IKEA"
+      ],
+      "careers_url": "https://jobs.ikea.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.ikea.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 324
+    },
+    {
+      "id": "intuit",
+      "name": "Intuit",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global FinTech & Tax Software MNC GCC (India)",
+      "query": "Intuit",
+      "aliases": [
+        "Intuit"
+      ],
+      "careers_url": "https://jobs.intuit.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.intuit.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 325
+    },
+    {
+      "id": "loreal",
+      "name": "L'Oreal",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Consumer MNC (India)",
+      "query": "L'Oreal",
+      "aliases": [
+        "L'Oreal"
+      ],
+      "careers_url": "https://careers.loreal.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.loreal.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 326
+    },
+    {
+      "id": "mettler-toledo",
+      "name": "Mettler-Toledo",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Precision Instruments MNC (India)",
+      "query": "Mettler-Toledo",
+      "aliases": [
+        "Mettler-Toledo"
+      ],
+      "careers_url": "https://jobs.mt.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.mt.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 327
+    },
+    {
+      "id": "munich-re",
+      "name": "Munich Re",
+      "category": "B",
+      "tier": "B3",
+      "focus": "Global Reinsurance MNC (India)",
+      "query": "Munich Re",
+      "aliases": [
+        "Munich Re"
+      ],
+      "careers_url": "https://careers.munichre.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.munichre.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 328
+    },
+    {
+      "id": "parexel",
+      "name": "Parexel",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Clinical Research MNC (India)",
+      "query": "Parexel",
+      "aliases": [
+        "Parexel"
+      ],
+      "careers_url": "https://jobs.parexel.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.parexel.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 329
+    },
+    {
+      "id": "quest-diagnostics",
+      "name": "Quest Diagnostics",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Diagnostics & Healthcare MNC (India)",
+      "query": "Quest Diagnostics",
+      "aliases": [
+        "Quest Diagnostics"
+      ],
+      "careers_url": "https://careers.questdiagnostics.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.questdiagnostics.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 330
+    },
+    {
+      "id": "revvity",
+      "name": "Revvity",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Life Sciences & Diagnostics MNC (India)",
+      "query": "Revvity",
+      "aliases": [
+        "Revvity"
+      ],
+      "careers_url": "https://jobs.revvity.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.revvity.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 331
+    },
+    {
+      "id": "sanofi",
+      "name": "Sanofi",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Pharma MNC GCC (India)",
+      "query": "Sanofi",
+      "aliases": [
+        "Sanofi"
+      ],
+      "careers_url": "https://jobs.sanofi.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.sanofi.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 332
+    },
+    {
+      "id": "synchrony",
+      "name": "Synchrony",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Consumer Credit & FinTech MNC GCC (India)",
+      "query": "Synchrony",
+      "aliases": [
+        "Synchrony"
+      ],
+      "careers_url": "https://www.synchronycareers.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "www.synchronycareers.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 333
+    },
+    {
+      "id": "synopsys",
+      "name": "Synopsys",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global EDA & Semiconductor Software MNC (India)",
+      "query": "Synopsys",
+      "aliases": [
+        "Synopsys"
+      ],
+      "careers_url": "https://careers.synopsys.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.synopsys.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 334
+    },
+    {
+      "id": "takeda",
+      "name": "Takeda",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Biopharma MNC GCC (India)",
+      "query": "Takeda",
+      "aliases": [
+        "Takeda"
+      ],
+      "careers_url": "https://jobs.takeda.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.takeda.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 335
+    },
+    {
+      "id": "ttec",
+      "name": "TTEC",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Customer Experience & Analytics MNC (India)",
+      "query": "TTEC",
+      "aliases": [
+        "TTEC"
+      ],
+      "careers_url": "https://www.ttecjobs.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "www.ttecjobs.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 336
+    },
+    {
+      "id": "optum",
+      "name": "Optum / UnitedHealth Group",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global HealthTech & Analytics MNC GCC (India)",
+      "query": "Optum / UnitedHealth Group",
+      "aliases": [
+        "Optum / UnitedHealth Group"
+      ],
+      "careers_url": "https://careers.unitedhealthgroup.com/search-jobs",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.unitedhealthgroup.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 337
+    },
+    {
+      "id": "arkema",
+      "name": "Arkema",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Specialty Chemicals MNC (India)",
+      "query": "Arkema",
+      "aliases": [
+        "Arkema"
+      ],
+      "careers_url": "https://jobs.arkema.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.arkema.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 338
+    },
+    {
+      "id": "atos",
+      "name": "Atos",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT & Digital Services MNC (India)",
+      "query": "Atos",
+      "aliases": [
+        "Atos"
+      ],
+      "careers_url": "https://jobs.atos.net/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.atos.net",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 339
+    },
+    {
+      "id": "ball-corp",
+      "name": "Ball Corporation",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Packaging MNC (India)",
+      "query": "Ball Corporation",
+      "aliases": [
+        "Ball Corporation"
+      ],
+      "careers_url": "https://jobs.ball.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.ball.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 340
+    },
+    {
+      "id": "barry-callebaut",
+      "name": "Barry Callebaut",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Food & Cocoa MNC GCC (India)",
+      "query": "Barry Callebaut",
+      "aliases": [
+        "Barry Callebaut"
+      ],
+      "careers_url": "https://jobs.barry-callebaut.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.barry-callebaut.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 341
+    },
+    {
+      "id": "bekaert",
+      "name": "Bekaert",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Materials & Engineering MNC (India)",
+      "query": "Bekaert",
+      "aliases": [
+        "Bekaert"
+      ],
+      "careers_url": "https://jobs.bekaert.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.bekaert.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 342
+    },
+    {
+      "id": "boehringer-ingelheim",
+      "name": "Boehringer Ingelheim",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Pharma MNC (India)",
+      "query": "Boehringer Ingelheim",
+      "aliases": [
+        "Boehringer Ingelheim"
+      ],
+      "careers_url": "https://jobs.boehringer-ingelheim.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.boehringer-ingelheim.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 343
+    },
+    {
+      "id": "bureau-veritas",
+      "name": "Bureau Veritas",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Testing & Risk Assurance MNC (India)",
+      "query": "Bureau Veritas",
+      "aliases": [
+        "Bureau Veritas"
+      ],
+      "careers_url": "https://careers.bureauveritas.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.bureauveritas.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 344
+    },
+    {
+      "id": "cargill",
+      "name": "Cargill",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Agribusiness & Commodities Risk MNC GCC (India)",
+      "query": "Cargill",
+      "aliases": [
+        "Cargill"
+      ],
+      "careers_url": "https://jobs.cargill.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.cargill.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 345
+    },
+    {
+      "id": "clariant",
+      "name": "Clariant",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Specialty Chemicals MNC (India)",
+      "query": "Clariant",
+      "aliases": [
+        "Clariant"
+      ],
+      "careers_url": "https://careers.clariant.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.clariant.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 346
+    },
+    {
+      "id": "crh",
+      "name": "CRH",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Building Materials MNC (India)",
+      "query": "CRH",
+      "aliases": [
+        "CRH"
+      ],
+      "careers_url": "https://jobs.crh.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.crh.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 347
+    },
+    {
+      "id": "john-deere",
+      "name": "John Deere",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial & FinServices MNC GCC (India)",
+      "query": "John Deere",
+      "aliases": [
+        "John Deere"
+      ],
+      "careers_url": "https://jobs.deere.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.deere.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 348
+    },
+    {
+      "id": "eastman",
+      "name": "Eastman",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Specialty Materials MNC GCC (India)",
+      "query": "Eastman",
+      "aliases": [
+        "Eastman"
+      ],
+      "careers_url": "https://jobs.eastman.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.eastman.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 349
+    },
+    {
+      "id": "ferrero",
+      "name": "Ferrero",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global FMCG MNC (India)",
+      "query": "Ferrero",
+      "aliases": [
+        "Ferrero"
+      ],
+      "careers_url": "https://jobs.ferrero.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.ferrero.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 350
+    },
+    {
+      "id": "festo",
+      "name": "Festo",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Automation MNC (India)",
+      "query": "Festo",
+      "aliases": [
+        "Festo"
+      ],
+      "careers_url": "https://jobs.festo.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.festo.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 351
+    },
+    {
+      "id": "ingersoll-rand",
+      "name": "Ingersoll Rand",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial Engineering MNC (India)",
+      "query": "Ingersoll Rand",
+      "aliases": [
+        "Ingersoll Rand"
+      ],
+      "careers_url": "https://careers.irco.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.irco.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 352
+    },
+    {
+      "id": "iss-world",
+      "name": "ISS World",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Workplace & Facility Services MNC (India)",
+      "query": "ISS World",
+      "aliases": [
+        "ISS World"
+      ],
+      "careers_url": "https://jobs.issworld.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.issworld.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 353
+    },
+    {
+      "id": "kennametal",
+      "name": "Kennametal",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial Tooling MNC (India)",
+      "query": "Kennametal",
+      "aliases": [
+        "Kennametal"
+      ],
+      "careers_url": "https://jobs.kennametal.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.kennametal.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 354
+    },
+    {
+      "id": "knorr-bremse",
+      "name": "Knorr-Bremse",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Rail & Mobility Systems MNC (India)",
+      "query": "Knorr-Bremse",
+      "aliases": [
+        "Knorr-Bremse"
+      ],
+      "careers_url": "https://careers.knorr-bremse.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.knorr-bremse.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 355
+    },
+    {
+      "id": "liebherr",
+      "name": "Liebherr",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Heavy Engineering MNC (India)",
+      "query": "Liebherr",
+      "aliases": [
+        "Liebherr"
+      ],
+      "careers_url": "https://careers.liebherr.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.liebherr.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 356
+    },
+    {
+      "id": "lubrizol",
+      "name": "Lubrizol",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Specialty Chemicals MNC GCC (India)",
+      "query": "Lubrizol",
+      "aliases": [
+        "Lubrizol"
+      ],
+      "careers_url": "https://jobs.lubrizol.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.lubrizol.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 357
+    },
+    {
+      "id": "lyondellbasell",
+      "name": "LyondellBasell",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Chemicals & Refining MNC (India)",
+      "query": "LyondellBasell",
+      "aliases": [
+        "LyondellBasell"
+      ],
+      "careers_url": "https://careers.lyondellbasell.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.lyondellbasell.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 358
+    },
+    {
+      "id": "mahle",
+      "name": "MAHLE",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Automotive Supplier MNC (India)",
+      "query": "MAHLE",
+      "aliases": [
+        "MAHLE"
+      ],
+      "careers_url": "https://careers.mahle.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.mahle.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 359
+    },
+    {
+      "id": "mann-hummel",
+      "name": "MANN+HUMMEL",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Filtration & Industrial MNC (India)",
+      "query": "MANN+HUMMEL",
+      "aliases": [
+        "MANN+HUMMEL"
+      ],
+      "careers_url": "https://careers.mann-hummel.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.mann-hummel.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 360
+    },
+    {
+      "id": "metso",
+      "name": "Metso",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Mining & Industrial Tech MNC (India)",
+      "query": "Metso",
+      "aliases": [
+        "Metso"
+      ],
+      "careers_url": "https://careers.metso.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.metso.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 361
+    },
+    {
+      "id": "nec",
+      "name": "NEC",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT & Telecom MNC (India)",
+      "query": "NEC",
+      "aliases": [
+        "NEC"
+      ],
+      "careers_url": "https://careers.nec.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.nec.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 362
+    },
+    {
+      "id": "netapp",
+      "name": "NetApp",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Cloud Data Infrastructure MNC GCC (India)",
+      "query": "NetApp",
+      "aliases": [
+        "NetApp"
+      ],
+      "careers_url": "https://jobs.netapp.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.netapp.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 363
+    },
+    {
+      "id": "omron",
+      "name": "Omron",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Automation & Healthcare MNC (India)",
+      "query": "Omron",
+      "aliases": [
+        "Omron"
+      ],
+      "careers_url": "https://careers.omron.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.omron.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 364
+    },
+    {
+      "id": "paccar",
+      "name": "PACCAR",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Commercial Vehicles & FinServices MNC (India)",
+      "query": "PACCAR",
+      "aliases": [
+        "PACCAR"
+      ],
+      "careers_url": "https://jobs.paccar.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.paccar.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 365
+    },
+    {
+      "id": "sap",
+      "name": "SAP",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise Software MNC GCC (India)",
+      "query": "SAP",
+      "aliases": [
+        "SAP"
+      ],
+      "careers_url": "https://careers.sap.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.sap.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 366
+    },
+    {
+      "id": "te-connectivity",
+      "name": "TE Connectivity",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial Connectivity MNC GCC (India)",
+      "query": "TE Connectivity",
+      "aliases": [
+        "TE Connectivity"
+      ],
+      "careers_url": "https://careers.te.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.te.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 367
+    },
+    {
+      "id": "tuv-sud",
+      "name": "TUV SUD",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Testing, Inspection & Risk MNC (India)",
+      "query": "TUV SUD",
+      "aliases": [
+        "TUV SUD"
+      ],
+      "careers_url": "https://jobs.tuvsud.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.tuvsud.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 368
+    },
+    {
+      "id": "wacker",
+      "name": "Wacker Chemie",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Specialty Chemicals MNC (India)",
+      "query": "Wacker Chemie",
+      "aliases": [
+        "Wacker Chemie"
+      ],
+      "careers_url": "https://jobs.wacker.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.wacker.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 369
+    },
+    {
+      "id": "wartsila",
+      "name": "Wartsila",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Marine & Energy Tech MNC (India)",
+      "query": "Wartsila",
+      "aliases": [
+        "Wartsila"
+      ],
+      "careers_url": "https://careers.wartsila.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.wartsila.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 370
+    },
+    {
+      "id": "bechtel",
+      "name": "Bechtel",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Engineering & Construction MNC (India)",
+      "query": "Bechtel",
+      "aliases": [
+        "Bechtel"
+      ],
+      "careers_url": "https://jobs.bechtel.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "jobs.bechtel.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 371
+    },
+    {
+      "id": "conduent",
+      "name": "Conduent",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Business Process & Risk Solutions MNC (India)",
+      "query": "Conduent",
+      "aliases": [
+        "Conduent"
+      ],
+      "careers_url": "https://careers.conduent.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.conduent.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 372
+    },
+    {
+      "id": "disney",
+      "name": "The Walt Disney Company",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Media & Tech MNC GCC (India)",
+      "query": "The Walt Disney Company",
+      "aliases": [
+        "The Walt Disney Company"
+      ],
+      "careers_url": "https://join.disneycareers.com/global/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "join.disneycareers.com",
+        "path": "/global/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 373
+    },
+    {
+      "id": "gsk",
+      "name": "GSK",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Pharma MNC GCC (India)",
+      "query": "GSK",
+      "aliases": [
+        "GSK"
+      ],
+      "careers_url": "https://jobs.gsk.com/in/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "jobs.gsk.com",
+        "path": "/in/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 374
+    },
+    {
+      "id": "ntt-data",
+      "name": "NTT DATA",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT & Consulting MNC (India)",
+      "query": "NTT DATA",
+      "aliases": [
+        "NTT DATA"
+      ],
+      "careers_url": "https://careers.nttdata.com/global/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.nttdata.com",
+        "path": "/global/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 375
+    },
+    {
+      "id": "organon",
+      "name": "Organon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Healthcare MNC GCC (India)",
+      "query": "Organon",
+      "aliases": [
+        "Organon"
+      ],
+      "careers_url": "https://jobs.organon.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "jobs.organon.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 376
+    },
+    {
+      "id": "qbe",
+      "name": "QBE Insurance",
+      "category": "B",
+      "tier": "B3",
+      "focus": "Global Commercial Insurance & Reinsurance MNC (India)",
+      "query": "QBE Insurance",
+      "aliases": [
+        "QBE Insurance"
+      ],
+      "careers_url": "https://careers.qbe.com/gb/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.qbe.com",
+        "path": "/gb/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 377
+    },
+    {
+      "id": "trane-technologies",
+      "name": "Trane Technologies",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial Climate MNC GCC (India)",
+      "query": "Trane Technologies",
+      "aliases": [
+        "Trane Technologies"
+      ],
+      "careers_url": "https://careers.tranetechnologies.com/global/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.tranetechnologies.com",
+        "path": "/global/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 378
+    },
+    {
+      "id": "zimmer-biomet",
+      "name": "Zimmer Biomet",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global MedTech MNC GCC (India)",
+      "query": "Zimmer Biomet",
+      "aliases": [
+        "Zimmer Biomet"
+      ],
+      "careers_url": "https://careers.zimmerbiomet.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.zimmerbiomet.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 379
+    },
+    {
+      "id": "arcadis",
+      "name": "Arcadis",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Engineering & Consultancy MNC GCC (India)",
+      "query": "Arcadis",
+      "aliases": [
+        "Arcadis"
+      ],
+      "careers_url": "https://jobs.arcadis.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "jobs.arcadis.com",
+        "domain": "arcadis.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 380
+    },
+    {
+      "id": "estee-lauder",
+      "name": "Estee Lauder",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Prestige Beauty MNC (India)",
+      "query": "Estee Lauder",
+      "aliases": [
+        "Estee Lauder"
+      ],
+      "careers_url": "https://careers.elcompanies.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "careers.elcompanies.com",
+        "domain": "elcompanies.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 381
+    },
+    {
+      "id": "haleon",
+      "name": "Haleon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Consumer Health MNC GCC (India)",
+      "query": "Haleon",
+      "aliases": [
+        "Haleon"
+      ],
+      "careers_url": "https://careers.haleon.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "careers.haleon.com",
+        "domain": "haleon.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 382
+    },
+    {
+      "id": "worley",
+      "name": "Worley",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Energy & Engineering Consultancy MNC (India)",
+      "query": "Worley",
+      "aliases": [
+        "Worley"
+      ],
+      "careers_url": "https://worley.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "worley.eightfold.ai",
+        "domain": "worley.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 383
+    },
+    {
+      "id": "intertek",
+      "name": "Intertek",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Assurance, Testing & Inspection MNC (India)",
+      "query": "Intertek",
+      "aliases": [
+        "Intertek"
+      ],
+      "careers_url": "https://hcog.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001",
+      "ats": {
+        "type": "oracle",
+        "host": "https://hcog.fa.em2.oraclecloud.com",
+        "site": "CX_2001",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 384
+    },
+    {
+      "id": "pearson",
+      "name": "Pearson",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Learning & Publishing MNC GCC (India)",
+      "query": "Pearson",
+      "aliases": [
+        "Pearson"
+      ],
+      "careers_url": "https://hccz.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2",
+      "ats": {
+        "type": "oracle",
+        "host": "https://hccz.fa.em3.oraclecloud.com",
+        "site": "CX_2",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 385
+    },
+    {
+      "id": "sherwin-williams",
+      "name": "Sherwin-Williams",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Coatings & Materials MNC (India)",
+      "query": "Sherwin-Williams",
+      "aliases": [
+        "Sherwin-Williams"
+      ],
+      "careers_url": "https://ejhp.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2",
+      "ats": {
+        "type": "oracle",
+        "host": "https://ejhp.fa.us6.oraclecloud.com",
+        "site": "CX_2",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 386
+    },
+    {
+      "id": "bloomberg",
+      "name": "Bloomberg",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Financial Data & Risk Analytics MNC (India)",
+      "query": "Bloomberg",
+      "aliases": [
+        "Bloomberg"
+      ],
+      "careers_url": "https://bloomberg.avature.net/careers/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "bloomberg.avature.net",
+        "path": "/careers/SearchJobs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 387
+    },
+    {
+      "id": "electronic-arts",
+      "name": "Electronic Arts",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Interactive Entertainment MNC GCC (India)",
+      "query": "Electronic Arts",
+      "aliases": [
+        "Electronic Arts"
+      ],
+      "careers_url": "https://jobs.ea.com/en_US/careers/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "jobs.ea.com",
+        "path": "/en_US/careers/SearchJobs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 388
+    },
+    {
+      "id": "siemens",
+      "name": "Siemens",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Industrial & Digital MNC GCC (India)",
+      "query": "Siemens",
+      "aliases": [
+        "Siemens"
+      ],
+      "careers_url": "https://jobs.siemens.com/en_US/externaljobs/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "jobs.siemens.com",
+        "path": "/en_US/externaljobs/SearchJobs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 389
+    },
+    {
+      "id": "tesco",
+      "name": "Tesco",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Retail MNC Tech & Risk GCC (India)",
+      "query": "Tesco",
+      "aliases": [
+        "Tesco"
+      ],
+      "careers_url": "https://careers.tesco.com/en_GB/careers/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "careers.tesco.com",
+        "path": "/en_GB/careers/SearchJobs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 390
+    },
+    {
+      "id": "hm-group",
+      "name": "H&M Group",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Retail MNC GCC (India)",
+      "query": "H&M Group",
+      "aliases": [
+        "H&M Group"
+      ],
+      "careers_url": "https://jobs.smartrecruiters.com/HMGroup",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "HMGroup",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 391
+    },
+    {
+      "id": "iq-eq",
+      "name": "IQ-EQ",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Investor & Fund Services MNC (India)",
+      "query": "IQ-EQ",
+      "aliases": [
+        "IQ-EQ"
+      ],
+      "careers_url": "https://jobs.smartrecruiters.com/IQEQ",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "IQEQ",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 392
+    },
+    {
+      "id": "louis-dreyfus",
+      "name": "Louis Dreyfus Company",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Commodities & Trade Risk MNC (India)",
+      "query": "Louis Dreyfus Company",
+      "aliases": [
+        "Louis Dreyfus Company"
+      ],
+      "careers_url": "https://jobs.smartrecruiters.com/LouisDreyfusCompany",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "LouisDreyfusCompany",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 393
+    },
+    {
+      "id": "sgs",
+      "name": "SGS",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Testing, Inspection & Risk MNC (India)",
+      "query": "SGS",
+      "aliases": [
+        "SGS"
+      ],
+      "careers_url": "https://jobs.smartrecruiters.com/SGS",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "SGS",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 394
+    },
+    {
+      "id": "springer-nature",
+      "name": "Springer Nature",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Publishing & Research MNC GCC (India)",
+      "query": "Springer Nature",
+      "aliases": [
+        "Springer Nature"
+      ],
+      "careers_url": "https://jobs.smartrecruiters.com/SpringerNature",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "SpringerNature",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 395
+    },
+    {
+      "id": "6sense",
+      "name": "6sense",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Revenue AI & SaaS MNC (India)",
+      "query": "6sense",
+      "aliases": [
+        "6sense"
+      ],
+      "careers_url": "https://boards.greenhouse.io/6sense",
+      "ats": {
+        "type": "greenhouse",
+        "board": "6sense",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 396
+    },
+    {
+      "id": "appsflyer",
+      "name": "AppsFlyer",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Marketing Analytics SaaS MNC (India)",
+      "query": "AppsFlyer",
+      "aliases": [
+        "AppsFlyer"
+      ],
+      "careers_url": "https://boards.greenhouse.io/appsflyer",
+      "ats": {
+        "type": "greenhouse",
+        "board": "appsflyer",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 397
+    },
+    {
+      "id": "binance",
+      "name": "Binance",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Digital Asset & Crypto Exchange MNC (India)",
+      "query": "Binance",
+      "aliases": [
+        "Binance"
+      ],
+      "careers_url": "https://boards.greenhouse.io/binance",
+      "ats": {
+        "type": "greenhouse",
+        "board": "binance",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 398
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Identity & Security Software MNC (India)",
+      "query": "Bitwarden",
+      "aliases": [
+        "Bitwarden"
+      ],
+      "careers_url": "https://boards.greenhouse.io/bitwarden",
+      "ats": {
+        "type": "greenhouse",
+        "board": "bitwarden",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 399
+    },
+    {
+      "id": "clear-street",
+      "name": "Clear Street",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Prime Brokerage & Risk Tech MNC (India)",
+      "query": "Clear Street",
+      "aliases": [
+        "Clear Street"
+      ],
+      "careers_url": "https://boards.greenhouse.io/clearstreet",
+      "ats": {
+        "type": "greenhouse",
+        "board": "clearstreet",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 400
+    },
+    {
+      "id": "connectwise",
+      "name": "ConnectWise",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT Management & Cyber SaaS MNC (India)",
+      "query": "ConnectWise",
+      "aliases": [
+        "ConnectWise"
+      ],
+      "careers_url": "https://boards.greenhouse.io/connectwise",
+      "ats": {
+        "type": "greenhouse",
+        "board": "connectwise",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 401
+    },
+    {
+      "id": "dragos",
+      "name": "Dragos",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global OT Cybersecurity & Risk MNC (India)",
+      "query": "Dragos",
+      "aliases": [
+        "Dragos"
+      ],
+      "careers_url": "https://boards.greenhouse.io/dragos",
+      "ats": {
+        "type": "greenhouse",
+        "board": "dragos",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 402
+    },
+    {
+      "id": "earnin",
+      "name": "EarnIn",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global Consumer FinTech MNC (India)",
+      "query": "EarnIn",
+      "aliases": [
+        "EarnIn"
+      ],
+      "careers_url": "https://boards.greenhouse.io/earnin",
+      "ats": {
+        "type": "greenhouse",
+        "board": "earnin",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 403
+    },
+    {
+      "id": "jfrog",
+      "name": "JFrog",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global DevSecOps Software MNC (India)",
+      "query": "JFrog",
+      "aliases": [
+        "JFrog"
+      ],
+      "careers_url": "https://boards.greenhouse.io/jfrog",
+      "ats": {
+        "type": "greenhouse",
+        "board": "jfrog",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 404
+    },
+    {
+      "id": "kaseya",
+      "name": "Kaseya",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT & Security Management MNC (India)",
+      "query": "Kaseya",
+      "aliases": [
+        "Kaseya"
+      ],
+      "careers_url": "https://boards.greenhouse.io/kaseya",
+      "ats": {
+        "type": "greenhouse",
+        "board": "kaseya",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 405
+    },
+    {
+      "id": "knowbe4",
+      "name": "KnowBe4",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Security Awareness & Risk MNC (India)",
+      "query": "KnowBe4",
+      "aliases": [
+        "KnowBe4"
+      ],
+      "careers_url": "https://boards.greenhouse.io/knowbe4",
+      "ats": {
+        "type": "greenhouse",
+        "board": "knowbe4",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 406
+    },
+    {
+      "id": "komodo-health",
+      "name": "Komodo Health",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Healthcare Data & Analytics MNC (India)",
+      "query": "Komodo Health",
+      "aliases": [
+        "Komodo Health"
+      ],
+      "careers_url": "https://boards.greenhouse.io/komodohealth",
+      "ats": {
+        "type": "greenhouse",
+        "board": "komodohealth",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 407
+    },
+    {
+      "id": "logicmonitor",
+      "name": "LogicMonitor",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Cloud Observability SaaS MNC (India)",
+      "query": "LogicMonitor",
+      "aliases": [
+        "LogicMonitor"
+      ],
+      "careers_url": "https://boards.greenhouse.io/logicmonitor",
+      "ats": {
+        "type": "greenhouse",
+        "board": "logicmonitor",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 408
+    },
+    {
+      "id": "mintel",
+      "name": "Mintel",
+      "category": "B",
+      "tier": "B5",
+      "focus": "Global Market Intelligence & Research MNC (India)",
+      "query": "Mintel",
+      "aliases": [
+        "Mintel"
+      ],
+      "careers_url": "https://boards.greenhouse.io/mintel",
+      "ats": {
+        "type": "greenhouse",
+        "board": "mintel",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 409
+    },
+    {
+      "id": "motive",
+      "name": "Motive",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Fleet & Safety AI Platform MNC (India)",
+      "query": "Motive",
+      "aliases": [
+        "Motive"
+      ],
+      "careers_url": "https://boards.greenhouse.io/gomotive",
+      "ats": {
+        "type": "greenhouse",
+        "board": "gomotive",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 410
+    },
+    {
+      "id": "onetrust",
+      "name": "OneTrust",
+      "category": "B",
+      "tier": "B5",
+      "focus": "Global Privacy, GRC & Risk Tech MNC (India)",
+      "query": "OneTrust",
+      "aliases": [
+        "OneTrust"
+      ],
+      "careers_url": "https://boards.greenhouse.io/onetrust",
+      "ats": {
+        "type": "greenhouse",
+        "board": "onetrust",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 411
+    },
+    {
+      "id": "pubmatic",
+      "name": "PubMatic",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global AdTech & Data Platform MNC (India)",
+      "query": "PubMatic",
+      "aliases": [
+        "PubMatic"
+      ],
+      "careers_url": "https://boards.greenhouse.io/pubmatic",
+      "ats": {
+        "type": "greenhouse",
+        "board": "pubmatic",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 412
+    },
+    {
+      "id": "recorded-future",
+      "name": "Recorded Future",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Threat Intelligence & Risk MNC (India)",
+      "query": "Recorded Future",
+      "aliases": [
+        "Recorded Future"
+      ],
+      "careers_url": "https://boards.greenhouse.io/recordedfuture",
+      "ats": {
+        "type": "greenhouse",
+        "board": "recordedfuture",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 413
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Gaming & Trust/Safety MNC (India)",
+      "query": "Roblox",
+      "aliases": [
+        "Roblox"
+      ],
+      "careers_url": "https://boards.greenhouse.io/roblox",
+      "ats": {
+        "type": "greenhouse",
+        "board": "roblox",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 414
+    },
+    {
+      "id": "salesloft",
+      "name": "Salesloft",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Revenue Workflow SaaS MNC (India)",
+      "query": "Salesloft",
+      "aliases": [
+        "Salesloft"
+      ],
+      "careers_url": "https://boards.greenhouse.io/salesloft",
+      "ats": {
+        "type": "greenhouse",
+        "board": "salesloft",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 415
+    },
+    {
+      "id": "sezzle",
+      "name": "Sezzle",
+      "category": "B",
+      "tier": "B4",
+      "focus": "Global BNPL & Consumer Credit FinTech MNC (India)",
+      "query": "Sezzle",
+      "aliases": [
+        "Sezzle"
+      ],
+      "careers_url": "https://boards.greenhouse.io/sezzle",
+      "ats": {
+        "type": "greenhouse",
+        "board": "sezzle",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 416
+    },
+    {
+      "id": "solarwinds",
+      "name": "SolarWinds",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT Observability Software MNC (India)",
+      "query": "SolarWinds",
+      "aliases": [
+        "SolarWinds"
+      ],
+      "careers_url": "https://boards.greenhouse.io/solarwinds",
+      "ats": {
+        "type": "greenhouse",
+        "board": "solarwinds",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 417
+    },
+    {
+      "id": "sumo-logic",
+      "name": "Sumo Logic",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Cloud SIEM & Analytics MNC (India)",
+      "query": "Sumo Logic",
+      "aliases": [
+        "Sumo Logic"
+      ],
+      "careers_url": "https://boards.greenhouse.io/sumologic",
+      "ats": {
+        "type": "greenhouse",
+        "board": "sumologic",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 418
+    },
+    {
+      "id": "take-two",
+      "name": "Take-Two Interactive",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Interactive Entertainment MNC (India)",
+      "query": "Take-Two Interactive",
+      "aliases": [
+        "Take-Two Interactive"
+      ],
+      "careers_url": "https://boards.greenhouse.io/taketwo",
+      "ats": {
+        "type": "greenhouse",
+        "board": "taketwo",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 419
+    },
+    {
+      "id": "waymo",
+      "name": "Waymo",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Autonomous Mobility MNC (India)",
+      "query": "Waymo",
+      "aliases": [
+        "Waymo"
+      ],
+      "careers_url": "https://boards.greenhouse.io/waymo",
+      "ats": {
+        "type": "greenhouse",
+        "board": "waymo",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 420
+    },
+    {
+      "id": "aeva",
+      "name": "Aeva",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Sensing & Perception Tech MNC (India)",
+      "query": "Aeva",
+      "aliases": [
+        "Aeva"
+      ],
+      "careers_url": "https://jobs.lever.co/aeva",
+      "ats": {
+        "type": "lever",
+        "company": "aeva",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 421
+    },
+    {
+      "id": "floqast",
+      "name": "FloQast",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Accounting & Controls SaaS MNC (India)",
+      "query": "FloQast",
+      "aliases": [
+        "FloQast"
+      ],
+      "careers_url": "https://jobs.lever.co/floqast",
+      "ats": {
+        "type": "lever",
+        "company": "floqast",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 422
+    },
+    {
+      "id": "lyra-health",
+      "name": "Lyra Health",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Workforce Health Platform MNC (India)",
+      "query": "Lyra Health",
+      "aliases": [
+        "Lyra Health"
+      ],
+      "careers_url": "https://jobs.lever.co/lyrahealth",
+      "ats": {
+        "type": "lever",
+        "company": "lyrahealth",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 423
+    },
+    {
+      "id": "saviynt",
+      "name": "Saviynt",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Identity Governance & Risk MNC (India)",
+      "query": "Saviynt",
+      "aliases": [
+        "Saviynt"
+      ],
+      "careers_url": "https://jobs.lever.co/saviynt",
+      "ats": {
+        "type": "lever",
+        "company": "saviynt",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 424
+    },
+    {
+      "id": "sonatype",
+      "name": "Sonatype",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Software Supply Chain Risk MNC (India)",
+      "query": "Sonatype",
+      "aliases": [
+        "Sonatype"
+      ],
+      "careers_url": "https://jobs.lever.co/sonatype",
+      "ats": {
+        "type": "lever",
+        "company": "sonatype",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 425
+    },
+    {
+      "id": "veeva",
+      "name": "Veeva Systems",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Life Sciences Cloud SaaS MNC (India)",
+      "query": "Veeva Systems",
+      "aliases": [
+        "Veeva Systems"
+      ],
+      "careers_url": "https://jobs.lever.co/veeva",
+      "ats": {
+        "type": "lever",
+        "company": "veeva",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 426
+    },
+    {
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Real-Time Analytics DB MNC (India)",
+      "query": "ClickHouse",
+      "aliases": [
+        "ClickHouse"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/clickhouse",
+      "ats": {
+        "type": "ashby",
+        "board": "clickhouse",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 427
+    },
+    {
+      "id": "delinea",
+      "name": "Delinea",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Privileged Access & Risk MNC (India)",
+      "query": "Delinea",
+      "aliases": [
+        "Delinea"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/delinea",
+      "ats": {
+        "type": "ashby",
+        "board": "delinea",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 428
+    },
+    {
+      "id": "gainsight",
+      "name": "Gainsight",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Customer Success SaaS MNC (India)",
+      "query": "Gainsight",
+      "aliases": [
+        "Gainsight"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/gainsight",
+      "ats": {
+        "type": "ashby",
+        "board": "gainsight",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 429
+    },
+    {
+      "id": "poshmark",
+      "name": "Poshmark",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Social Commerce MNC (India)",
+      "query": "Poshmark",
+      "aliases": [
+        "Poshmark"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/poshmark",
+      "ats": {
+        "type": "ashby",
+        "board": "poshmark",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 430
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Data Infrastructure MNC (India)",
+      "query": "Redis",
+      "aliases": [
+        "Redis"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/redis",
+      "ats": {
+        "type": "ashby",
+        "board": "redis",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 431
+    },
+    {
+      "id": "sophos",
+      "name": "Sophos",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Cybersecurity & Risk MNC (India)",
+      "query": "Sophos",
+      "aliases": [
+        "Sophos"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/sophos",
+      "ats": {
+        "type": "ashby",
+        "board": "sophos",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 432
     }
   ]
 }

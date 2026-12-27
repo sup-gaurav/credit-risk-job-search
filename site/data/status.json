@@ -128,14 +128,14 @@
   "irrelevant_titles": 450,
   "observations": 930,
   "roles_in_archive": 1554,
-  "published": 238,
-  "dropped_low_relevance": 1316,
-  "qualified_total": 174,
-  "qualified_primary": 11,
-  "qualified_secondary": 25,
+  "published": 237,
+  "dropped_low_relevance": 1317,
+  "qualified_total": 173,
+  "qualified_primary": 10,
+  "qualified_secondary": 23,
   "tier1_primary": 1,
   "tier2_primary": 4,
-  "tier3_primary": 6
+  "tier3_primary": 5
  },
  "queries": [
   {
@@ -5217,5 +5217,6 @@
    "ats_ok": 219,
    "observations": 930
   }
- ]
+ ],
+ "rescored_at": "2026-12-27T04:34:06Z"
 }

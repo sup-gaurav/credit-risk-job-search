@@ -11,7 +11,10 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from urllib.parse import quote
 from xml.etree import ElementTree as ET
+
+from bs4 import BeautifulSoup
 
 from .common import Budget, Http, Throttled, clean_text, iso, now_utc, parse_iso, relative_bounds, stable_id
 
@@ -444,6 +447,164 @@ def goldman(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     return rows, "ok"
 
 
+def _parse_radancy_date(text: str, seen: datetime) -> str | None:
+    s = (text or "").strip()
+    if not s:
+        return None
+    m = re.search(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", s)
+    if m:
+        mm, dd, yy = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mm <= 12 and 1 <= dd <= 31:
+            return f"{yy:04d}-{mm:02d}-{dd:02d}"
+    m = re.search(r"\b(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?\b", s)
+    if m:
+        dd, mon, yy = int(m.group(1)), m.group(2)[:3].title(), m.group(3)
+        try:
+            year = int(yy) if yy else seen.year
+            dt = datetime.strptime(f"{dd} {mon} {year}", "%d %b %Y").date()
+            if not yy and dt > seen.date() + timedelta(days=2):
+                dt = datetime.strptime(f"{dd} {mon} {year - 1}", "%d %b %Y").date()
+            return dt.isoformat()
+        except ValueError:
+            pass
+    m = re.search(r"\b([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})\b", s)
+    if m:
+        mon, dd, yy = m.group(1)[:3].title(), int(m.group(2)), int(m.group(3))
+        try:
+            dt = datetime.strptime(f"{dd} {mon} {yy}", "%d %b %Y").date()
+            return dt.isoformat()
+        except ValueError:
+            pass
+    return None
+
+
+def radancy(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    host = cfg["host"].strip().rstrip("/")
+    rows, seen = [], set()
+    now = now_utc()
+    headers = {"X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/html"}
+    for term in ("credit risk", "risk"):
+        if budget.spent:
+            return rows, "budget_exhausted"
+        resp = http.get(
+            f"https://{host}/search-jobs/results",
+            params={
+                "ActiveFacetID": "1269750",
+                "CurrentPage": "1",
+                "RecordsPerPage": "25",
+                "Keywords": term,
+                "SearchResultsModuleName": "Search Results",
+                "FacetFilters[0].ID": "1269750",
+                "FacetFilters[0].FacetType": "2",
+                "FacetFilters[0].IsApplied": "true",
+            },
+            headers=headers,
+        )
+        if resp.status_code != 200:
+            return rows, f"http_{resp.status_code}"
+        html_s = resp.text or ""
+        try:
+            payload = resp.json()
+            if isinstance(payload, dict):
+                html_s = payload.get("results") or ""
+        except Exception:
+            pass
+        soup = BeautifulSoup(html_s, "html.parser")
+        for a in soup.select("a[data-job-id]"):
+            jid = (a.get("data-job-id") or "").strip()
+            if not jid or jid in seen:
+                continue
+            li = a.find_parent("li") or a.parent
+            loc_el = a.select_one("[class*=location]") or (li.select_one("[class*=location]") if li else None)
+            raw_loc = loc_el.get_text(" ", strip=True) if loc_el else ""
+            loc = re.sub(r"^location:\s*", "", raw_loc, flags=re.I).strip()
+            dt_el = a.select_one("[class*=date]") or (li.select_one("[class*=date]") if li else None)
+            raw_dt = dt_el.get_text(" ", strip=True) if dt_el else ""
+            posted_date = _parse_radancy_date(raw_dt, now)
+
+            h = a.select_one("h2, h3") or (li.select_one("h2, h3") if li else None)
+            if h:
+                title = h.get_text(" ", strip=True)
+            else:
+                title = a.get_text(" ", strip=True)
+                if raw_loc:
+                    title = title.replace(raw_loc, " ")
+                if loc:
+                    title = title.replace(loc, " ")
+                if raw_dt:
+                    title = title.replace(raw_dt, " ")
+                title = re.sub(r"\s+", " ", title).strip()
+            title = re.sub(r"^view\s+(?:job|role)\s+", "", title, flags=re.I).strip()
+            if not title or title.lower() in ("view job", "view role", "apply", "apply now"):
+                continue
+
+            href = (a.get("href") or "").strip()
+            if href.startswith("/"):
+                url = f"https://{host}{href}"
+            elif href.startswith("http"):
+                url = href
+            else:
+                continue
+
+            if US_INDIANA_RX.search(loc):
+                continue
+            in_india = bool(INDIA.search(loc) or INDIA.search(href.replace("-", " ").replace("/", " ")))
+            if not in_india or not RELEVANT.search(title):
+                continue
+
+            seen.add(jid)
+            rows.append(_row(emp["name"], title, loc or "India", url, jid, "radancy", posted_date=posted_date))
+    return rows, "ok"
+
+
+def avature(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    host = cfg["host"].strip().rstrip("/")
+    path = cfg["path"].strip().rstrip("/")
+    india_only = bool(cfg.get("india_only"))
+    search_terms = ("credit risk", "risk") if india_only else ("credit risk India", "risk India")
+    rows, seen = [], set()
+    for term in search_terms:
+        if budget.spent:
+            return rows, "budget_exhausted"
+        quoted = quote(term)
+        resp = http.get(f"https://{host}{path}/{quoted}", params={"jobRecordsPerPage": "20"})
+        if resp.status_code != 200:
+            return rows, f"http_{resp.status_code}"
+        soup = BeautifulSoup(resp.text or "", "html.parser")
+        for art in soup.select("article.article--result"):
+            a = next((x for x in art.select("a[href*='JobDetail']") if x.get_text(strip=True)), None)
+            if not a:
+                continue
+            title = a.get_text(" ", strip=True)
+            href = (a.get("href") or "").strip()
+            if href.startswith("/"):
+                href = f"https://{host}{href}"
+            if not href.startswith("http"):
+                continue
+            m_id = re.search(r"/(\d+)/?$", href.split("?")[0])
+            jid = m_id.group(1) if m_id else stable_id(href)
+            if jid in seen:
+                continue
+            art_text = art.get_text(" | ", strip=True)
+            in_india = india_only or (bool(INDIA.search(art_text)) and not US_INDIANA_RX.search(art_text))
+            if not in_india or not RELEVANT.search(title):
+                continue
+            sub_el = art.select_one(".article__header__text__subtitle, [class*=location], .list-item-location")
+            sub_txt = sub_el.get_text(" ", strip=True) if sub_el else ""
+            parts = [p.strip() for p in re.split(r"\s*\|\s*", sub_txt) if p.strip()]
+            city_parts = [p for p in parts if INDIA.search(p) and not re.search(r"offices|private limited|\bltd\b|\bllp\b", p, re.I)]
+            if city_parts:
+                loc = city_parts[-1]
+            elif india_only:
+                loc = "India"
+            else:
+                m_loc = INDIA.search(art_text)
+                loc = m_loc.group(0) if m_loc else "India"
+            seen.add(jid)
+            rows.append(_row(emp["name"], title, loc, href, jid, "avature"))
+    return rows, "ok"
+
+
 ADAPTERS = {
     "workday": workday,
     "greenhouse": greenhouse,
@@ -453,6 +614,8 @@ ADAPTERS = {
     "ashby": ashby,
     "eightfold": eightfold,
     "phenom": phenom,
+    "radancy": radancy,
+    "avature": avature,
     "successfactors": successfactors,
     "goldman": goldman,
 }

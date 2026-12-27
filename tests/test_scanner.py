@@ -302,7 +302,7 @@ class AtsTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual([e["n"] for e in ACTIVE_EMPLOYERS["employers"]], list(range(1, len(ids) + 1)))
         ats_emps = [e for e in ACTIVE_EMPLOYERS["employers"] if e.get("ats")]
-        self.assertGreaterEqual(len(ats_emps), 237)
+        self.assertGreaterEqual(len(ats_emps), 390)
         supported = set(ats.ADAPTERS) | {"public_listings"}
         ep_keys = []
         for e in ats_emps:
@@ -313,9 +313,9 @@ class AtsTests(unittest.TestCase):
                 ep_keys.append((t, a["board"].lower()))
             elif t in ("lever", "smartrecruiters"):
                 ep_keys.append((t, a["company"].lower()))
-            elif t in ("workday", "oracle", "phenom", "eightfold"):
+            elif t in ("workday", "oracle", "phenom", "eightfold", "avature"):
                 ep_keys.append((t, a["host"].lower(), (a.get("site") or a.get("path") or a.get("domain") or "").lower()))
-            elif t == "successfactors":
+            elif t in ("successfactors", "radancy"):
                 ep_keys.append((t, a["host"].lower()))
             else:
                 ep_keys.append((t, a.get("url", "").lower()))
@@ -350,6 +350,88 @@ class AtsTests(unittest.TestCase):
         self.assertEqual(rows[0]["platform"], "eightfold")
         self.assertEqual(rows[0]["url"], "https://citi.eightfold.ai/careers/job/101")
         self.assertEqual(ats.posted_from_row(rows[0], T0)[3], "hour")
+
+    def test_radancy_adapter(self):
+        html_body = (
+            '<ul>'
+            '<li><a data-job-id="101" href="/en/job/gurugram/manager-risk-management/49841/101">'
+            '<h2>Manager-Risk Management</h2><span class="job-location">Gurugram, India</span>'
+            '<span class="job-date-posted">11/19/2026</span></a></li>'
+            '<li><a data-job-id="102" href="/job/mumbai/wholesale-credit-risk-avp/13015/102">'
+            'Wholesale Credit Risk - AVP<span class="job-location">Mumbai, India</span>'
+            '<span class="job-date-posted">22 Dec</span></a></li>'
+            '<li><a data-job-id="103" href="/job/bengaluru/risk-analyst/13015/103">View job</a></li>'
+            '<li><a data-job-id="103" href="/job/bengaluru/risk-analyst/13015/103">'
+            '<h2>Credit Risk Analyst</h2><span class="job-location">Bengaluru, India</span></a></li>'
+            '<li><a data-job-id="104" href="/job/indy/credit-risk-vp/13015/104">'
+            '<h2>VP Credit Risk</h2><span class="job-location">Indianapolis, IN</span></a></li>'
+            '<li><a data-job-id="105" href="/job/mumbai/facilities/13015/105">'
+            '<h2>Facilities Coordinator</h2><span class="job-location">Mumbai, India</span></a></li>'
+            '</ul>'
+        )
+        class FakeResp:
+            status_code = 200
+            text = ""
+            def json(self):
+                return {"results": html_body}
+        class FakeHttp:
+            def get(self, *a, **k):
+                return FakeResp()
+        rows, state = ats.radancy(FakeHttp(), {"name": "Moody's"}, {"host": "careers.moodys.com"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(state, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["101", "102", "103"])
+        self.assertEqual(rows[0]["posted_date"], "2026-11-19")
+        self.assertEqual(rows[0]["platform"], "radancy")
+        self.assertEqual(rows[1]["title"], "Wholesale Credit Risk - AVP")
+        self.assertRegex(rows[1]["posted_date"], r"^\d{4}-12-22$")
+        self.assertEqual(rows[2]["title"], "Credit Risk Analyst")
+
+    def test_avature_adapter(self):
+        global_html = (
+            '<article class="article--result">'
+            '<a href="https://bloomberg.avature.net/careers/JobDetail/Risk-Manager/46611">Risk Manager</a>'
+            '<div class="article__header__text__subtitle">Mumbai, India</div>'
+            '</article>'
+            '<article class="article--result">'
+            '<a href="https://bloomberg.avature.net/careers/JobDetail/Risk-Lead/46612">Risk Lead</a>'
+            '<div class="article__header__text__subtitle">New York, USA</div>'
+            '</article>'
+            '<article class="article--result">'
+            '<a href="https://bloomberg.avature.net/careers/JobDetail/Chef/46613">Executive Chef</a>'
+            '<div class="article__header__text__subtitle">Bengaluru, India</div>'
+            '</article>'
+        )
+        usi_html = (
+            '<article class="article--result">'
+            '<a href="https://usijobs.deloitte.com/en_US/careersUSI/JobDetail/Quality-Risk-AM/379134">'
+            'Deloitte USI - Quality &amp; Risk Management - AM</a>'
+            '<div class="article__header__text__subtitle">Hyderabad</div>'
+            '</article>'
+        )
+        class FakeResp:
+            def __init__(self, body):
+                self.status_code = 200
+                self.text = body
+        class FakeHttp:
+            def __init__(self, body):
+                self.body = body
+                self.urls = []
+            def get(self, url, *a, **k):
+                self.urls.append(url)
+                return FakeResp(self.body)
+        gh = FakeHttp(global_html)
+        rows, state = ats.avature(gh, {"name": "Bloomberg"}, {"host": "bloomberg.avature.net", "path": "/careers/SearchJobs"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(state, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["46611"])
+        self.assertEqual(rows[0]["location"], "Mumbai, India")
+        self.assertTrue(all("India" in u for u in gh.urls))
+
+        uh = FakeHttp(usi_html)
+        urows, ustate = ats.avature(uh, {"name": "Deloitte"}, {"host": "usijobs.deloitte.com", "path": "/en_US/careersUSI/SearchJobs", "india_only": True}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(ustate, "ok")
+        self.assertEqual([r["job_id"] for r in urows], ["379134"])
+        self.assertEqual(urows[0]["platform"], "avature")
+        self.assertTrue(all("India" not in u for u in uh.urls))
 
     def test_phenom_extracts_ddo_and_filters_india(self):
         ddo = {"eagerLoadRefineSearch": {"data": {"jobs": [
@@ -451,7 +533,7 @@ class AtsTests(unittest.TestCase):
         ats_ids = {e["id"] for e in scan.employers["employers"] if e.get("ats") and not e.get("same_as")}
         self.assertIn("zurich-insurance", ats_ids)
         self.assertIn("paypal", ats_ids)
-        self.assertEqual(len(ats_ids), 269)
+        self.assertEqual(len(ats_ids), 393)
 
 
 class RequirementTests(unittest.TestCase):

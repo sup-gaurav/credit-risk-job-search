@@ -14,7 +14,7 @@ Each scan runs in this order, so that the most productive steps are done before 
 | 1b | Descriptions, applicant counts and apply links for the most promising unread roles found so far | LinkedIn job pages |
 | 2 | One query per target employer, restricted with LinkedIn's company filter: `"credit risk" OR "risk analytics" OR "risk modeling" OR "IFRS 9" OR "Basel" OR "model risk" OR "model validation"`, India, up to 3 pages, longest-waiting employer first | LinkedIn public job search |
 | 3 | One Naukri probe, and the roles from your LinkedIn and Naukri job alert emails when connected | Naukri.com, `inbox/alerts.json` |
-| 4 | Public job feeds for 269 India-based GCC and MNC employers, searched for credit risk terms and filtered strictly to India | Workday, Oracle HCM, Eightfold, Phenom, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, public listings |
+| 4 | Public job feeds for 393 India-based GCC and MNC employers, searched for credit risk terms and filtered strictly to India | Workday, Oracle HCM, Eightfold, Phenom, Radancy, Avature, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, public listings |
 | 5 | Matching and deduplication, descriptions of the remaining promising roles, then lookups of missing LinkedIn company ids | LinkedIn job pages |
 | 6 | Scoring, tiering, top-10 digest, publication | — |
 
@@ -28,7 +28,7 @@ Failed, capped, rate-limited or blocked sources are recorded as coverage gaps an
 
 - **Shortlist** — KPIs, the top 10 to apply to, and every scored role with filters for posting window (30h, 72h, 7 days, all), tier, employer category, city, platform, **India only** (on by default), target employers and verified-fresh roles. Each role opens a panel with its score breakdown, freshness evidence, matched keywords and source links. CSV export.
 - **Tracker** — stage, follow-up date and notes for each role you save or apply to, with due follow-ups first. Also holds your profile (years and skills), which shows gaps and adjusts the ranking, and optional sync between devices. See [Tracker and sync](#tracker-and-sync).
-- **Employers** — all 310 India-targeted GCC, MNC, and domestic BFSI/risk employers (269 with configured ATS feeds) by category and tier, with roles found in 30h and 72h, career-portal feed status, and one-click LinkedIn (past 24 hours), Naukri (posted today) and careers-page searches.
+- **Employers** — all 432 India-targeted GCC, MNC, and domestic BFSI/risk employers (393 with configured ATS feeds) by category and tier, with roles found in 30h and 72h, career-portal feed status, and one-click LinkedIn (past 24 hours), Naukri (posted today) and careers-page searches.
 - **Search launcher** — the LinkedIn skill queries with last-scan results, Naukri advanced searches, and the weekly and monthly manual platforms (iimjobs, eFinancialCareers, Instahyre, Wellfound, Cutshort) with due reminders.
 - **Coverage** — phase timings, per-query and per-portal outcomes, and run history.
 - **Bulk tracking** — check individual rows or **Select all matching jobs**, then mark them **Applied**, **Skip**, **Saved**, or **Reset to New** together. Select all includes rows behind “Show more”, but never jobs outside the current filters. It does not submit job applications.
