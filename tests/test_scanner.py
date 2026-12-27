@@ -933,6 +933,26 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         self.assertEqual((jobs[0]["precision"], jobs[0]["posted_text"], jobs[0]["reposted"]), ("hour", "3 hours ago", False))
 
+    def test_naukri_alerts_are_counted_over_a_week(self):
+        start = common.now_utc()
+        archive = {}
+
+        def scan(days, *ids):
+            now = start + timedelta(days=days)
+            common.save_json(alerts.ALERTS, {"updated": common.iso(now), "rows": [
+                {"platform": "naukri", "job_id": i, "title": "AVP", "company": "Bank", "received": common.iso(now - timedelta(hours=1))} for i in ids]})
+            rows, status = alerts.read(now, 72)
+            alerts.count_naukri(archive, rows, status, now)
+            return status["naukri_7d"], status["naukri_since"]
+        self.assertEqual(scan(0, "251200000001", "251200000002"), (2, common.iso(start)))
+        self.assertEqual(scan(0.2, "251200000001"), (2, common.iso(start)))  # the same alert read twice is one role
+        self.assertEqual(scan(5, "251200000003")[0], 3)  # the first two have left the inbox file, not the count
+        self.assertEqual(scan(8)[0], 1)
+        alerts.ALERTS.unlink()
+        rows, status = alerts.read(start, 72)
+        alerts.count_naukri(archive, rows, status, start)
+        self.assertNotIn("naukri_7d", status)
+
     def test_silent_or_missing_alert_feed_is_a_gap(self):
         self.assertEqual(alerts.read(common.now_utc(), 72)[1]["state"], "not_set_up")
         common.save_json(alerts.ALERTS, {"updated": common.iso(common.now_utc() - timedelta(days=3)), "rows": []})

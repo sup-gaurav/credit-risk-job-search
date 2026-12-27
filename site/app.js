@@ -679,6 +679,7 @@ function viewShortlist() {
   const due = tracked().filter(([, e]) => isDue(e)).length;
   if (due) notes.push(`<div class="note warn" data-testid="note-followups">${ico('clock')}<span>${due} follow-up${due === 1 ? ' is' : 's are'} due. <a href="#main" data-goto="tracker">Open the tracker</a></span></div>`);
   if (li.state && li.state !== 'ok') notes.push(`<div class="note warn" data-testid="note-coverage">${ico('alert')}<span>LinkedIn answered ${li.ok ?? 0} of ${li.queries ?? 0} queries${li.aborted ? ' before rate limiting stopped the scan' : ''}. Missing queries are gaps, not zero vacancies. <a href="#main" data-goto="coverage">See coverage</a></span></div>`);
+  if (naukriHealth()) notes.push(`<div class="note" data-testid="note-naukri-short">${ico('info')}<span>Few Naukri alerts are arriving (${naukriHealth().n} ${esc(naukriHealth().period)}). <a href="#main" data-goto="launcher">See which alerts to create</a></span></div>`);
   const cities = [...new Set(S.jobs.flatMap(j => j.cities?.length ? j.cities : [j.city]))].filter(Boolean).sort();
   const plats = [...new Set(S.jobs.flatMap(j => j.platforms))].sort();
   const sortBtn = (k, label) => `<button data-sort="${k}" data-testid="sort-${k}">${label}${S.sort.key === k ? (S.sort.dir < 0 ? ' ↓' : ' ↑') : ''}</button>`;
@@ -832,6 +833,18 @@ function viewEmployers() {
   </section>`;
 }
 
+/* Naukri is read only through its alert emails, so a quiet week usually means the alerts are missing. */
+function naukriHealth() {
+  const al = S.status.sources?.alerts || {}, nk = S.cfg.search.naukri, n = al.naukri_7d ?? al.naukri;
+  if (n == null || !nk.alerts_wanted || n >= nk.alerts_min_per_week) return null;
+  const since = al.naukri_since && Date.now() - Date.parse(al.naukri_since) < 7 * 864e5;
+  return {n, period: al.naukri_7d == null ? 'in the last scan' : since ? `since ${fmtIST(al.naukri_since)}, when counting began` : 'in the last 7 days'};
+}
+const naukriNote = () => {
+  const h = naukriHealth();
+  return !h ? '' : `<div class="note warn" data-testid="note-naukri-health">${ico('alert')}<span><b>Naukri alert emails brought ${h.n} role${h.n === 1 ? '' : 's'} ${esc(h.period)}.</b> Fewer than ${S.cfg.search.naukri.alerts_min_per_week} a week usually means alerts are missing. On Naukri, create a daily job alert for each of these: ${S.cfg.search.naukri.alerts_wanted.map(k => ext(nkUrl({k}), esc(k))).join(', ')}.</span></div>`;
+};
+
 /* ---------------------------------------------------------------- launcher */
 function viewLauncher() {
   const se = S.cfg.search, qs = S.status.queries || [];
@@ -846,6 +859,7 @@ function viewLauncher() {
     </tbody></table></div>
     <div class="head"><h2 class="h2">Naukri.com searches</h2><span class="sub">Posted today · opens in a new tab</span></div>
     <div class="note${viaMail || nk?.state === 'ok' ? '' : ' warn'}" data-testid="note-naukri">${ico(viaMail || nk?.state === 'ok' ? 'info' : 'alert')}<span>${nk?.state === 'ok' ? `Naukri answered the last scan with ${nk.returned} listings.` : `Naukri asks automated clients for an interactive check, so its search is not read. ${viaMail ? `Its job alert emails brought ${al.naukri} role${al.naukri === 1 ? '' : 's'} into the last scan.` : al.state === 'stale' ? `Its job alert emails were last read ${esc(rel(al.updated))}, so that script has stopped.` : 'Connect your job alert emails to bring its roles in automatically.'} ${viaMail ? '' : ext(`${GH}#job-alert-emails`, 'How to set it up')} These links open each search with the freshness filter applied.`}</span></div>
+    ${naukriNote()}
     <div class="tablewrap"><table data-testid="table-naukri"><thead><tr><th>Search</th><th>Keywords</th><th>Open</th></tr></thead><tbody>
       ${se.naukri.skill_searches.map((q, i) => `<tr><td><b>${esc(q.label)}</b></td><td class="mono">${esc(q.k)}${q.l ? ' · ' + esc(q.l) : ''}${q.experience != null ? ` · ${q.experience}+ yrs` : ''}</td><td>${ext(nkUrl(q), 'Posted today', 'btn sm', `link-naukri-${i}`)}</td></tr>`).join('')}
     </tbody></table></div>
@@ -926,6 +940,7 @@ function viewCoverage() {
       <div class="kpi"><div class="v">${fn.qualified_primary ?? 0}</div><div class="l">Cleared threshold, ${S.cfg.scoring.windows.primary_hours}h</div><div class="d">${fn.qualified_secondary ?? 0} within ${S.cfg.scoring.windows.secondary_hours}h</div></div>
     </div>
     <div class="note">${ico('info')}<span>${esc(st.coverage_note || '')}${li.no_company_id ? ` ${li.no_company_id} employers have no LinkedIn company id yet, so they are covered by the skill searches and their career portal until the scanner looks the id up.` : ''}</span></div>
+    ${naukriNote()}
     <div class="grid2">
       <div class="panel pad"><h3 class="h3">Phases</h3>${(st.phases || []).map(p => `<div class="phase"><span class="n">${esc(p.id)}</span><div><b>${esc(p.name)}</b><div class="d">${esc(phaseDetail(p))}</div></div><div class="nowrap">${stateTag(p.state)} <span class="muted">${p.seconds != null ? Math.round(p.seconds) + 's' : ''}</span></div></div>`).join('')}</div>
       <div class="panel pad"><h3 class="h3">Run history</h3>${hist.length ? `<div class="scrollx"><table style="margin-top:8px"><thead><tr><th>Scan</th><th class="num">${S.cfg.scoring.windows.primary_hours}h</th><th class="num">${S.cfg.scoring.windows.secondary_hours}h</th><th class="num">LinkedIn</th><th class="num">Portals</th><th class="num">Min</th></tr></thead><tbody>${hist.map(h => `<tr><td>${esc(fmtIST(h.started))}<div class="sub">${esc(h.trigger)}</div></td><td class="num">${h.qualified_primary}</td><td class="num">${h.qualified_secondary}</td><td class="num">${h.linkedin_ok}/${h.linkedin_queries}</td><td class="num">${h.ats_ok}</td><td class="num">${Math.round(h.duration_seconds / 60)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub">No history yet.</p>'}</div>

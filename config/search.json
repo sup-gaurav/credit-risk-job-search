@@ -34,6 +34,8 @@
     "workday_max_details": 6
   },
   "naukri": {
+    "alerts_wanted": ["credit risk modelling", "model validation", "model risk management", "IFRS 9", "ECL", "credit policy", "credit strategy"],
+    "alerts_min_per_week": 5,
     "skill_searches": [
       {"label": "Credit Risk AVP, Mumbai, 10-15 yrs, 25-50 LPA", "k": "credit risk avp", "l": "mumbai", "experience": 10, "ctc": ["25to50"]},
       {"label": "IFRS 9", "k": "ifrs 9"},
