@@ -27,6 +27,7 @@ Failed, capped, rate-limited or blocked sources are recorded as coverage gaps an
 ## Dashboard
 
 - **Shortlist** — KPIs, the top 10 to apply to, and every scored role with filters for posting window (30h, 72h, 7 days, all), tier, employer category, city, platform, **India only** (on by default), target employers and verified-fresh roles. **Second look** lists skipped roles that are still open, first seen in the last 14 days and scoring 75+, with **Reopen** and **I applied**. Each role opens a panel with its score breakdown, freshness evidence, matched keywords and source links. CSV export.
+- **Skip reasons** — after a skip, one optional tap records why: too junior, too senior, wrong function, location, pay, already applied or other. "Already applied" saves the role as Applied without today's date. The Tracker tab shows totals for the last 30 days.
 - **Tracker** — stage, follow-up date and notes for each role you save or apply to, with due follow-ups first. Also holds your profile (years and skills), which shows gaps and adjusts the ranking, and optional sync between devices. See [Tracker and sync](#tracker-and-sync).
 - **Employers** — all 432 India-targeted GCC, MNC, and domestic BFSI/risk employers (393 with configured ATS feeds) by category and tier, with roles found in 30h and 72h, career-portal feed status, and one-click LinkedIn (past 24 hours), Naukri (posted today) and careers-page searches.
 - **Search launcher** — the LinkedIn skill queries with last-scan results, Naukri advanced searches, and the weekly and monthly manual platforms (iimjobs, eFinancialCareers, Instahyre, Wellfound, Cutshort) with due reminders.
@@ -63,7 +64,7 @@ Naukri asks automated clients for an interactive check, so its search cannot be 
 
 ## Tracker and sync
 
-Marks, stages, notes and your profile are stored in your browser. To share them between phone and laptop:
+Marks, stages, notes, skip reasons and your profile are stored in your browser. To share them between phone and laptop:
 
 1. Create a **private** repository, for example `job-tracker`.
 2. Create a fine-grained token limited to that repository with **Contents: Read and write**.
