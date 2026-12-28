@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-28T05:03:39.874Z",
+ "updated": "2026-12-28T07:03:40.286Z",
  "unparsed": 0,
  "rows": [
   {
@@ -140,24 +140,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4471001944",
-   "title": "Deputy Manager-NEW VENTURES, TECH & INNOV-Data Specialist-Hyderabad/Bengaluru/Mumbai",
-   "company": "Deloitte",
-   "location": "Hyderabad",
-   "url": "https://www.linkedin.com/jobs/view/4471001944",
-   "received": "2026-12-25T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4471020201",
-   "title": "Deputy Manager-NEW VENTURES, TECH & INNOV-Data Specialist-Hyderabad/Bengaluru/Mumbai",
-   "company": "Deloitte",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4471020201",
-   "received": "2026-12-25T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4471381774",
    "title": "Credit Manager-FI Risk",
    "company": "IDFC FIRST Bank",
@@ -245,6 +227,15 @@
    "location": "Mumbai Metropolitan Region",
    "url": "https://www.linkedin.com/jobs/view/4488896584",
    "received": "2026-12-26T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4489306659",
+   "title": "Manager - Business Consulting Risk - National - CNS - Risk - Risk Management - Gurgaon",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4489306659",
+   "received": "2026-12-28T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -500,39 +491,48 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4506165488",
-   "title": "Data Operations - Manager",
+   "job_id": "4506637638",
+   "title": "Data Engineer - Oficer",
    "company": "State Street",
-   "location": "Pune Division",
-   "url": "https://www.linkedin.com/jobs/view/4506165488",
-   "received": "2026-12-25T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506168476",
-   "title": "Senior Program Manager, Last Mile Analytics and Quality",
-   "company": "Amazon",
-   "location": "Hyderabad",
-   "url": "https://www.linkedin.com/jobs/view/4506168476",
-   "received": "2026-12-25T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506178260",
-   "title": "Senior Program Manager, Last Mile Analytics and Quality",
-   "company": "Amazon",
    "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506178260",
-   "received": "2026-12-25T06:57:13.000Z"
+   "url": "https://www.linkedin.com/jobs/view/4506637638",
+   "received": "2026-12-28T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
-   "job_id": "4506184884",
-   "title": "Performance & Business Management Analyst, AVP",
-   "company": "NatWest Group",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4506184884",
-   "received": "2026-12-25T06:57:13.000Z"
+   "job_id": "4506639579",
+   "title": "Recon Conversion Analyst-Senior Manager",
+   "company": "State Street",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506639579",
+   "received": "2026-12-28T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506641538",
+   "title": "Finance Risk Infrastructure Business Solutions - Manager",
+   "company": "State Street",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506641538",
+   "received": "2026-12-28T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506645518",
+   "title": "Data Analytics & Management - Manager",
+   "company": "State Street",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506645518",
+   "received": "2026-12-28T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506647440",
+   "title": "Transfer Agency Senior Business Analyst, Officer",
+   "company": "State Street",
+   "location": "Mumbai Metropolitan Region",
+   "url": "https://www.linkedin.com/jobs/view/4506647440",
+   "received": "2026-12-28T06:57:13.000Z"
   }
  ]
 }
