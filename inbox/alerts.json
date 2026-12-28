@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-28T07:03:40.286Z",
+ "updated": "2026-12-28T09:03:40.744Z",
  "unparsed": 0,
  "rows": [
   {
@@ -104,15 +104,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4462948446",
-   "title": "1985057-Assistant Manager",
-   "company": "EXL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4462948446",
-   "received": "2026-12-25T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4464415718",
    "title": "Area Credit Manager",
    "company": "ABC - Aditya Birla Housing Finance Limited",
@@ -137,15 +128,6 @@
    "location": "Delhi",
    "url": "https://www.linkedin.com/jobs/view/4465385933",
    "received": "2026-12-28T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4471381774",
-   "title": "Credit Manager-FI Risk",
-   "company": "IDFC FIRST Bank",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4471381774",
-   "received": "2026-12-25T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -311,15 +293,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4496918319",
-   "title": "Risk - Credit Risk - Associate - Bengaluru",
-   "company": "Goldman Sachs",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4496918319",
-   "received": "2026-12-25T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4497308868",
    "title": "Technology Financial Governance Lead Analyst",
    "company": "Citi",
@@ -344,15 +317,6 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4497512303",
    "received": "2026-12-26T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4497615883",
-   "title": "Senior Credit Analyst",
-   "company": "Russell Investments",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4497615883",
-   "received": "2026-12-25T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -416,24 +380,6 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4504715153",
    "received": "2026-12-27T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4504929929",
-   "title": "Commercial Lending Management Credit Underwriting - SVP",
-   "company": "Citi",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4504929929",
-   "received": "2026-12-25T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4504951061",
-   "title": "Senior Credit Officer, Commercial Lending — Vice President",
-   "company": "Citi",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4504951061",
-   "received": "2026-12-25T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
