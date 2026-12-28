@@ -24,6 +24,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from . import alerts, ats, linkedin, naukri, requirements
 from .common import (CONFIG, DATA, STATE, Budget, Http, age_hours, iso, load_json, norm, norm_company, norm_title,
                      now_utc, parse_iso, posted_estimate, relative_bounds, save_json, stable_id)
+from .descriptions import save_descriptions
 from .scoring import Scorer
 
 PRECISION_RANK = {"hour": 3, "day": 2, "coarse": 1, "updated": 0, "alert": 0, None: -1}
@@ -795,6 +796,7 @@ class Scan:
                 job["skill_hits"] = self.scorer.skills(job["title"] + "\n" + desc)[1]
                 job["desc_chars"], job["excerpt"] = len(desc), desc[:700]
                 job["req"] = requirements.extract(desc, self.req_terms)
+                self.__dict__.setdefault("full_text", {})[job["id"]] = desc
                 del job["description"]
 
     @staticmethod
@@ -1008,6 +1010,7 @@ class Scan:
             }])[-45:]
         status["history"] = self.archive["history"]
         save_json(DATA / "jobs.json", {"generated_at": iso(now), "scan_started": iso(self.started), "jobs": out})
+        save_descriptions(DATA / "descriptions.json", out, self.__dict__.get("full_text", {}))
         save_json(DATA / "status.json", status, indent=1)
         save_json(DATA / "config.json", self.site_config())
         save_json(ARCHIVE, self.archive)
