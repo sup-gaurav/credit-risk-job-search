@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-27T13:03:40.485Z",
+ "updated": "2026-12-28T03:03:40.344Z",
  "unparsed": 0,
  "rows": [
   {
@@ -29,6 +29,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4446325447",
    "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446723628",
+   "title": "3562971-Manager",
+   "company": "EXL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446723628",
+   "received": "2026-12-28T02:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -101,6 +110,24 @@
    "location": "Maharashtra, India",
    "url": "https://www.linkedin.com/jobs/view/4464415718",
    "received": "2026-12-27T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4465385930",
+   "title": "Retail - Area Credit Manager - Jayanagar",
+   "company": "ABC - Aditya Birla Housing Finance Limited",
+   "location": "Karnataka, India",
+   "url": "https://www.linkedin.com/jobs/view/4465385930",
+   "received": "2026-12-28T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4465385933",
+   "title": "Area Credit Manager-Informal-Delhi",
+   "company": "ABC - Aditya Birla Housing Finance Limited",
+   "location": "Delhi",
+   "url": "https://www.linkedin.com/jobs/view/4465385933",
+   "received": "2026-12-28T02:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -221,6 +248,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4489595484",
+   "title": "AVP - Credit Underwriting - Commercial Real Estate",
+   "company": "Citi",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4489595484",
+   "received": "2026-12-28T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4489598380",
    "title": "Institutional Credit Management - Underwriter - Officer",
    "company": "Citi",
@@ -308,6 +344,15 @@
    "location": "Mumbai Metropolitan Region",
    "url": "https://www.linkedin.com/jobs/view/4497615883",
    "received": "2026-12-25T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4497753557",
+   "title": "Area Operations Manager",
+   "company": "IDFC FIRST Bank",
+   "location": "Rajkot",
+   "url": "https://www.linkedin.com/jobs/view/4497753557",
+   "received": "2026-12-28T02:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -428,6 +473,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505513984",
+   "title": "Financial Spreading (Delivery Lead/ Manager)",
+   "company": "Acuity Analytics",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505513984",
+   "received": "2026-12-28T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506130614",
    "title": "Senior Manager - Rewards and Loyalty",
    "company": "SBI Card",
@@ -482,34 +536,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4506194458",
-   "title": "Assistant Vice President - Operations Team Lead - GCO",
-   "company": "Bank of America",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4506194458",
-   "received": "2026-12-25T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4506301124",
    "title": "Business Transformation Senior Manager",
    "company": "Accenture in India",
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4506301124",
    "received": "2026-12-25T04:57:13.000Z"
-  },
-  {
-   "platform": "naukri",
-   "job_id": "251126035084",
-   "url": "https://www.naukri.com/aurus/job-listings-251126035084",
-   "title": "Data Scientist- Immediate joiner-5+ Year- Bangalore/Chennai/Hyderabad",
-   "company": "Wipro",
-   "location": "Hybrid - Hyderabad, Chennai, Bengaluru",
-   "years": [
-    5,
-    10
-   ],
-   "received": "2026-12-25T02:31:59.000Z"
   }
  ]
 }
