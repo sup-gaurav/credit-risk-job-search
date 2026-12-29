@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-29T05:03:39.643Z",
+ "updated": "2026-12-29T07:03:39.645Z",
  "unparsed": 0,
  "rows": [
   {
@@ -14,12 +14,30 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4411672378",
+   "title": "Senior Analyst/Lead Analyst/Principal Analyst – Private Credit (Asset Management)",
+   "company": "D. E. Shaw India Private Limited",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4411672378",
+   "received": "2026-12-29T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4423619576",
    "title": "FS-RISK CONSULTING-FSRM - QTB-Senior",
    "company": "EY",
    "location": "Hyderabad",
    "url": "https://www.linkedin.com/jobs/view/4423619576",
    "received": "2026-12-27T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4436510523",
+   "title": "GBM - Systematic Credit - Quantitative Engineering - VP - Bengaluru",
+   "company": "Goldman Sachs",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4436510523",
+   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -92,15 +110,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4446747258",
    "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4455207320",
-   "title": "Manager",
-   "company": "Bank of America",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4455207320",
-   "received": "2026-12-26T06:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -230,24 +239,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4495763936",
-   "title": "Senior Project Manager - Business Consulting PI - TMT - CNS - BC - FINANCE - Gurgaon",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4495763936",
-   "received": "2026-12-26T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4495795526",
-   "title": "FAAS - FIS Integrity Senior",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4495795526",
-   "received": "2026-12-26T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4496133144",
    "title": "Senior Manager - Business Consulting PI - TMT - CNS - BC - FINANCE - Gurgaon",
    "company": "EY",
@@ -275,21 +266,21 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4498211648",
-   "title": "Associate Director, Pipeline and Portfolio Intelligence (Knowledge Services)GDN Advisory - Global Capability Center",
-   "company": "Alvarez & Marsal",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4498211648",
-   "received": "2026-12-26T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4498284522",
    "title": "Lead Credit Officer - VP",
    "company": "JPMorganChase",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4498284522",
    "received": "2026-12-26T08:57:11.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4498405799",
+   "title": "AVP - Credit Analytics",
+   "company": "OakNorth in India",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4498405799",
+   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -302,21 +293,21 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4504256111",
-   "title": "Procure to Pay Operations Assoc Director",
-   "company": "Accenture in India",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4504256111",
-   "received": "2026-12-26T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4504715153",
    "title": "Associate Specialist, Data Analytics | Advanced Microsoft Excel (incl. VBA), Microsoft Access and SQL skills, Power BI, Power Apps / Power Automate",
    "company": "Northern Trust",
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4504715153",
    "received": "2026-12-27T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505008139",
+   "title": "CreditSea",
+   "company": "Raipur",
+   "location": "Apply with resume & profile",
+   "url": "https://www.linkedin.com/jobs/view/4505008139",
+   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -335,15 +326,6 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4505027305",
    "received": "2026-12-29T02:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505217421",
-   "title": "KSA INC",
-   "company": "Gurugram",
-   "location": "Apply with resume & profile",
-   "url": "https://www.linkedin.com/jobs/view/4505217421",
-   "received": "2026-12-26T06:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -398,6 +380,15 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4505581223",
    "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505596349",
+   "title": "Credit Manager-Home Loans",
+   "company": "IDFC FIRST Bank",
+   "location": "Jaipur",
+   "url": "https://www.linkedin.com/jobs/view/4505596349",
+   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -461,6 +452,15 @@
    "location": "Pune Division",
    "url": "https://www.linkedin.com/jobs/view/4506692161",
    "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506804281",
+   "title": "Senior Analyst/ AVP - Credit Underwriting",
+   "company": "SMBC Group",
+   "location": "Mumbai Metropolitan Region",
+   "url": "https://www.linkedin.com/jobs/view/4506804281",
+   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
