@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-29T11:03:40.373Z",
+ "updated": "2026-12-29T19:03:45.124Z",
  "unparsed": 0,
  "rows": [
   {
@@ -497,6 +497,110 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4506831295",
    "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "241226500404",
+   "url": "https://www.naukri.com/aurus/job-listings-241226500404",
+   "title": "Solutions Architect",
+   "company": "Databricks",
+   "location": "Hybrid - Hybrid",
+   "years": [
+    10,
+    15
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "241226920701",
+   "url": "https://www.naukri.com/aurus/job-listings-241226920701",
+   "title": "Solution Architect-Data Platforms",
+   "company": "IBM",
+   "location": "Bengaluru",
+   "years": [
+    8,
+    10
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "241226927178",
+   "url": "https://www.naukri.com/aurus/job-listings-241226927178",
+   "title": "Senior Manager",
+   "company": "Axtria",
+   "location": "Noida",
+   "years": [
+    8,
+    13
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "241226927187",
+   "url": "https://www.naukri.com/aurus/job-listings-241226927187",
+   "title": "Associate Director",
+   "company": "Axtria",
+   "location": "Noida",
+   "years": [
+    12,
+    17
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "251226009995",
+   "url": "https://www.naukri.com/aurus/job-listings-251226009995",
+   "title": "Senior Manager/ Manager Governance, Risk & Compliance (Internal Audit)",
+   "company": "Client of JOBPOINT",
+   "location": "Hybrid - Bengaluru",
+   "years": [
+    6,
+    11
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "281226016842",
+   "url": "https://www.naukri.com/aurus/job-listings-281226016842",
+   "title": "Business Intelligence Architect",
+   "company": "Panasonic Life Solutions",
+   "location": "Hybrid - Gurugram",
+   "years": [
+    7,
+    12
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "281226017418",
+   "url": "https://www.naukri.com/aurus/job-listings-281226017418",
+   "title": "Data Product Manager",
+   "company": "iOPEX",
+   "location": "Hybrid - Bengaluru",
+   "years": [
+    10,
+    18
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "281226019728",
+   "url": "https://www.naukri.com/aurus/job-listings-281226019728",
+   "title": "Lead AI/ML Engineer",
+   "company": "Armakuni",
+   "location": "Ahmedabad",
+   "years": [
+    5,
+    10
+   ],
+   "received": "2026-12-29T18:59:05.000Z"
   }
  ]
 }
