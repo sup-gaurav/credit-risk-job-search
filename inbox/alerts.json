@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-28T09:03:40.744Z",
+ "updated": "2026-12-29T03:03:41.492Z",
  "unparsed": 0,
  "rows": [
   {
@@ -182,15 +182,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4473024241",
    "received": "2026-12-26T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4481268682",
-   "title": "Central Risk Leader Prevention Systems",
-   "company": "YES BANK",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4481268682",
-   "received": "2026-12-26T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -383,6 +374,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505027305",
+   "title": "Head of Financial Crime BBPLC India & MLRO (Mumbai branch)",
+   "company": "Barclays",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4505027305",
+   "received": "2026-12-29T02:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505217421",
    "title": "KSA INC",
    "company": "Gurugram",
@@ -479,6 +479,24 @@
    "location": "Mumbai Metropolitan Region",
    "url": "https://www.linkedin.com/jobs/view/4506647440",
    "received": "2026-12-28T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506817789",
+   "title": "Vice President AML Transformation Investigations Stream Lead",
+   "company": "BNP Paribas",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506817789",
+   "received": "2026-12-29T02:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506828161",
+   "title": "Vice President AML Transformation : Change Management",
+   "company": "BNP Paribas",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506828161",
+   "received": "2026-12-29T02:57:14.000Z"
   }
  ]
 }
