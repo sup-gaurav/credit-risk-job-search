@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-29T03:03:41.492Z",
+ "updated": "2026-12-29T05:03:39.643Z",
  "unparsed": 0,
  "rows": [
   {
@@ -185,24 +185,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4486362813",
-   "title": "Specialist, Analytics and Insights - Enterprise Solutions Business Advisor - Hyderabad",
-   "company": "Deloitte",
-   "location": "Hyderabad",
-   "url": "https://www.linkedin.com/jobs/view/4486362813",
-   "received": "2026-12-26T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4488896584",
-   "title": "Sr. Operations Manager",
-   "company": "Bank of America",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4488896584",
-   "received": "2026-12-26T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4489306659",
    "title": "Manager - Business Consulting Risk - National - CNS - Risk - Risk Management - Gurgaon",
    "company": "EY",
@@ -218,15 +200,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4489311435",
    "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4489574478",
-   "title": "GDS RMS Independence - PCIP Core Lead Analyst",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4489574478",
-   "received": "2026-12-26T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -284,24 +257,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4497308868",
-   "title": "Technology Financial Governance Lead Analyst",
-   "company": "Citi",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4497308868",
-   "received": "2026-12-26T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4497316612",
-   "title": "Global Data Senior Manager, Marketing Measurement & Tag Management",
-   "company": "Boston Consulting Group (BCG)",
-   "location": "Gurgaon",
-   "url": "https://www.linkedin.com/jobs/view/4497316612",
-   "received": "2026-12-26T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4497512303",
    "title": "Senior FI Risk Analyst",
    "company": "IDFC FIRST Bank",
@@ -347,15 +302,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4503562893",
-   "title": "Data Analyst",
-   "company": "Barclays",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4503562893",
-   "received": "2026-12-26T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4504256111",
    "title": "Procure to Pay Operations Assoc Director",
    "company": "Accenture in India",
@@ -371,6 +317,15 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4504715153",
    "received": "2026-12-27T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505019638",
+   "title": "Liquidity Risk Reporting - Assistant Vice President",
+   "company": "Barclays",
+   "location": "Chennai",
+   "url": "https://www.linkedin.com/jobs/view/4505019638",
+   "received": "2026-12-29T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -437,6 +392,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505581223",
+   "title": "Fixed Income Division - Senior Manager, Asia Credit COO (Mumbai)",
+   "company": "Morgan Stanley",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4505581223",
+   "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506637638",
    "title": "Data Engineer - Oficer",
    "company": "State Street",
@@ -482,6 +446,24 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4506678507",
+   "title": "Data Analytics & Management - Senior Associate",
+   "company": "State Street",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506678507",
+   "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506692161",
+   "title": "Data Analysis, Manager",
+   "company": "State Street",
+   "location": "Pune Division",
+   "url": "https://www.linkedin.com/jobs/view/4506692161",
+   "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506817789",
    "title": "Vice President AML Transformation Investigations Stream Lead",
    "company": "BNP Paribas",
@@ -497,6 +479,24 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506828161",
    "received": "2026-12-29T02:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506830318",
+   "title": "Associate - Data Scientist",
+   "company": "JPMorganChase",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506830318",
+   "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506831295",
+   "title": "Business Manager - Associate",
+   "company": "JPMorganChase",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506831295",
+   "received": "2026-12-29T04:57:13.000Z"
   }
  ]
 }
