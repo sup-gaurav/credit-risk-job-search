@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-29T09:03:39.951Z",
+ "updated": "2026-12-29T11:03:40.373Z",
  "unparsed": 0,
  "rows": [
   {
@@ -185,24 +185,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4472311142",
-   "title": "Senior Business Risk Analyst - Supply Chain Finance",
-   "company": "IDFC FIRST Bank",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4472311142",
-   "received": "2026-12-26T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4473024241",
-   "title": "Auditor",
-   "company": "YES BANK",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4473024241",
-   "received": "2026-12-26T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4489306659",
    "title": "Manager - Business Consulting Risk - National - CNS - Risk - Risk Management - Gurgaon",
    "company": "EY",
@@ -239,30 +221,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4490392860",
-   "title": "Lead Analyst - Strategic Modeling and Analytics-2",
-   "company": "First Citizens India",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4490392860",
-   "received": "2026-12-26T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4496133144",
    "title": "Senior Manager - Business Consulting PI - TMT - CNS - BC - FINANCE - Gurgaon",
    "company": "EY",
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4496133144",
    "received": "2026-12-27T12:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4497512303",
-   "title": "Senior FI Risk Analyst",
-   "company": "IDFC FIRST Bank",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4497512303",
-   "received": "2026-12-26T10:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -275,30 +239,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4498284522",
-   "title": "Lead Credit Officer - VP",
-   "company": "JPMorganChase",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4498284522",
-   "received": "2026-12-26T10:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4498405799",
    "title": "AVP - Credit Analytics",
    "company": "OakNorth in India",
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4498405799",
    "received": "2026-12-29T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4498501555",
-   "title": "Credit Relationship Manager",
-   "company": "Mashreq",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4498501555",
-   "received": "2026-12-26T10:57:13.000Z"
   },
   {
    "platform": "linkedin",
