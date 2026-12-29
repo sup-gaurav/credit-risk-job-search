@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-29T07:03:39.645Z",
+ "updated": "2026-12-29T09:03:39.951Z",
  "unparsed": 0,
  "rows": [
   {
@@ -47,6 +47,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4446325447",
    "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4446579527",
+   "title": "Assistant Vice President",
+   "company": "EXL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4446579527",
+   "received": "2026-12-29T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -271,7 +280,7 @@
    "company": "JPMorganChase",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4498284522",
-   "received": "2026-12-26T08:57:11.000Z"
+   "received": "2026-12-26T10:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -329,6 +338,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505028266",
+   "title": "AVP – Operations Lead",
+   "company": "Barclays",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505028266",
+   "received": "2026-12-29T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505277819",
    "title": "Analytics and Modeling Associate Manager",
    "company": "Accenture services Pvt Ltd",
@@ -380,6 +398,15 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4505581223",
    "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505596343",
+   "title": "Vice President, Data Analytics",
+   "company": "Portage Point Partners",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505596343",
+   "received": "2026-12-29T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -437,6 +464,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4506665982",
+   "title": "Deputy Vice President - Banking & Treasury",
+   "company": "SBI Card",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506665982",
+   "received": "2026-12-29T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506678507",
    "title": "Data Analytics & Management - Senior Associate",
    "company": "State Street",
@@ -470,6 +506,24 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506817789",
    "received": "2026-12-29T02:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506819782",
+   "title": "Deputy Vice President - Platform (Statement)",
+   "company": "SBI Card",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506819782",
+   "received": "2026-12-29T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506819964",
+   "title": "Service Delivery Manager, Director",
+   "company": "NatWest Group",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506819964",
+   "received": "2026-12-29T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
