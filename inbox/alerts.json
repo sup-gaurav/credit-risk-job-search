@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-30T09:03:42.023Z",
+ "updated": "2026-12-30T11:03:40.653Z",
  "unparsed": 0,
  "rows": [
   {
@@ -245,6 +245,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505028266",
    "received": "2026-12-29T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505047922",
+   "title": "RightMatch HR Services Private Limited",
+   "company": "Mumbai",
+   "location": "Apply with resume & profile",
+   "url": "https://www.linkedin.com/jobs/view/4505047922",
+   "received": "2026-12-30T10:57:13.000Z"
   },
   {
    "platform": "linkedin",
