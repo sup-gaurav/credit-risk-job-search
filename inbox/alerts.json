@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-30T03:03:42.578Z",
+ "updated": "2026-12-30T05:03:40.125Z",
  "unparsed": 0,
  "rows": [
   {
@@ -11,15 +11,6 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4411672378",
    "received": "2026-12-29T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4423619576",
-   "title": "FS-RISK CONSULTING-FSRM - QTB-Senior",
-   "company": "EY",
-   "location": "Hyderabad",
-   "url": "https://www.linkedin.com/jobs/view/4423619576",
-   "received": "2026-12-27T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -122,42 +113,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4471741223",
-   "title": "Oracle Finance-OFSAA-Senior",
-   "company": "EY",
-   "location": "Noida",
-   "url": "https://www.linkedin.com/jobs/view/4471741223",
-   "received": "2026-12-27T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4471743167",
-   "title": "Oracle Finance-OFSAA-Senior",
-   "company": "EY",
-   "location": "Kochi",
-   "url": "https://www.linkedin.com/jobs/view/4471743167",
-   "received": "2026-12-27T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4471746056",
-   "title": "Agile-SAP SAC-Senior",
-   "company": "EY",
-   "location": "Noida",
-   "url": "https://www.linkedin.com/jobs/view/4471746056",
-   "received": "2026-12-27T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4471747000",
-   "title": "Agile-SAP SAC-Senior",
-   "company": "EY",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4471747000",
-   "received": "2026-12-27T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4489306659",
    "title": "Manager - Business Consulting Risk - National - CNS - Risk - Risk Management - Gurgaon",
    "company": "EY",
@@ -230,12 +185,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4504715153",
-   "title": "Associate Specialist, Data Analytics | Advanced Microsoft Excel (incl. VBA), Microsoft Access and SQL skills, Power BI, Power Apps / Power Automate",
-   "company": "Northern Trust",
+   "job_id": "4499281168",
+   "title": "Senior Manager-Risk Management",
+   "company": "Mashreq",
    "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4504715153",
-   "received": "2026-12-27T04:57:13.000Z"
+   "url": "https://www.linkedin.com/jobs/view/4499281168",
+   "received": "2026-12-30T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -272,6 +227,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505028266",
    "received": "2026-12-29T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505083371",
+   "title": "Quant Analytics Counterparty Credit Risk (CCR) - Vice President",
+   "company": "Barclays",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4505083371",
+   "received": "2026-12-30T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -347,12 +311,48 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505867686",
+   "title": "Risk Manager",
+   "company": "IDFC FIRST Bank",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4505867686",
+   "received": "2026-12-30T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505877390",
    "title": "Head of KAM Management, Warehousing & E2E Clients (AVP/VP)",
    "company": "Prozo",
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505877390",
    "received": "2026-12-30T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506217352",
+   "title": "Senior Analyst-Risk Management",
+   "company": "American Express",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506217352",
+   "received": "2026-12-30T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506220110",
+   "title": "Senior Analyst-Risk Management",
+   "company": "American Express",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506220110",
+   "received": "2026-12-30T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506223650",
+   "title": "Senior Portfolio Analyst-Wholesale",
+   "company": "IDFC FIRST Bank",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506223650",
+   "received": "2026-12-30T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
