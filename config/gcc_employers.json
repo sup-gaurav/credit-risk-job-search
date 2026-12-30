@@ -142,12 +142,10 @@
         "BA Continuum",
         "Bank of America Merrill Lynch"
       ],
-      "careers_url": "https://careers.bankofamerica.com/en-us/job-search/india",
+      "careers_url": "https://careers.bankofamerica.com/en-us/job-search",
       "ats": {
-        "type": "workday",
-        "host": "ghr.wd1.myworkdayjobs.com",
-        "site": "Lateral-US",
-        "india_only": false,
+        "type": "bofa",
+        "host": "careers.bankofamerica.com",
         "verified": true
       },
       "conditional": false,
@@ -191,12 +189,11 @@
         "DWS Group",
         "DWS"
       ],
-      "careers_url": "https://careers.db.com/",
+      "careers_url": "https://careers.db.com/professionals/search-roles/",
       "ats": {
-        "type": "workday",
-        "host": "db.wd3.myworkdayjobs.com",
-        "site": "DBWebsite",
-        "india_only": false,
+        "type": "beesite",
+        "host": "api-deutschebank.beesite.de",
+        "country_id": 81,
         "verified": true
       },
       "conditional": false,
@@ -299,8 +296,14 @@
         "HSBC Bank",
         "HSBC Technology India"
       ],
-      "careers_url": "https://mycareer.hsbc.com/",
-      "ats": null,
+      "careers_url": "https://portal.careers.hsbc.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "portal.careers.hsbc.com",
+        "domain": "hsbc.com",
+        "api_version": "v2",
+        "verified": true
+      },
       "conditional": false,
       "points": null,
       "note": ""
@@ -389,12 +392,10 @@
         "Wells Fargo India",
         "Wells Fargo India Solutions"
       ],
-      "careers_url": "https://www.wellsfargojobs.com/en/india-locations",
+      "careers_url": "https://www.wellsfargojobs.com/en/jobs/?country=India",
       "ats": {
-        "type": "workday",
-        "host": "wf.wd1.myworkdayjobs.com",
-        "site": "WellsFargoJobs",
-        "india_only": false,
+        "type": "wellsfargo",
+        "host": "www.wellsfargojobs.com",
         "verified": true
       },
       "conditional": false,
@@ -1245,8 +1246,13 @@
         "Bain",
         "Bain Capability Network"
       ],
-      "careers_url": "https://www.bain.com/careers/",
-      "ats": null,
+      "careers_url": "https://careers.bain.com/jobs/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "careers.bain.com",
+        "path": "/jobs/SearchJobs",
+        "verified": true
+      },
       "conditional": false,
       "points": null,
       "note": ""
@@ -3012,12 +3018,11 @@
         "Mastercard",
         "MasterCard"
       ],
-      "careers_url": "https://careers.mastercard.com/",
+      "careers_url": "https://careers.mastercard.com/us/en/search-results",
       "ats": {
-        "type": "workday",
-        "host": "mastercard.wd1.myworkdayjobs.com",
-        "site": "CorporateCareers",
-        "india_only": false,
+        "type": "phenom",
+        "host": "careers.mastercard.com",
+        "path": "/us/en/search-results",
         "verified": true
       },
       "conditional": false,
@@ -3811,12 +3816,10 @@
       "aliases": [
         "BlackRock"
       ],
-      "careers_url": "https://careers.blackrock.com/location/india-jobs/45831/1269750/2/1",
+      "careers_url": "https://careers.blackrock.com/search-jobs",
       "ats": {
-        "type": "workday",
-        "host": "blackrock.wd1.myworkdayjobs.com",
-        "site": "BlackRock_Professional",
-        "india_only": false,
+        "type": "radancy",
+        "host": "careers.blackrock.com",
         "verified": true
       },
       "conditional": false,
@@ -3863,12 +3866,11 @@
         "State Street Corporation",
         "State Street Global Advisors"
       ],
-      "careers_url": "https://careers.statestreet.com/india",
+      "careers_url": "https://careers.statestreet.com/global/en/search-results",
       "ats": {
-        "type": "workday",
-        "host": "statestreet.wd1.myworkdayjobs.com",
-        "site": "Global",
-        "india_only": false,
+        "type": "phenom",
+        "host": "careers.statestreet.com",
+        "path": "/global/en/search-results",
         "verified": true
       },
       "conditional": false,
@@ -9687,6 +9689,142 @@
       "note": "",
       "linkedin_scan": false,
       "n": 432
+    },
+    {
+      "id": "macquarie-group",
+      "name": "Macquarie Group",
+      "category": "A",
+      "tier": "A3",
+      "focus": "Global Investment Bank & Asset Management GCC (India)",
+      "query": "Macquarie Group",
+      "aliases": [
+        "Macquarie Group",
+        "Macquarie"
+      ],
+      "careers_url": "https://recruitment.macquarie.com/en_US/careers/SearchJobs",
+      "ats": {
+        "type": "avature",
+        "host": "recruitment.macquarie.com",
+        "path": "/en_US/careers/SearchJobs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 433
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Cloud, AI & Enterprise Tech MNC (India)",
+      "query": "Microsoft",
+      "aliases": [
+        "Microsoft"
+      ],
+      "careers_url": "https://apply.careers.microsoft.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "apply.careers.microsoft.com",
+        "domain": "microsoft.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 434
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Tech, FinTech & Risk Analytics MNC (India)",
+      "query": "Amazon",
+      "aliases": [
+        "Amazon"
+      ],
+      "careers_url": "https://www.amazon.jobs/en/",
+      "ats": {
+        "type": "amazon",
+        "host": "www.amazon.jobs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 435
+    },
+    {
+      "id": "atlassian",
+      "name": "Atlassian",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise Software MNC (India)",
+      "query": "Atlassian",
+      "aliases": [
+        "Atlassian"
+      ],
+      "careers_url": "https://www.atlassian.com/company/careers/all-jobs",
+      "ats": {
+        "type": "atlassian",
+        "host": "www.atlassian.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 436
+    },
+    {
+      "id": "wipro",
+      "name": "Wipro",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT, Consulting & Risk Analytics Services (India)",
+      "query": "Wipro",
+      "aliases": [
+        "Wipro"
+      ],
+      "careers_url": "https://careers.wipro.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.wipro.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 437
+    },
+    {
+      "id": "hcltech",
+      "name": "HCLTech",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global IT, Engineering & Risk Analytics Services (India)",
+      "query": "HCLTech",
+      "aliases": [
+        "HCLTech",
+        "HCL Technologies"
+      ],
+      "careers_url": "https://careers.hcltech.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.hcltech.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 438
     }
   ]
 }

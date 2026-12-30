@@ -258,19 +258,21 @@ def ashby(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
 def eightfold(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     host = cfg["host"].strip().rstrip("/")
     domain = cfg["domain"].strip()
+    is_v2 = cfg.get("api_version") == "v2"
     rows, seen = [], set()
     for term in _terms(settings, ("credit risk", "risk")):
         if budget.spent:
             return rows, "budget_exhausted"
+        api_path = "/api/apply/v2/jobs" if is_v2 else "/api/pcsx/search"
         resp = http.get(
-            f"https://{host}/api/pcsx/search",
+            f"https://{host}{api_path}",
             params={"domain": domain, "location": "India", "query": term, "start": 0, "num": 20},
             headers={"Accept": "application/json"},
         )
         if resp.status_code != 200:
             return rows, f"http_{resp.status_code}"
-        data = (resp.json() or {}).get("data") or {}
-        positions = data.get("positions")
+        body = resp.json() or {}
+        positions = body.get("positions") if is_v2 else (body.get("data") or {}).get("positions")
         if not isinstance(positions, list):
             return rows, "unexpected_response"
         for pos in positions:
@@ -278,26 +280,27 @@ def eightfold(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget)
             if not jid or jid in seen:
                 continue
             title = (pos.get("name") or "").strip()
-            locs = pos.get("locations") or []
+            locs = pos.get("locations") or ([pos.get("location")] if pos.get("location") else [])
             loc_text = ", ".join(str(x) for x in locs if x)
             if not RELEVANT.search(title) or not INDIA.search(loc_text):
                 continue
             seen.add(jid)
-            ts = pos.get("postedTs") or pos.get("creationTs")
+            ts = pos.get("postedTs") or pos.get("creationTs") or pos.get("t_create") or pos.get("t_update")
             posted_iso = None
             if ts is not None:
                 try:
                     posted_iso = iso(datetime.fromtimestamp(int(ts), timezone.utc))
                 except (TypeError, ValueError, OSError):
                     posted_iso = None
-            pos_url = (pos.get("positionUrl") or "").strip()
+            pos_url = (pos.get("canonicalPositionUrl") or pos.get("positionUrl") or "").strip()
             if pos_url.startswith("/"):
                 url = f"https://{host}{pos_url}"
             elif pos_url.startswith("http"):
                 url = pos_url
             else:
                 url = f"https://{host}/careers"
-            rows.append(_row(emp["name"], title, locs[0] if locs else "India", url, jid, "eightfold", posted_iso=posted_iso))
+            desc = clean_text(pos.get("job_description") or "") if is_v2 else ""
+            rows.append(_row(emp["name"], title, locs[0] if locs else "India", url, jid, "eightfold", posted_iso=posted_iso, description=desc or None))
     return rows, "ok"
 
 
@@ -585,7 +588,13 @@ def avature(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
             return rows, f"http_{resp.status_code}"
         soup = BeautifulSoup(resp.text or "", "html.parser")
         for art in soup.select("article.article--result"):
-            a = next((x for x in art.select("a[href*='JobDetail']") if x.get_text(strip=True)), None)
+            a = next(
+                (
+                    x for x in art.select("a[href*='JobDetail'], a[href*='FolderDetail']")
+                    if x.get_text(strip=True) and x.get_text(" ", strip=True).lower() not in ("learn more", "apply", "apply now", "view job", "view role")
+                ),
+                None,
+            )
             if not a:
                 continue
             title = a.get_text(" ", strip=True)
@@ -618,6 +627,177 @@ def avature(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
     return rows, "ok"
 
 
+def beesite(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    host = cfg["host"].strip().rstrip("/")
+    country_id = cfg.get("country_id", 81)
+    detail_base = cfg.get("detail_base", "https://careers.db.com/professionals/search-roles/#/professional/job/")
+    rows, seen = [], set()
+    for term in _terms(settings, ("credit risk", "risk")):
+        if budget.spent:
+            return rows, "budget_exhausted"
+        payload = {
+            "LanguageCode": "en",
+            "SearchParameters": {
+                "FirstItem": 1,
+                "CountItem": 30,
+                "Sort": [{"Criterion": "PublicationStartDate", "Direction": "DESC"}],
+                "MatchedObjectDescriptor": [
+                    "PositionID", "PositionTitle", "PositionLocation.CountryName",
+                    "PositionLocation.CityName", "PublicationStartDate", "PositionURI",
+                ],
+            },
+            "SearchCriteria": [
+                {"CriterionName": "PositionLocation.Country", "CriterionValue": [country_id]},
+                {"CriterionName": "Keyword", "CriterionValue": [term]},
+            ],
+        }
+        resp = http.get(f"https://{host}/search/", params={"data": json.dumps(payload)})
+        if resp.status_code != 200:
+            return rows, f"http_{resp.status_code}"
+        items = ((resp.json() or {}).get("SearchResult") or {}).get("SearchResultItems") or []
+        for item in items:
+            d = item.get("MatchedObjectDescriptor") or {}
+            jid = str(d.get("PositionID") or "")
+            if not jid or jid in seen:
+                continue
+            title = html.unescape(d.get("PositionTitle") or "").strip()
+            if not RELEVANT.search(title):
+                continue
+            locs = d.get("PositionLocation") or []
+            cities = [str(l.get("CityName")).strip() for l in locs if isinstance(l, dict) and l.get("CityName")]
+            loc = ", ".join(cities + ["India"]) if cities else "India"
+            url = f"{detail_base}{jid}"
+            posted_date = (d.get("PublicationStartDate") or "")[:10] or None
+            seen.add(jid)
+            rows.append(_row(emp["name"], title, loc, url, jid, "beesite", posted_date=posted_date))
+    return rows, "ok"
+
+
+def bofa(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    host = cfg.get("host", "careers.bankofamerica.com").strip().rstrip("/")
+    now = now_utc()
+    resp = http.get(
+        f"https://{host}/services/jobssearchservlet",
+        params={"start": 0, "rows": 200, "search": "jobsByCountry", "country": "India"},
+        headers={"Accept": "application/json"},
+    )
+    if resp.status_code != 200:
+        return [], f"http_{resp.status_code}"
+    rows, seen = [], set()
+    for item in (resp.json() or {}).get("jobsList") or []:
+        jid = str(item.get("jobRequisitionId") or "").strip()
+        if not jid or jid in seen:
+            continue
+        title = (item.get("postingTitle") or "").strip()
+        loc = (item.get("location") or "").strip()
+        if not INDIA.search(loc) or not RELEVANT.search(title):
+            continue
+        jcr = (item.get("jcrURL") or "").strip()
+        url = f"https://{host}{jcr}" if jcr.startswith("/") else jcr
+        if not url.startswith("http"):
+            continue
+        posted_date = _parse_radancy_date(item.get("postedDate") or "", now)
+        seen.add(jid)
+        rows.append(_row(emp["name"], title, loc or "India", url, jid, "bofa", posted_date=posted_date))
+    return rows, "ok"
+
+
+def wellsfargo(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    host = cfg.get("host", "www.wellsfargojobs.com").strip().rstrip("/")
+    rows, seen = [], set()
+    for term in _terms(settings, ("credit risk", "risk")):
+        if budget.spent:
+            return rows, "budget_exhausted"
+        resp = http.get(f"https://{host}/en/jobs/", params={"search": term, "country": "India"})
+        if resp.status_code != 200:
+            return rows, f"http_{resp.status_code}"
+        soup = BeautifulSoup(resp.text or "", "html.parser")
+        for card in soup.select(".card-job"):
+            a = card.select_one("h2.card-title a[href], a.stretched-link[href], a[href*='/en/jobs/']")
+            if not a:
+                continue
+            title = a.get_text(" ", strip=True)
+            href = (a.get("href") or "").strip()
+            url = f"https://{host}{href}" if href.startswith("/") else href
+            if not url.startswith("http"):
+                continue
+            id_el = card.select_one("[data-id]")
+            if id_el and id_el.get("data-id"):
+                jid = str(id_el["data-id"]).strip()
+            else:
+                m_id = re.search(r"/en/jobs/([^/]+)/", href)
+                jid = m_id.group(1) if m_id else stable_id(url)
+            if not jid or jid in seen:
+                continue
+            card_text = card.get_text(" | ", strip=True)
+            if US_INDIANA_RX.search(card_text) or not INDIA.search(card_text) or not RELEVANT.search(title):
+                continue
+            parts = [p.strip() for p in card_text.split("|") if p.strip()]
+            loc = next((p for p in parts if INDIA.search(p) and p != title), "India")
+            seen.add(jid)
+            rows.append(_row(emp["name"], title, loc, url, jid, "wellsfargo"))
+    return rows, "ok"
+
+
+def amazon(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    host = cfg.get("host", "www.amazon.jobs").strip().rstrip("/")
+    now = now_utc()
+    rows, seen = [], set()
+    for term in _terms(settings, ("credit risk", "risk")):
+        if budget.spent:
+            return rows, "budget_exhausted"
+        resp = http.get(
+            f"https://{host}/en/search.json",
+            params={"base_query": term, "country": "IND", "result_limit": 25, "sort": "recent"},
+            headers={"Accept": "application/json", "Accept-Encoding": "gzip, deflate"},
+        )
+        if resp.status_code != 200:
+            return rows, f"http_{resp.status_code}"
+        for item in (resp.json() or {}).get("jobs") or []:
+            jid = str(item.get("id_icims") or item.get("id") or "").strip()
+            if not jid or jid in seen:
+                continue
+            title = (item.get("title") or "").strip()
+            loc = (item.get("normalized_location") or item.get("location") or "India").strip()
+            in_india = (item.get("country_code") or "").upper() == "IND" or bool(INDIA.search(loc))
+            if not in_india or not RELEVANT.search(title):
+                continue
+            jpath = (item.get("job_path") or "").strip()
+            url = f"https://{host}{jpath}" if jpath.startswith("/") else jpath
+            if not url.startswith("http"):
+                continue
+            posted_date = _parse_radancy_date(item.get("posted_date") or "", now)
+            desc = clean_text((item.get("description") or item.get("description_short") or "") + "\n" + (item.get("basic_qualifications") or ""))
+            seen.add(jid)
+            rows.append(_row(emp["name"], title, loc, url, jid, "amazon", posted_date=posted_date, description=desc or None))
+    return rows, "ok"
+
+
+def atlassian(http: Http, emp: dict, cfg: dict, terms, settings, budget: Budget):
+    resp = http.get("https://www.atlassian.com/company/careers/all-jobs")
+    if resp.status_code != 200:
+        return [], f"http_{resp.status_code}"
+    m = re.search(r'"data":\{"type":"json","value":(\[\{.*?\}\])\}', resp.text or "")
+    if not m:
+        return [], "unexpected_response"
+    arr = json.loads(m.group(1))
+    rows, seen = [], set()
+    for item in arr:
+        f = item.get("fields") or {}
+        jid = str(f.get("id") or "").strip()
+        if not jid or jid in seen:
+            continue
+        title = (f.get("title") or "").strip()
+        locs = f.get("locations") or []
+        loc_text = ", ".join(str(x) for x in locs if x)
+        if not INDIA.search(loc_text) or not RELEVANT.search(title):
+            continue
+        url = (f.get("applyUrl") or "").strip() or f"https://www.atlassian.com/company/careers/details/{jid}"
+        seen.add(jid)
+        rows.append(_row(emp["name"], title, loc_text, url, jid, "atlassian"))
+    return rows, "ok"
+
+
 ADAPTERS = {
     "workday": workday,
     "greenhouse": greenhouse,
@@ -629,6 +809,11 @@ ADAPTERS = {
     "phenom": phenom,
     "radancy": radancy,
     "avature": avature,
+    "beesite": beesite,
+    "bofa": bofa,
+    "wellsfargo": wellsfargo,
+    "amazon": amazon,
+    "atlassian": atlassian,
     "successfactors": successfactors,
     "goldman": goldman,
 }

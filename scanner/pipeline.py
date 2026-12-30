@@ -244,7 +244,7 @@ class Scan:
                 seen_ids.add(extra["id"])
 
         # Interleave by ATS vendor so parallel workers and --max-queries sample spread load across vendors.
-        order = ("oracle", "goldman", "eightfold", "phenom", "radancy", "avature", "successfactors", "greenhouse", "lever", "smartrecruiters", "ashby", "public_listings", "workday")
+        order = ("oracle", "goldman", "beesite", "bofa", "wellsfargo", "amazon", "atlassian", "eightfold", "phenom", "radancy", "avature", "successfactors", "greenhouse", "lever", "smartrecruiters", "ashby", "public_listings", "workday")
         buckets = {k: [] for k in order}
         other = []
         for emp in targets:

@@ -363,7 +363,7 @@ class AtsTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual([e["n"] for e in ACTIVE_EMPLOYERS["employers"]], list(range(1, len(ids) + 1)))
         ats_emps = [e for e in ACTIVE_EMPLOYERS["employers"] if e.get("ats")]
-        self.assertGreaterEqual(len(ats_emps), 390)
+        self.assertGreaterEqual(len(ats_emps), 400)
         supported = set(ats.ADAPTERS) | {"public_listings"}
         ep_keys = []
         for e in ats_emps:
@@ -376,7 +376,7 @@ class AtsTests(unittest.TestCase):
                 ep_keys.append((t, a["company"].lower()))
             elif t in ("workday", "oracle", "phenom", "eightfold", "avature"):
                 ep_keys.append((t, a["host"].lower(), (a.get("site") or a.get("path") or a.get("domain") or "").lower()))
-            elif t in ("successfactors", "radancy"):
+            elif t in ("successfactors", "radancy", "beesite", "bofa", "wellsfargo", "amazon", "atlassian"):
                 ep_keys.append((t, a["host"].lower()))
             else:
                 ep_keys.append((t, a.get("url", "").lower()))
@@ -594,7 +594,109 @@ class AtsTests(unittest.TestCase):
         ats_ids = {e["id"] for e in scan.employers["employers"] if e.get("ats") and not e.get("same_as")}
         self.assertIn("zurich-insurance", ats_ids)
         self.assertIn("paypal", ats_ids)
-        self.assertEqual(len(ats_ids), 393)
+        self.assertEqual(len(ats_ids), 401)
+
+    def test_new_requested_adapters(self):
+        class FakeResp:
+            def __init__(self, body, status_code=200):
+                self.status_code = status_code
+                self.text = body if isinstance(body, str) else json.dumps(body)
+                self._body = body
+            def json(self):
+                return self._body if not isinstance(self._body, str) else json.loads(self._body)
+
+        class FakeHttp:
+            def __init__(self, body):
+                self.body = body
+                self.urls = []
+            def get(self, url, *a, **k):
+                self.urls.append(url)
+                return FakeResp(self.body)
+
+        # eightfold v2 (HSBC)
+        ef_v2 = {"positions": [
+            {"id": 56377, "name": "AVP - Credit Analysis", "location": "Bangalore, Karnataka, India",
+             "locations": ["Bangalore, Karnataka, India"], "t_create": 1796965310,
+             "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/56377",
+             "job_description": "<p>Credit risk modeling</p>"},
+            {"id": 56378, "name": "AVP - Credit Analysis", "locations": ["London, UK"], "t_create": 1796965310},
+        ]}
+        h_ef = FakeHttp(ef_v2)
+        rows, st = ats.eightfold(h_ef, {"name": "HSBC"}, {"host": "portal.careers.hsbc.com", "domain": "hsbc.com", "api_version": "v2"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["56377"])
+        self.assertTrue(all("/api/apply/v2/jobs" in u for u in h_ef.urls))
+
+        # avature FolderDetail (Bain)
+        bain_html = (
+            '<article class="article--result">'
+            '<a href="https://careers.bain.com/jobs/FolderDetail/Risk-Lead-India/110462">Lead, Risk Analytics</a>'
+            '<a href="https://careers.bain.com/jobs/FolderDetail/Risk-Lead-India/110462">Learn more</a>'
+            '<div class="article__header__text__subtitle">Bengaluru, Mumbai</div>'
+            '</article>'
+        )
+        rows, st = ats.avature(FakeHttp(bain_html), {"name": "Bain"}, {"host": "careers.bain.com", "path": "/jobs/SearchJobs"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([(r["job_id"], r["title"]) for r in rows], [("110462", "Lead, Risk Analytics")])
+
+        # beesite (Deutsche Bank)
+        db_body = {"SearchResult": {"SearchResultItems": [
+            {"MatchedObjectDescriptor": {"PositionID": "77308", "PositionTitle": "Risk Senior Specialist, AVP",
+             "PositionLocation": [{"CityName": "Mumbai", "CountryName": "Indien"}], "PublicationStartDate": "2026-12-29"}},
+            {"MatchedObjectDescriptor": {"PositionID": "77309", "PositionTitle": "Facilities Manager",
+             "PositionLocation": [{"CityName": "Mumbai", "CountryName": "Indien"}], "PublicationStartDate": "2026-12-29"}},
+        ]}}
+        rows, st = ats.beesite(FakeHttp(db_body), {"name": "Deutsche Bank"}, {"host": "api-deutschebank.beesite.de", "country_id": 81}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["77308"])
+        self.assertEqual(rows[0]["posted_date"], "2026-12-29")
+
+        # bofa (Bank of America)
+        bofa_body = {"jobsList": [
+            {"jobRequisitionId": "26037942", "postingTitle": "VP, Credit Risk Operations", "location": "Chennai, India",
+             "postedDate": "10/15/2026", "jcrURL": "/en-us/job-detail/26037942/vp-credit"},
+            {"jobRequisitionId": "999", "postingTitle": "VP, Credit Risk Operations", "location": "Charlotte, NC",
+             "postedDate": "10/15/2026", "jcrURL": "/en-us/job-detail/999/vp-credit"},
+        ]}
+        rows, st = ats.bofa(FakeHttp(bofa_body), {"name": "Bank of America"}, {"host": "careers.bankofamerica.com"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["26037942"])
+        self.assertEqual(rows[0]["posted_date"], "2026-10-15")
+
+        # wellsfargo
+        wf_html = (
+            '<div class="card card-job"><h2 class="card-title"><a class="stretched-link" '
+            'href="/en/jobs/r-574533/senior-lead-quantitative-analytics-specialist/">Senior Lead Quantitative Analytics Specialist</a></h2>'
+            '<div data-id="r-574533"></div><ul><li>BENGALURU, Karnataka</li></ul></div>'
+        )
+        rows, st = ats.wellsfargo(FakeHttp(wf_html), {"name": "Wells Fargo"}, {"host": "www.wellsfargojobs.com"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["r-574533"])
+
+        # amazon
+        amz_body = {"jobs": [
+            {"id_icims": "10638348", "title": "Senior Risk Manager", "country_code": "IND",
+             "normalized_location": "Hyderabad, Telangana, IND", "posted_date": "December 29, 2026",
+             "job_path": "/en/jobs/10638348/sr-risk-mgr", "description": "Risk role"},
+            {"id_icims": "10638349", "title": "Senior Risk Manager", "country_code": "USA",
+             "normalized_location": "Seattle, WA, USA", "posted_date": "December 29, 2026",
+             "job_path": "/en/jobs/10638349/sr-risk-mgr"},
+        ]}
+        rows, st = ats.amazon(FakeHttp(amz_body), {"name": "Amazon"}, {"host": "www.amazon.jobs"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["10638348"])
+        self.assertEqual(rows[0]["posted_date"], "2026-12-29")
+
+        # atlassian
+        at_payload = json.dumps([
+            {"fields": {"id": "32555", "title": "Risk Analytics Lead", "locations": ["Remote - India - Remote"],
+             "applyUrl": "https://careers-apac-atlassian.icims.com/jobs/32555/risk/job"}},
+            {"fields": {"id": "32556", "title": "Risk Analytics Lead", "locations": ["Sydney, Australia"]}},
+        ])
+        at_html = f'<script>{{"data":{{"type":"json","value":{at_payload}}}}}</script>'
+        rows, st = ats.atlassian(FakeHttp(at_html), {"name": "Atlassian"}, {"host": "www.atlassian.com"}, ["risk"], {}, common.Budget(60))
+        self.assertEqual(st, "ok")
+        self.assertEqual([r["job_id"] for r in rows], ["32555"])
 
 
 class RequirementTests(unittest.TestCase):
