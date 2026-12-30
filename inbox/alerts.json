@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-30T05:03:40.125Z",
+ "updated": "2026-12-30T09:03:42.023Z",
  "unparsed": 0,
  "rows": [
   {
@@ -140,6 +140,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4490184702",
+   "title": "External Reporting Controllers - Market Risk Associate",
+   "company": "JPMorganChase",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4490184702",
+   "received": "2026-12-30T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4490278937",
    "title": "Agile - EY-GDS Consulting-AI And DATA-Metadata-Senior",
    "company": "EY",
@@ -182,6 +191,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4498405799",
    "received": "2026-12-29T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4498496445",
+   "title": "Index Calculation and Distribution Analyst (ICAD Analyst)",
+   "company": "S&P Global",
+   "location": "Ghaziabad",
+   "url": "https://www.linkedin.com/jobs/view/4498496445",
+   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -254,6 +272,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505280703",
    "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505300703",
+   "title": "Assistant Manager - Data & Risk Management",
+   "company": "Barclays",
+   "location": "Noida",
+   "url": "https://www.linkedin.com/jobs/view/4505300703",
+   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -353,6 +380,15 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506223650",
    "received": "2026-12-30T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506233555",
+   "title": "DART Market Risk Reporting- Vice President",
+   "company": "Citi",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506233555",
+   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
