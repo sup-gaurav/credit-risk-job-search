@@ -1,17 +1,8 @@
 {
  "schema": 1,
- "updated": "2026-12-29T19:03:45.124Z",
+ "updated": "2026-12-30T03:03:42.578Z",
  "unparsed": 0,
  "rows": [
-  {
-   "platform": "linkedin",
-   "job_id": "4411670446",
-   "title": "Senior Analyst/Lead Analyst/Principal Analyst – Private Credit (Asset Management)",
-   "company": "D. E. Shaw India Private Limited",
-   "location": "Hyderabad",
-   "url": "https://www.linkedin.com/jobs/view/4411670446",
-   "received": "2026-12-27T02:57:13.000Z"
-  },
   {
    "platform": "linkedin",
    "job_id": "4411672378",
@@ -28,7 +19,7 @@
    "company": "EY",
    "location": "Hyderabad",
    "url": "https://www.linkedin.com/jobs/view/4423619576",
-   "received": "2026-12-27T02:57:13.000Z"
+   "received": "2026-12-27T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -95,24 +86,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4446736312",
-   "title": "1970747-Lead Assistant Manager",
-   "company": "EXL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4446736312",
-   "received": "2026-12-27T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4446745215",
-   "title": "1970745-Assistant Vice President",
-   "company": "EXL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4446745215",
-   "received": "2026-12-27T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4446747258",
    "title": "Offshore Delivery Lead",
    "company": "EXL",
@@ -122,12 +95,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4464415718",
-   "title": "Area Credit Manager",
-   "company": "ABC - Aditya Birla Housing Finance Limited",
-   "location": "Maharashtra, India",
-   "url": "https://www.linkedin.com/jobs/view/4464415718",
-   "received": "2026-12-27T02:57:13.000Z"
+   "job_id": "4454153728",
+   "title": "Associate Vice President-Business Consulting PI-TMT-CNS-BC-Marketing Sales & Service-Gurgaon",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4454153728",
+   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -212,12 +185,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4489598380",
-   "title": "Institutional Credit Management - Underwriter - Officer",
-   "company": "Citi",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4489598380",
-   "received": "2026-12-27T02:57:13.000Z"
+   "job_id": "4490278937",
+   "title": "Agile - EY-GDS Consulting-AI And DATA-Metadata-Senior",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4490278937",
+   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -227,6 +200,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4496133144",
    "received": "2026-12-27T12:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4497428603",
+   "title": "Deals Advisory - Value Consulting - Senior Manager",
+   "company": "PwC Acceleration Center India",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4497428603",
+   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -365,6 +347,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505877390",
+   "title": "Head of KAM Management, Warehousing & E2E Clients (AVP/VP)",
+   "company": "Prozo",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505877390",
+   "received": "2026-12-30T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506637638",
    "title": "Data Engineer - Oficer",
    "company": "State Street",
@@ -497,6 +488,24 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4506831295",
    "received": "2026-12-29T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506894909",
+   "title": "Mobilization Associate Manager",
+   "company": "Accenture in India",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506894909",
+   "received": "2026-12-30T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507056740",
+   "title": "Leader - Credit & Commercial",
+   "company": "LIXIL",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4507056740",
+   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "naukri",
