@@ -363,7 +363,7 @@ class AtsTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual([e["n"] for e in ACTIVE_EMPLOYERS["employers"]], list(range(1, len(ids) + 1)))
         ats_emps = [e for e in ACTIVE_EMPLOYERS["employers"] if e.get("ats")]
-        self.assertGreaterEqual(len(ats_emps), 400)
+        self.assertGreaterEqual(len(ats_emps), 500)
         supported = set(ats.ADAPTERS) | {"public_listings"}
         ep_keys = []
         for e in ats_emps:
@@ -594,7 +594,9 @@ class AtsTests(unittest.TestCase):
         ats_ids = {e["id"] for e in scan.employers["employers"] if e.get("ats") and not e.get("same_as")}
         self.assertIn("zurich-insurance", ats_ids)
         self.assertIn("paypal", ats_ids)
-        self.assertEqual(len(ats_ids), 401)
+        self.assertIn("massmutual", ats_ids)
+        self.assertNotIn("massmutual", q_ids)
+        self.assertEqual(len(ats_ids), 524)
 
     def test_new_requested_adapters(self):
         class FakeResp:

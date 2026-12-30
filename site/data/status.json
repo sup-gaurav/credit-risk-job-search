@@ -135,15 +135,15 @@
  "funnel": {
   "irrelevant_titles": 104,
   "observations": 626,
-  "roles_in_archive": 1821,
-  "published": 260,
-  "dropped_low_relevance": 1561,
-  "qualified_total": 195,
-  "qualified_primary": 22,
-  "qualified_secondary": 41,
+  "roles_in_archive": 1754,
+  "published": 245,
+  "dropped_low_relevance": 1509,
+  "qualified_total": 186,
+  "qualified_primary": 15,
+  "qualified_secondary": 32,
   "tier1_primary": 0,
   "tier2_primary": 3,
-  "tier3_primary": 19
+  "tier3_primary": 12
  },
  "queries": [
   {
@@ -6659,5 +6659,6 @@
    "ats_ok": 362,
    "observations": 626
   }
- ]
+ ],
+ "rescored_at": "2026-12-30T16:52:33Z"
 }

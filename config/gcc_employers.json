@@ -9825,6 +9825,2747 @@
       "note": "",
       "linkedin_scan": false,
       "n": 438
+    },
+    {
+      "id": "nordea",
+      "name": "Nordea",
+      "category": "B",
+      "tier": "B2",
+      "focus": "Global Universal Bank GCC (India)",
+      "query": "Nordea",
+      "aliases": [
+        "Nordea"
+      ],
+      "careers_url": "https://careers.nordea.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.nordea.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 439
+    },
+    {
+      "id": "sgx-group",
+      "name": "SGX Group",
+      "category": "F",
+      "tier": "F2",
+      "focus": "Global Financial Market Infrastructure & Data (India)",
+      "query": "SGX Group",
+      "aliases": [
+        "SGX Group",
+        "SGX"
+      ],
+      "careers_url": "https://careers.sgx.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.sgx.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 440
+    },
+    {
+      "id": "six-group",
+      "name": "SIX Group",
+      "category": "F",
+      "tier": "F2",
+      "focus": "Global Financial Market Infrastructure & Data (India)",
+      "query": "SIX Group",
+      "aliases": [
+        "SIX Group",
+        "SIX"
+      ],
+      "careers_url": "https://jobs.six-group.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.six-group.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 441
+    },
+    {
+      "id": "b-braun",
+      "name": "B. Braun",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "B. Braun",
+      "aliases": [
+        "B. Braun"
+      ],
+      "careers_url": "https://jobs.bbraun.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.bbraun.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 442
+    },
+    {
+      "id": "charles-river",
+      "name": "Charles River Laboratories",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Charles River Laboratories",
+      "aliases": [
+        "Charles River Laboratories",
+        "Charles River"
+      ],
+      "careers_url": "https://careers.criver.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.criver.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 443
+    },
+    {
+      "id": "coloplast",
+      "name": "Coloplast",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Coloplast",
+      "aliases": [
+        "Coloplast"
+      ],
+      "careers_url": "https://careers.coloplast.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.coloplast.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 444
+    },
+    {
+      "id": "commscope",
+      "name": "CommScope",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "CommScope",
+      "aliases": [
+        "CommScope"
+      ],
+      "careers_url": "https://jobs.commscope.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.commscope.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 445
+    },
+    {
+      "id": "dentsply-sirona",
+      "name": "Dentsply Sirona",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Dentsply Sirona",
+      "aliases": [
+        "Dentsply Sirona",
+        "Dentsply"
+      ],
+      "careers_url": "https://careers.dentsplysirona.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.dentsplysirona.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 446
+    },
+    {
+      "id": "endress-hauser",
+      "name": "Endress+Hauser",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Endress+Hauser",
+      "aliases": [
+        "Endress+Hauser"
+      ],
+      "careers_url": "https://careers.endress.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.endress.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 447
+    },
+    {
+      "id": "getinge",
+      "name": "Getinge",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Getinge",
+      "aliases": [
+        "Getinge"
+      ],
+      "careers_url": "https://careers.getinge.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.getinge.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 448
+    },
+    {
+      "id": "harting",
+      "name": "HARTING",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "HARTING",
+      "aliases": [
+        "HARTING"
+      ],
+      "careers_url": "https://jobs.harting.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.harting.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 449
+    },
+    {
+      "id": "hexagon",
+      "name": "Hexagon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Hexagon",
+      "aliases": [
+        "Hexagon"
+      ],
+      "careers_url": "https://careers.hexagon.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.hexagon.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 450
+    },
+    {
+      "id": "jenoptik",
+      "name": "Jenoptik",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Jenoptik",
+      "aliases": [
+        "Jenoptik"
+      ],
+      "careers_url": "https://careers.jenoptik.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.jenoptik.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 451
+    },
+    {
+      "id": "teradyne",
+      "name": "Teradyne",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Teradyne",
+      "aliases": [
+        "Teradyne"
+      ],
+      "careers_url": "https://jobs.teradyne.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.teradyne.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 452
+    },
+    {
+      "id": "murata",
+      "name": "Murata",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Murata",
+      "aliases": [
+        "Murata"
+      ],
+      "careers_url": "https://jobs.murata.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.murata.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 453
+    },
+    {
+      "id": "skyworks",
+      "name": "Skyworks Solutions",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Skyworks Solutions",
+      "aliases": [
+        "Skyworks Solutions"
+      ],
+      "careers_url": "https://careers.skyworksinc.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.skyworksinc.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 454
+    },
+    {
+      "id": "tenneco",
+      "name": "Tenneco",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Tenneco",
+      "aliases": [
+        "Tenneco"
+      ],
+      "careers_url": "https://jobs.tenneco.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.tenneco.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 455
+    },
+    {
+      "id": "volkswagen-group",
+      "name": "Volkswagen Group",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Volkswagen Group",
+      "aliases": [
+        "Volkswagen Group",
+        "Volkswagen",
+        "VW Group"
+      ],
+      "careers_url": "https://jobs.volkswagen-group.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.volkswagen-group.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 456
+    },
+    {
+      "id": "webasto",
+      "name": "Webasto",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Webasto",
+      "aliases": [
+        "Webasto"
+      ],
+      "careers_url": "https://jobs.webasto.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.webasto.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 457
+    },
+    {
+      "id": "west-pharma",
+      "name": "West Pharmaceutical Services",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "West Pharmaceutical Services",
+      "aliases": [
+        "West Pharmaceutical Services",
+        "West Pharma"
+      ],
+      "careers_url": "https://careers.westpharma.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.westpharma.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 458
+    },
+    {
+      "id": "agco",
+      "name": "AGCO",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "AGCO",
+      "aliases": [
+        "AGCO"
+      ],
+      "careers_url": "https://careers.agcocorp.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.agcocorp.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 459
+    },
+    {
+      "id": "ametek",
+      "name": "AMETEK",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "AMETEK",
+      "aliases": [
+        "AMETEK"
+      ],
+      "careers_url": "https://jobs.ametek.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.ametek.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 460
+    },
+    {
+      "id": "andritz",
+      "name": "ANDRITZ",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "ANDRITZ",
+      "aliases": [
+        "ANDRITZ"
+      ],
+      "careers_url": "https://careers.andritz.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.andritz.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 461
+    },
+    {
+      "id": "burckhardt-compression",
+      "name": "Burckhardt Compression",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Burckhardt Compression",
+      "aliases": [
+        "Burckhardt Compression",
+        "Burckhardt"
+      ],
+      "careers_url": "https://careers.burckhardtcompression.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.burckhardtcompression.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 462
+    },
+    {
+      "id": "campari-group",
+      "name": "Campari Group",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Campari Group",
+      "aliases": [
+        "Campari Group",
+        "Campari"
+      ],
+      "careers_url": "https://careers.camparigroup.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.camparigroup.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 463
+    },
+    {
+      "id": "cma-cgm",
+      "name": "CMA CGM",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "CMA CGM",
+      "aliases": [
+        "CMA CGM"
+      ],
+      "careers_url": "https://jobs.cmacgm-group.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.cmacgm-group.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 464
+    },
+    {
+      "id": "columbus-mckinnon",
+      "name": "Columbus McKinnon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Columbus McKinnon",
+      "aliases": [
+        "Columbus McKinnon"
+      ],
+      "careers_url": "https://careers.cmco.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.cmco.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 465
+    },
+    {
+      "id": "dana",
+      "name": "Dana Incorporated",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Dana Incorporated",
+      "aliases": [
+        "Dana Incorporated",
+        "Dana"
+      ],
+      "careers_url": "https://jobs.dana.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.dana.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 466
+    },
+    {
+      "id": "engie",
+      "name": "ENGIE",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "ENGIE",
+      "aliases": [
+        "ENGIE"
+      ],
+      "careers_url": "https://jobs.engie.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.engie.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 467
+    },
+    {
+      "id": "gates-corporation",
+      "name": "Gates Corporation",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Gates Corporation",
+      "aliases": [
+        "Gates Corporation",
+        "Gates"
+      ],
+      "careers_url": "https://careers.gates.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.gates.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 468
+    },
+    {
+      "id": "glanbia",
+      "name": "Glanbia",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Glanbia",
+      "aliases": [
+        "Glanbia"
+      ],
+      "careers_url": "https://careers.glanbia.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.glanbia.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 469
+    },
+    {
+      "id": "hershey",
+      "name": "The Hershey Company",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "The Hershey Company",
+      "aliases": [
+        "The Hershey Company",
+        "Hershey"
+      ],
+      "careers_url": "https://careers.thehersheycompany.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.thehersheycompany.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 470
+    },
+    {
+      "id": "hubbell",
+      "name": "Hubbell",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Hubbell",
+      "aliases": [
+        "Hubbell"
+      ],
+      "careers_url": "https://careers.hubbell.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.hubbell.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 471
+    },
+    {
+      "id": "jungheinrich",
+      "name": "Jungheinrich",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Jungheinrich",
+      "aliases": [
+        "Jungheinrich"
+      ],
+      "careers_url": "https://careers.jungheinrich.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.jungheinrich.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 472
+    },
+    {
+      "id": "lincoln-electric",
+      "name": "Lincoln Electric",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Lincoln Electric",
+      "aliases": [
+        "Lincoln Electric"
+      ],
+      "careers_url": "https://jobs.lincolnelectric.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.lincolnelectric.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 473
+    },
+    {
+      "id": "nemak",
+      "name": "Nemak",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Nemak",
+      "aliases": [
+        "Nemak"
+      ],
+      "careers_url": "https://careers.nemak.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.nemak.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 474
+    },
+    {
+      "id": "newell-brands",
+      "name": "Newell Brands",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Newell Brands",
+      "aliases": [
+        "Newell Brands"
+      ],
+      "careers_url": "https://jobs.newellbrands.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.newellbrands.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 475
+    },
+    {
+      "id": "nkt",
+      "name": "NKT",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "NKT",
+      "aliases": [
+        "NKT"
+      ],
+      "careers_url": "https://jobs.nkt.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.nkt.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 476
+    },
+    {
+      "id": "oerlikon",
+      "name": "Oerlikon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Oerlikon",
+      "aliases": [
+        "Oerlikon"
+      ],
+      "careers_url": "https://careers.oerlikon.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.oerlikon.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 477
+    },
+    {
+      "id": "orica",
+      "name": "Orica",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Orica",
+      "aliases": [
+        "Orica"
+      ],
+      "careers_url": "https://careers.orica.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.orica.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 478
+    },
+    {
+      "id": "sabic",
+      "name": "SABIC",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "SABIC",
+      "aliases": [
+        "SABIC"
+      ],
+      "careers_url": "https://jobs.sabic.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.sabic.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 479
+    },
+    {
+      "id": "syensqo",
+      "name": "Syensqo",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Syensqo",
+      "aliases": [
+        "Syensqo"
+      ],
+      "careers_url": "https://careers.syensqo.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.syensqo.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 480
+    },
+    {
+      "id": "pirelli",
+      "name": "Pirelli",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Pirelli",
+      "aliases": [
+        "Pirelli"
+      ],
+      "careers_url": "https://jobs.pirelli.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.pirelli.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 481
+    },
+    {
+      "id": "coats-group",
+      "name": "Coats Group",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Coats Group",
+      "aliases": [
+        "Coats Group",
+        "Coats"
+      ],
+      "careers_url": "https://careers.coats.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.coats.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 482
+    },
+    {
+      "id": "fuchs",
+      "name": "FUCHS",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "FUCHS",
+      "aliases": [
+        "FUCHS"
+      ],
+      "careers_url": "https://jobs.fuchs.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.fuchs.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 483
+    },
+    {
+      "id": "topsoe",
+      "name": "Topsoe",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Topsoe",
+      "aliases": [
+        "Topsoe"
+      ],
+      "careers_url": "https://jobs.topsoe.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.topsoe.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 484
+    },
+    {
+      "id": "kemira",
+      "name": "Kemira",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Kemira",
+      "aliases": [
+        "Kemira"
+      ],
+      "careers_url": "https://careers.kemira.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.kemira.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 485
+    },
+    {
+      "id": "kuka",
+      "name": "KUKA",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "KUKA",
+      "aliases": [
+        "KUKA"
+      ],
+      "careers_url": "https://jobs.kuka.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "jobs.kuka.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 486
+    },
+    {
+      "id": "mccormick",
+      "name": "McCormick",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "McCormick",
+      "aliases": [
+        "McCormick"
+      ],
+      "careers_url": "https://careers.mccormick.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "careers.mccormick.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 487
+    },
+    {
+      "id": "schindler",
+      "name": "Schindler",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Schindler",
+      "aliases": [
+        "Schindler"
+      ],
+      "careers_url": "https://job.schindler.com/",
+      "ats": {
+        "type": "successfactors",
+        "host": "job.schindler.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 488
+    },
+    {
+      "id": "amdocs",
+      "name": "Amdocs",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Amdocs",
+      "aliases": [
+        "Amdocs"
+      ],
+      "careers_url": "https://jobs.amdocs.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "jobs.amdocs.com",
+        "domain": "amdocs.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 489
+    },
+    {
+      "id": "fluor",
+      "name": "Fluor",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Fluor",
+      "aliases": [
+        "Fluor"
+      ],
+      "careers_url": "https://careers.fluor.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "careers.fluor.com",
+        "domain": "fluor.com",
+        "api_version": "v2",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 490
+    },
+    {
+      "id": "ukg",
+      "name": "UKG",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "UKG",
+      "aliases": [
+        "UKG"
+      ],
+      "careers_url": "https://apply.ukg.com/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "apply.ukg.com",
+        "domain": "ukg.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 491
+    },
+    {
+      "id": "albemarle",
+      "name": "Albemarle",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Albemarle",
+      "aliases": [
+        "Albemarle"
+      ],
+      "careers_url": "https://albemarle.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "albemarle.eightfold.ai",
+        "domain": "albemarle.com",
+        "api_version": "v2",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 492
+    },
+    {
+      "id": "bristol-myers-squibb",
+      "name": "Bristol Myers Squibb",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Bristol Myers Squibb",
+      "aliases": [
+        "Bristol Myers Squibb",
+        "BMS"
+      ],
+      "careers_url": "https://bms.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "bms.eightfold.ai",
+        "domain": "bms.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 493
+    },
+    {
+      "id": "corteva",
+      "name": "Corteva Agriscience",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Corteva Agriscience",
+      "aliases": [
+        "Corteva Agriscience",
+        "Corteva"
+      ],
+      "careers_url": "https://corteva.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "corteva.eightfold.ai",
+        "domain": "corteva.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 494
+    },
+    {
+      "id": "kraft-heinz",
+      "name": "Kraft Heinz",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Kraft Heinz",
+      "aliases": [
+        "Kraft Heinz"
+      ],
+      "careers_url": "https://kraftheinz.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "kraftheinz.eightfold.ai",
+        "domain": "kraftheinz.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 495
+    },
+    {
+      "id": "whirlpool",
+      "name": "Whirlpool",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Whirlpool",
+      "aliases": [
+        "Whirlpool"
+      ],
+      "careers_url": "https://whirlpool.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "whirlpool.eightfold.ai",
+        "domain": "whirlpool.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 496
+    },
+    {
+      "id": "fortive",
+      "name": "Fortive",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Fortive",
+      "aliases": [
+        "Fortive"
+      ],
+      "careers_url": "https://fortive.eightfold.ai/careers",
+      "ats": {
+        "type": "eightfold",
+        "host": "fortive.eightfold.ai",
+        "domain": "fortive.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 497
+    },
+    {
+      "id": "first-american",
+      "name": "First American",
+      "category": "H",
+      "tier": "H",
+      "focus": "Global Insurance & Financial Services GCC (India)",
+      "query": "First American",
+      "aliases": [
+        "First American"
+      ],
+      "careers_url": "https://careers.firstam.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.firstam.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 498
+    },
+    {
+      "id": "iag",
+      "name": "IAG",
+      "category": "H",
+      "tier": "H",
+      "focus": "Global Insurance & Financial Services GCC (India)",
+      "query": "IAG",
+      "aliases": [
+        "IAG"
+      ],
+      "careers_url": "https://careers.iag.com.au/global/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.iag.com.au",
+        "path": "/global/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 499
+    },
+    {
+      "id": "wex",
+      "name": "WEX",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "WEX",
+      "aliases": [
+        "WEX"
+      ],
+      "careers_url": "https://careers.wexinc.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.wexinc.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 500
+    },
+    {
+      "id": "ecolab",
+      "name": "Ecolab",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Ecolab",
+      "aliases": [
+        "Ecolab"
+      ],
+      "careers_url": "https://jobs.ecolab.com/global/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "jobs.ecolab.com",
+        "path": "/global/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 501
+    },
+    {
+      "id": "pvh",
+      "name": "PVH Corp.",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "PVH Corp.",
+      "aliases": [
+        "PVH Corp.",
+        "PVH"
+      ],
+      "careers_url": "https://careers.pvh.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.pvh.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 502
+    },
+    {
+      "id": "united-airlines",
+      "name": "United Airlines",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "United Airlines",
+      "aliases": [
+        "United Airlines"
+      ],
+      "careers_url": "https://careers.united.com/us/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "careers.united.com",
+        "path": "/us/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 503
+    },
+    {
+      "id": "bae-systems",
+      "name": "BAE Systems",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "BAE Systems",
+      "aliases": [
+        "BAE Systems",
+        "BAE"
+      ],
+      "careers_url": "https://jobs.baesystems.com/global/en/search-results",
+      "ats": {
+        "type": "phenom",
+        "host": "jobs.baesystems.com",
+        "path": "/global/en/search-results",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 504
+    },
+    {
+      "id": "massmutual",
+      "name": "MassMutual",
+      "category": "H",
+      "tier": "H",
+      "focus": "Global Insurance & Financial Services GCC (India)",
+      "query": "MassMutual",
+      "aliases": [
+        "MassMutual"
+      ],
+      "careers_url": "https://careers.massmutual.com/",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.massmutual.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 505
+    },
+    {
+      "id": "jack-henry",
+      "name": "Jack Henry",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "Jack Henry",
+      "aliases": [
+        "Jack Henry"
+      ],
+      "careers_url": "https://careers.jackhenry.com/",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.jackhenry.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 506
+    },
+    {
+      "id": "palo-alto-networks",
+      "name": "Palo Alto Networks",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Palo Alto Networks",
+      "aliases": [
+        "Palo Alto Networks"
+      ],
+      "careers_url": "https://jobs.paloaltonetworks.com/",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.paloaltonetworks.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 507
+    },
+    {
+      "id": "walgreens",
+      "name": "Walgreens",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Walgreens",
+      "aliases": [
+        "Walgreens"
+      ],
+      "careers_url": "https://jobs.walgreens.com/",
+      "ats": {
+        "type": "radancy",
+        "host": "jobs.walgreens.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 508
+    },
+    {
+      "id": "l3harris",
+      "name": "L3Harris",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "L3Harris",
+      "aliases": [
+        "L3Harris"
+      ],
+      "careers_url": "https://careers.l3harris.com/",
+      "ats": {
+        "type": "radancy",
+        "host": "careers.l3harris.com",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 509
+    },
+    {
+      "id": "clifford-chance",
+      "name": "Clifford Chance",
+      "category": "D",
+      "tier": "D2",
+      "focus": "Global Advisory & Legal Services GCC (India)",
+      "query": "Clifford Chance",
+      "aliases": [
+        "Clifford Chance"
+      ],
+      "careers_url": "https://careers.smartrecruiters.com/CliffordChance",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "CliffordChance",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 510
+    },
+    {
+      "id": "intuitive-surgical",
+      "name": "Intuitive Surgical",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Intuitive Surgical",
+      "aliases": [
+        "Intuitive Surgical"
+      ],
+      "careers_url": "https://careers.smartrecruiters.com/Intuitive",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "Intuitive",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 511
+    },
+    {
+      "id": "konecranes",
+      "name": "Konecranes",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Konecranes",
+      "aliases": [
+        "Konecranes"
+      ],
+      "careers_url": "https://careers.smartrecruiters.com/Konecranes",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "Konecranes",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 512
+    },
+    {
+      "id": "veolia",
+      "name": "Veolia",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Veolia",
+      "aliases": [
+        "Veolia"
+      ],
+      "careers_url": "https://careers.smartrecruiters.com/Veolia",
+      "ats": {
+        "type": "smartrecruiters",
+        "company": "Veolia",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 513
+    },
+    {
+      "id": "clearwater-analytics",
+      "name": "Clearwater Analytics",
+      "category": "F",
+      "tier": "F2",
+      "focus": "Global Financial Market Infrastructure & Data (India)",
+      "query": "Clearwater Analytics",
+      "aliases": [
+        "Clearwater Analytics"
+      ],
+      "careers_url": "https://boards.greenhouse.io/clearwater",
+      "ats": {
+        "type": "greenhouse",
+        "board": "clearwater",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 514
+    },
+    {
+      "id": "tide",
+      "name": "Tide",
+      "category": "G",
+      "tier": "G3",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "Tide",
+      "aliases": [
+        "Tide"
+      ],
+      "careers_url": "https://boards.greenhouse.io/tide",
+      "ats": {
+        "type": "greenhouse",
+        "board": "tide",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 515
+    },
+    {
+      "id": "guidepoint",
+      "name": "Guidepoint",
+      "category": "D",
+      "tier": "D2",
+      "focus": "Global Advisory & Legal Services GCC (India)",
+      "query": "Guidepoint",
+      "aliases": [
+        "Guidepoint"
+      ],
+      "careers_url": "https://boards.greenhouse.io/guidepoint",
+      "ats": {
+        "type": "greenhouse",
+        "board": "guidepoint",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 516
+    },
+    {
+      "id": "deliveroo",
+      "name": "Deliveroo",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Deliveroo",
+      "aliases": [
+        "Deliveroo"
+      ],
+      "careers_url": "https://boards.greenhouse.io/deliveroo",
+      "ats": {
+        "type": "greenhouse",
+        "board": "deliveroo",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 517
+    },
+    {
+      "id": "ensono",
+      "name": "Ensono",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Ensono",
+      "aliases": [
+        "Ensono"
+      ],
+      "careers_url": "https://boards.greenhouse.io/ensono",
+      "ats": {
+        "type": "greenhouse",
+        "board": "ensono",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 518
+    },
+    {
+      "id": "hackerrank",
+      "name": "HackerRank",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "HackerRank",
+      "aliases": [
+        "HackerRank"
+      ],
+      "careers_url": "https://boards.greenhouse.io/hackerrank",
+      "ats": {
+        "type": "greenhouse",
+        "board": "hackerrank",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 519
+    },
+    {
+      "id": "jamf",
+      "name": "Jamf",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Jamf",
+      "aliases": [
+        "Jamf"
+      ],
+      "careers_url": "https://boards.greenhouse.io/jamf",
+      "ats": {
+        "type": "greenhouse",
+        "board": "jamf",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 520
+    },
+    {
+      "id": "bloomreach",
+      "name": "Bloomreach",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Bloomreach",
+      "aliases": [
+        "Bloomreach"
+      ],
+      "careers_url": "https://boards.greenhouse.io/bloomreach",
+      "ats": {
+        "type": "greenhouse",
+        "board": "bloomreach",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 521
+    },
+    {
+      "id": "hootsuite",
+      "name": "Hootsuite",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Hootsuite",
+      "aliases": [
+        "Hootsuite"
+      ],
+      "careers_url": "https://boards.greenhouse.io/hootsuite",
+      "ats": {
+        "type": "greenhouse",
+        "board": "hootsuite",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 522
+    },
+    {
+      "id": "orca-security",
+      "name": "Orca Security",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Orca Security",
+      "aliases": [
+        "Orca Security"
+      ],
+      "careers_url": "https://boards.greenhouse.io/orcasecurity",
+      "ats": {
+        "type": "greenhouse",
+        "board": "orcasecurity",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 523
+    },
+    {
+      "id": "roku",
+      "name": "Roku",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Roku",
+      "aliases": [
+        "Roku"
+      ],
+      "careers_url": "https://boards.greenhouse.io/roku",
+      "ats": {
+        "type": "greenhouse",
+        "board": "roku",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 524
+    },
+    {
+      "id": "sauce-labs",
+      "name": "Sauce Labs",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Sauce Labs",
+      "aliases": [
+        "Sauce Labs"
+      ],
+      "careers_url": "https://boards.greenhouse.io/saucelabs",
+      "ats": {
+        "type": "greenhouse",
+        "board": "saucelabs",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 525
+    },
+    {
+      "id": "scopely",
+      "name": "Scopely",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Scopely",
+      "aliases": [
+        "Scopely"
+      ],
+      "careers_url": "https://boards.greenhouse.io/scopely",
+      "ats": {
+        "type": "greenhouse",
+        "board": "scopely",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 526
+    },
+    {
+      "id": "truecaller",
+      "name": "Truecaller",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Truecaller",
+      "aliases": [
+        "Truecaller"
+      ],
+      "careers_url": "https://boards.greenhouse.io/truecaller",
+      "ats": {
+        "type": "greenhouse",
+        "board": "truecaller",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 527
+    },
+    {
+      "id": "wrike",
+      "name": "Wrike",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Wrike",
+      "aliases": [
+        "Wrike"
+      ],
+      "careers_url": "https://boards.greenhouse.io/wrike",
+      "ats": {
+        "type": "greenhouse",
+        "board": "wrike",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 528
+    },
+    {
+      "id": "yext",
+      "name": "Yext",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Yext",
+      "aliases": [
+        "Yext"
+      ],
+      "careers_url": "https://boards.greenhouse.io/yext",
+      "ats": {
+        "type": "greenhouse",
+        "board": "yext",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 529
+    },
+    {
+      "id": "zenoti",
+      "name": "Zenoti",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Zenoti",
+      "aliases": [
+        "Zenoti"
+      ],
+      "careers_url": "https://boards.greenhouse.io/zenoti",
+      "ats": {
+        "type": "greenhouse",
+        "board": "zenoti",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 530
+    },
+    {
+      "id": "zocdoc",
+      "name": "Zocdoc",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Zocdoc",
+      "aliases": [
+        "Zocdoc"
+      ],
+      "careers_url": "https://boards.greenhouse.io/zocdoc",
+      "ats": {
+        "type": "greenhouse",
+        "board": "zocdoc",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 531
+    },
+    {
+      "id": "c3-ai",
+      "name": "C3.ai",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "C3.ai",
+      "aliases": [
+        "C3.ai"
+      ],
+      "careers_url": "https://boards.greenhouse.io/c3iot",
+      "ats": {
+        "type": "greenhouse",
+        "board": "c3iot",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 532
+    },
+    {
+      "id": "chargepoint",
+      "name": "ChargePoint",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "ChargePoint",
+      "aliases": [
+        "ChargePoint"
+      ],
+      "careers_url": "https://boards.greenhouse.io/chargepoint",
+      "ats": {
+        "type": "greenhouse",
+        "board": "chargepoint",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 533
+    },
+    {
+      "id": "conga",
+      "name": "Conga",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Conga",
+      "aliases": [
+        "Conga"
+      ],
+      "careers_url": "https://boards.greenhouse.io/conga",
+      "ats": {
+        "type": "greenhouse",
+        "board": "conga",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 534
+    },
+    {
+      "id": "contentstack",
+      "name": "Contentstack",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Contentstack",
+      "aliases": [
+        "Contentstack"
+      ],
+      "careers_url": "https://boards.greenhouse.io/contentstack",
+      "ats": {
+        "type": "greenhouse",
+        "board": "contentstack",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 535
+    },
+    {
+      "id": "digicert",
+      "name": "DigiCert",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "DigiCert",
+      "aliases": [
+        "DigiCert"
+      ],
+      "careers_url": "https://boards.greenhouse.io/digicert",
+      "ats": {
+        "type": "greenhouse",
+        "board": "digicert",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 536
+    },
+    {
+      "id": "godaddy",
+      "name": "GoDaddy",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "GoDaddy",
+      "aliases": [
+        "GoDaddy"
+      ],
+      "careers_url": "https://boards.greenhouse.io/godaddy",
+      "ats": {
+        "type": "greenhouse",
+        "board": "godaddy",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 537
+    },
+    {
+      "id": "graphcore",
+      "name": "Graphcore",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Graphcore",
+      "aliases": [
+        "Graphcore"
+      ],
+      "careers_url": "https://boards.greenhouse.io/graphcore",
+      "ats": {
+        "type": "greenhouse",
+        "board": "graphcore",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 538
+    },
+    {
+      "id": "crypto-com",
+      "name": "Crypto.com",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "Crypto.com",
+      "aliases": [
+        "Crypto.com"
+      ],
+      "careers_url": "https://jobs.lever.co/crypto",
+      "ats": {
+        "type": "lever",
+        "company": "crypto",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 539
+    },
+    {
+      "id": "moonpay",
+      "name": "MoonPay",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "MoonPay",
+      "aliases": [
+        "MoonPay"
+      ],
+      "careers_url": "https://jobs.lever.co/moonpay",
+      "ats": {
+        "type": "lever",
+        "company": "moonpay",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 540
+    },
+    {
+      "id": "greenlight",
+      "name": "Greenlight",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "Greenlight",
+      "aliases": [
+        "Greenlight"
+      ],
+      "careers_url": "https://jobs.lever.co/greenlight",
+      "ats": {
+        "type": "lever",
+        "company": "greenlight",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 541
+    },
+    {
+      "id": "hevo-data",
+      "name": "Hevo Data",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Hevo Data",
+      "aliases": [
+        "Hevo Data"
+      ],
+      "careers_url": "https://jobs.lever.co/hevodata",
+      "ats": {
+        "type": "lever",
+        "company": "hevodata",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 542
+    },
+    {
+      "id": "mindtickle",
+      "name": "Mindtickle",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Mindtickle",
+      "aliases": [
+        "Mindtickle"
+      ],
+      "careers_url": "https://jobs.lever.co/mindtickle",
+      "ats": {
+        "type": "lever",
+        "company": "mindtickle",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 543
+    },
+    {
+      "id": "bazaarvoice",
+      "name": "Bazaarvoice",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Bazaarvoice",
+      "aliases": [
+        "Bazaarvoice"
+      ],
+      "careers_url": "https://jobs.lever.co/bazaarvoice",
+      "ats": {
+        "type": "lever",
+        "company": "bazaarvoice",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 544
+    },
+    {
+      "id": "everbridge",
+      "name": "Everbridge",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Everbridge",
+      "aliases": [
+        "Everbridge"
+      ],
+      "careers_url": "https://jobs.lever.co/everbridge",
+      "ats": {
+        "type": "lever",
+        "company": "everbridge",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 545
+    },
+    {
+      "id": "factor",
+      "name": "Factor",
+      "category": "D",
+      "tier": "D2",
+      "focus": "Global Advisory & Legal Services GCC (India)",
+      "query": "Factor",
+      "aliases": [
+        "Factor"
+      ],
+      "careers_url": "https://jobs.lever.co/factor",
+      "ats": {
+        "type": "lever",
+        "company": "factor",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 546
+    },
+    {
+      "id": "findem",
+      "name": "Findem",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Findem",
+      "aliases": [
+        "Findem"
+      ],
+      "careers_url": "https://jobs.lever.co/findem",
+      "ats": {
+        "type": "lever",
+        "company": "findem",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 547
+    },
+    {
+      "id": "paxos",
+      "name": "Paxos",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "Paxos",
+      "aliases": [
+        "Paxos"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/paxos",
+      "ats": {
+        "type": "ashby",
+        "board": "paxos",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 548
+    },
+    {
+      "id": "drivewealth",
+      "name": "DriveWealth",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech & Payments MNC (India)",
+      "query": "DriveWealth",
+      "aliases": [
+        "DriveWealth"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/drivewealth",
+      "ats": {
+        "type": "ashby",
+        "board": "drivewealth",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 549
+    },
+    {
+      "id": "hackerone",
+      "name": "HackerOne",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "HackerOne",
+      "aliases": [
+        "HackerOne"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/hackerone",
+      "ats": {
+        "type": "ashby",
+        "board": "hackerone",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 550
+    },
+    {
+      "id": "handshake",
+      "name": "Handshake",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Handshake",
+      "aliases": [
+        "Handshake"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/handshake",
+      "ats": {
+        "type": "ashby",
+        "board": "handshake",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 551
+    },
+    {
+      "id": "jobber",
+      "name": "Jobber",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Jobber",
+      "aliases": [
+        "Jobber"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/jobber",
+      "ats": {
+        "type": "ashby",
+        "board": "jobber",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 552
+    },
+    {
+      "id": "kong",
+      "name": "Kong",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Kong",
+      "aliases": [
+        "Kong"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/kong",
+      "ats": {
+        "type": "ashby",
+        "board": "kong",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 553
+    },
+    {
+      "id": "netgear",
+      "name": "NETGEAR",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "NETGEAR",
+      "aliases": [
+        "NETGEAR"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/netgear",
+      "ats": {
+        "type": "ashby",
+        "board": "netgear",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 554
+    },
+    {
+      "id": "demandbase",
+      "name": "Demandbase",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Demandbase",
+      "aliases": [
+        "Demandbase"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/demandbase",
+      "ats": {
+        "type": "ashby",
+        "board": "demandbase",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 555
+    },
+    {
+      "id": "hopper",
+      "name": "Hopper",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Hopper",
+      "aliases": [
+        "Hopper"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/hopper",
+      "ats": {
+        "type": "ashby",
+        "board": "hopper",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 556
+    },
+    {
+      "id": "temporal",
+      "name": "Temporal",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Temporal",
+      "aliases": [
+        "Temporal"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/temporal",
+      "ats": {
+        "type": "ashby",
+        "board": "temporal",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 557
+    },
+    {
+      "id": "verint",
+      "name": "Verint",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Verint",
+      "aliases": [
+        "Verint"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/verint",
+      "ats": {
+        "type": "ashby",
+        "board": "verint",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 558
+    },
+    {
+      "id": "classpass",
+      "name": "ClassPass",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "ClassPass",
+      "aliases": [
+        "ClassPass"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/classpass",
+      "ats": {
+        "type": "ashby",
+        "board": "classpass",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 559
+    },
+    {
+      "id": "cloudbees",
+      "name": "CloudBees",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "CloudBees",
+      "aliases": [
+        "CloudBees"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/cloudbees",
+      "ats": {
+        "type": "ashby",
+        "board": "cloudbees",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 560
+    },
+    {
+      "id": "cognition",
+      "name": "Cognition",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Enterprise & Tech MNC GCC (India)",
+      "query": "Cognition",
+      "aliases": [
+        "Cognition"
+      ],
+      "careers_url": "https://jobs.ashbyhq.com/cognition",
+      "ats": {
+        "type": "ashby",
+        "board": "cognition",
+        "verified": true
+      },
+      "conditional": false,
+      "points": null,
+      "note": "",
+      "linkedin_scan": false,
+      "n": 561
     }
   ]
 }
