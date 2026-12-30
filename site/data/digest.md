@@ -1,36 +1,36 @@
 # Top 10 credit risk roles
 
-Scan finished 29 Dec 2026, 21:19 IST. Window: last 30 hours. 27 roles cleared the threshold in the last 30 hours. Tier 1: 2 · Tier 2: 4 · Tier 3: 21.
+Scan finished 30 Dec 2026, 05:37 IST. Window: last 30 hours. 19 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 3 · Tier 3: 16.
 
-1. **AVP-Portfolio Risk** · Credit Saison India · Bengaluru
-   Score 94 · Tier 1 · 28h ago · fresh, single source · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4505011178) · [Listing](https://www.linkedin.com/jobs/view/4505011178)
-2. **AVP-FS P&L CCAR** · BNP Paribas · Mumbai
-   Score 94 · Tier 1 · 29h ago · fresh, single source · asks 7-8 yrs · 139 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4482880603) · [Listing](https://www.linkedin.com/jobs/view/4482880603)
-3. **AVP - Impairment** · Barclays · Delhi NCR
-   Score 86 · Tier 2 · 1d ago · fresh, single source
-   [Apply](https://search.jobs.barclays/job/noida/avp-impairment/13015/104715846128) · [Listing](https://search.jobs.barclays/job/noida/avp-impairment/13015/104715846128)
-4. **Senior Vice President, Data Science Manager** · BNY · Mumbai
-   Score 82 · Tier 2 · 23h ago · fresh, single source · asks 16+ yrs · Over 200 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4439081071) · [Listing](https://www.linkedin.com/jobs/view/4439081071)
-5. **Risk Manager_SUPPORT SERVICES_0898__1082225** · Kotak Mahindra Bank · Mumbai
-   Score 80 · Tier 2 · 4h ago · verified fresh · asks 5-10 yrs · Be among the first 25 applicants
+1. **Assurance – Risk Modelling Services - Treasury Consulting Specialist - Senior Associate** · PwC · Bengaluru
+   Score 83 · Tier 2 · 8h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4481469714) · [Listing](https://www.linkedin.com/jobs/view/4481469714)
+2. **Team Member Credit Risk Modelling** · YES BANK · Mumbai
+   Score 81 · Tier 2 · 7h ago · verified fresh
+   [Apply](https://www.linkedin.com/jobs/view/4466389147) · [Listing](https://www.linkedin.com/jobs/view/4466389147)
+3. **Risk Manager_SUPPORT SERVICES_0898__1082225** · Kotak Mahindra Bank · Mumbai
+   Score 79 · Tier 2 · 12h ago · fresh, single source · asks 5-10 yrs · Be among the first 25 applicants
    [Apply](https://www.linkedin.com/jobs/view/4505300054) · [Listing](https://www.linkedin.com/jobs/view/4505300054)
-6. **Senior Machine Learning Engineer** · Nice Software Solutions Pvt. Ltd. · Pune
-   Score 75 · Tier 2 · 30h ago · fresh, single source · asks 5-8 yrs · 47 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4505553737) · [Listing](https://www.linkedin.com/jobs/view/4505553737)
-7. **Team Member-Risk_SUPPORT SERVICES_0897__1066097** · Kotak Mahindra Bank · Mumbai
-   Score 74 · Tier 3 · 4h ago · verified fresh · asks 5-8 yrs · Be among the first 25 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4505078780) · [Listing](https://www.linkedin.com/jobs/view/4505078780)
-8. **Senior Credit Risk Analyst** · CreditSea · Other India
-   Score 74 · Tier 3 · 27h ago · fresh, single source · asks 4-8 yrs · 30 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4505008139) · [Listing](https://www.linkedin.com/jobs/view/4505008139)
-9. **Lead Analyst, Credit Risk Management** · PhonePe · Bengaluru
-   Score 73 · Tier 3 · 3h ago · verified fresh · asks 3-5 yrs · 60 applicants
+4. **Lead Analyst, Credit Risk Management** · PhonePe · Bengaluru
+   Score 73 · Tier 3 · 11h ago · verified fresh · asks 3-5 yrs · 60 applicants
    [Apply](https://www.linkedin.com/jobs/view/4490427552) · [Listing](https://www.linkedin.com/jobs/view/4490427552)
-10. **Senior Manager-Risk Management** · Mashreq · Bengaluru
-   Score 73 · Tier 3 · 4h ago · verified fresh · asks 10+ yrs · 142 applicants
+5. **Senior Manager-Risk Management** · Mashreq · Bengaluru
+   Score 73 · Tier 3 · 12h ago · verified fresh · asks 10+ yrs · 142 applicants
    [Apply](https://www.linkedin.com/jobs/view/4499281168) · [Listing](https://www.linkedin.com/jobs/view/4499281168)
+6. **Team Member-Risk_SUPPORT SERVICES_0897__1066097** · Kotak Mahindra Bank · Mumbai
+   Score 73 · Tier 3 · 12h ago · fresh, single source · asks 5-8 yrs · Be among the first 25 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4505078780) · [Listing](https://www.linkedin.com/jobs/view/4505078780)
+7. **Associate, Specialist, Data Scientist, Transformation and Data** · DBS Bank · Mumbai
+   Score 69 · Tier 3 · 13h ago · fresh, single source · asks 6-8 yrs · 31 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4507029638) · [Listing](https://www.linkedin.com/jobs/view/4507029638)
+8. **AVP - CRE- Credit Analytics (6-10 Years)** · OakNorth in India · Delhi NCR
+   Score 69 · Tier 3 · 17h ago · fresh, single source · asks 5-10 yrs · 37 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4505071092) · [Listing](https://www.linkedin.com/jobs/view/4505071092)
+9. **Data Scientist** · Bright Money · Bengaluru
+   Score 67 · Tier 3 · 17h ago · fresh, single source · Over 200 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4507012595) · [Listing](https://www.linkedin.com/jobs/view/4507012595)
+10. **Senior Lead Quantitative Analytics Specialist- AI & ML Specialist** · Wells Fargo · Bengaluru
+   Score 66 · Tier 3 · 1h ago · verified fresh · asks 7+ yrs · 68 applicants
+   [Apply](https://www.linkedin.com/jobs/view/4499294185) · [Listing](https://www.linkedin.com/jobs/view/4499294185)
 
-Coverage: LinkedIn 131/131 queries answered, career portals 350/393, job alert emails ok.
+Coverage: LinkedIn 1/137 queries answered, career portals 348/393, job alert emails ok.
