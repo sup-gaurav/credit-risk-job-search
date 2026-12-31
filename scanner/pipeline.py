@@ -35,6 +35,8 @@ DETAIL_FIELDS = ("description", "seniority_level", "employment_type", "job_funct
                  "applicants_text", "applicants_n", "apply_url", "closed")
 
 IDS_RULE = 2  # bump to re-resolve LinkedIn company ids after the matching rule changes
+COMPANY_BATCH_SIZE = 6
+COMPANY_BATCH_MAX_IDS = 25
 
 
 class _CountingHttp:
@@ -202,36 +204,172 @@ class Scan:
             company, skill = company[: self.args.max_queries], skill[: max(1, self.args.max_queries // 3)]
         return company, skill
 
+    @staticmethod
+    def _batch_company_queries(queries):
+        """Pack consecutive company_filter queries into multi-company f_C batches while preserving order."""
+        groups, cur, cur_key, cur_ids = [], [], None, 0
+        for q in queries:
+            ids = q.get("company_ids") or []
+            if q.get("kind") == "company" and q.get("mode") == "company_filter" and ids:
+                key = (q["keywords"], q["location"])
+                if cur and key == cur_key and len(cur) < COMPANY_BATCH_SIZE and cur_ids + len(ids) <= COMPANY_BATCH_MAX_IDS:
+                    cur.append(q)
+                    cur_ids += len(ids)
+                else:
+                    if cur:
+                        groups.append(cur)
+                    cur, cur_key, cur_ids = [q], key, len(ids)
+            else:
+                if cur:
+                    groups.append(cur)
+                    cur, cur_key, cur_ids = [], None, 0
+                groups.append([q])
+        if cur:
+            groups.append(cur)
+        return groups
+
+    def _attribute_batch_card(self, card, group):
+        emp_ids = {q["employer_id"]: q for q in group}
+        raw = card.get("company") or ""
+        matched = self.scorer.match_employer(raw)
+        if matched and matched["id"] in emp_ids:
+            return matched["id"]
+        low = raw.strip().lower()
+        if low:
+            for q in group:
+                names = [q["label"].lower()] + [n.lower() for n in (q.get("company_names") or [])]
+                if any(low == n or low in n or n in low for n in names if n):
+                    return q["employer_id"]
+        return group[0]["employer_id"]
+
+    def _make_li_record(self, q, hours):
+        record = {k: q[k] for k in ("id", "kind", "label", "keywords", "location", "mode", "company_names") if k in q}
+        record.update(employer_id=q.get("employer_id"), set=q.get("set"), window_hours=hours)
+        return record
+
+    def _observe_li_cards(self, cards, q, seen_at, hours):
+        for card in cards:
+            estimate = posted_estimate(seen_at, linkedin.card_bounds(card), hours)
+            self.observe({**card, "platform": "linkedin"}, seen_at, estimate, q["id"], window=hours, assume_india=True,
+                         targeted=q.get("mode") == "company_filter")
+
     def run_linkedin(self, queries, budget):
         done = 0
-        for q in queries:
-            hours = self.window_for(q)
-            seconds = int(hours * 3600)
-            record = {k: q[k] for k in ("id", "kind", "label", "keywords", "location", "mode", "company_names") if k in q}
-            record.update(employer_id=q.get("employer_id"), set=q.get("set"), window_hours=hours)
-            if self.guard.aborted or budget.spent:
-                record.update(state="skipped_throttled" if self.guard.aborted else "skipped_budget", returned=0)
+        retry_slots = []
+        for group in self._batch_company_queries(queries):
+            if len(group) == 1:
+                q = group[0]
+                hours = self.window_for(q)
+                seconds = int(hours * 3600)
+                record = self._make_li_record(q, hours)
+                if self.guard.aborted or budget.spent:
+                    record.update(state="skipped_throttled" if self.guard.aborted else "skipped_budget", returned=0)
+                    self.queries.append(record)
+                    continue
+                seen_at = now_utc()
+                try:
+                    result = self.guard.run(lambda q=q, seconds=seconds: linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids")), budget)
+                except ConnectionError as exc:
+                    result = [], {"state": "network_error", "error": str(exc)[:160], "returned": 0}
+                if result is None:
+                    record.update(state="throttled", returned=0)
+                    retry_slots.append((len(self.queries), q, hours))
+                else:
+                    cards, status = result
+                    record.update(status)
+                    self._observe_li_cards(cards, q, seen_at, hours)
+                    if status["state"] == "ok":
+                        done += 1
+                        self.archive["li_ok"][self.ok_key(q)] = iso(seen_at)
                 self.queries.append(record)
+                print(f"   {record['id']} {record['label'][:34]:34} {hours}h -> {record.get('state')} {record.get('returned', 0)}", flush=True)
+                continue
+
+            # Multi-company f_C batch
+            hours = max(self.window_for(q) for q in group)
+            seconds = int(hours * 3600)
+            max_pages = max(q["max_pages"] for q in group)
+            batch_ids = list(dict.fromkeys(cid for q in group for cid in q["company_ids"]))
+            if self.guard.aborted or budget.spent:
+                state = "skipped_throttled" if self.guard.aborted else "skipped_budget"
+                for q in group:
+                    record = self._make_li_record(q, hours)
+                    record.update(state=state, returned=0)
+                    self.queries.append(record)
                 continue
             seen_at = now_utc()
             try:
-                result = self.guard.run(lambda q=q: linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids")), budget)
+                result = self.guard.run(lambda: linkedin.search(self.li_http, group[0]["keywords"], group[0]["location"], seconds, max_pages, budget, batch_ids), budget)
             except ConnectionError as exc:
                 result = [], {"state": "network_error", "error": str(exc)[:160], "returned": 0}
             if result is None:
-                record.update(state="throttled", returned=0)
-            else:
-                cards, status = result
-                record.update(status)
-                for card in cards:
-                    estimate = posted_estimate(seen_at, linkedin.card_bounds(card), hours)
-                    self.observe({**card, "platform": "linkedin"}, seen_at, estimate, q["id"], window=hours, assume_india=True,
-                                 targeted=q.get("mode") == "company_filter")
-                if status["state"] == "ok":
-                    done += 1
-                    self.archive["li_ok"][self.ok_key(q)] = iso(seen_at)
-            self.queries.append(record)
-            print(f"   {record['id']} {record['label'][:34]:34} {hours}h -> {record.get('state')} {record.get('returned', 0)}", flush=True)
+                for q in group:
+                    record = self._make_li_record(q, hours)
+                    record.update(state="throttled", returned=0)
+                    retry_slots.append((len(self.queries), q, hours))
+                    self.queries.append(record)
+                print(f"   BATCH[{len(group)}] ({len(batch_ids)} ids) {hours}h -> throttled 0", flush=True)
+                continue
+            cards, status = result
+            if status["state"] != "ok":
+                for q in group:
+                    record = self._make_li_record(q, hours)
+                    record.update(status)
+                    self.queries.append(record)
+                print(f"   BATCH[{len(group)}] ({len(batch_ids)} ids) {hours}h -> {status['state']} 0", flush=True)
+                continue
+            by_emp = {q["employer_id"]: [] for q in group}
+            for card in cards:
+                by_emp[self._attribute_batch_card(card, group)].append(card)
+            batch_capped = bool(status.get("capped"))
+            print(f"   BATCH[{len(group)}] ({len(batch_ids)} ids) {hours}h -> ok {len(cards)} (pages={status.get('pages', 0)}{' capped' if batch_capped else ''})", flush=True)
+            for q in group:
+                emp_cards = by_emp[q["employer_id"]]
+                emp_pages = status.get("pages", 0)
+                emp_capped = False
+                if batch_capped and len(emp_cards) < 5 and not budget.spent and not self.guard.aborted:
+                    try:
+                        sub = self.guard.run(lambda q=q, seconds=seconds: linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q["company_ids"]), budget)
+                    except ConnectionError:
+                        sub = None
+                    if sub is not None and sub[1].get("state") == "ok":
+                        sub_cards, sub_status = sub
+                        seen_jids = {c["job_id"] for c in emp_cards}
+                        for c in sub_cards:
+                            if c["job_id"] not in seen_jids:
+                                emp_cards.append(c)
+                                seen_jids.add(c["job_id"])
+                        emp_pages = sub_status.get("pages", emp_pages)
+                        emp_capped = bool(sub_status.get("capped"))
+                    elif sub is None:
+                        emp_capped = True
+                self._observe_li_cards(emp_cards, q, seen_at, hours)
+                record = self._make_li_record(q, hours)
+                record.update(state="ok", pages=emp_pages, returned=len(emp_cards), capped=emp_capped, batched=True)
+                self.queries.append(record)
+                self.archive["li_ok"][self.ok_key(q)] = iso(seen_at)
+                done += 1
+
+        # End-of-phase retry for a small number of straggler throttled queries.
+        if retry_slots and not self.guard.aborted and budget.left > 60:
+            for idx, q, hours in retry_slots:
+                if self.guard.aborted or budget.left <= 60:
+                    break
+                seen_at = now_utc()
+                seconds = int(hours * 3600)
+                try:
+                    result = self.guard.run(lambda q=q, seconds=seconds: linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids")), budget)
+                except ConnectionError as exc:
+                    result = [], {"state": "network_error", "error": str(exc)[:160], "returned": 0}
+                if result is not None:
+                    cards, status = result
+                    self.queries[idx].update(status)
+                    self.queries[idx]["retried"] = True
+                    self._observe_li_cards(cards, q, seen_at, hours)
+                    if status["state"] == "ok":
+                        done += 1
+                        self.archive["li_ok"][self.ok_key(q)] = iso(seen_at)
+                    print(f"   RETRY {q['id']} {q['label'][:30]:30} {hours}h -> {status.get('state')} {status.get('returned', 0)}", flush=True)
         return done
 
     def search_counts(self, planned):

@@ -88,7 +88,16 @@ class LinkedInTests(unittest.TestCase):
 
     def test_search_preserves_earlier_pages_on_mid_query_throttle(self):
         from types import SimpleNamespace
-        page1 = (FIX / "linkedin_search.html").read_text()
+        # Build a full 10-card LinkedIn page so search() attempts page 2
+        card_tpl = (FIX / "linkedin_search.html").read_text()
+        from bs4 import BeautifulSoup
+        base = BeautifulSoup(card_tpl, "html.parser").select_one("[data-entity-urn]")
+        page1_parts = []
+        for i in range(10):
+            node = BeautifulSoup(str(base), "html.parser").select_one("[data-entity-urn]")
+            node["data-entity-urn"] = f"urn:li:jobPosting:{4470000100 + i}"
+            page1_parts.append(str(node))
+        page1 = "\n".join(page1_parts)
         calls = []
 
         class FakeHttp:
@@ -102,8 +111,112 @@ class LinkedInTests(unittest.TestCase):
         self.assertEqual(status["state"], "ok")
         self.assertEqual(status["pages"], 1)
         self.assertTrue(status["capped"])
-        self.assertEqual([c["job_id"] for c in cards], ["4470000001", "4470000002"])
+        self.assertEqual(len(cards), 10)
         self.assertEqual(calls, [4, 2])
+
+    def test_search_stops_early_on_partial_page(self):
+        from types import SimpleNamespace
+        page1 = (FIX / "linkedin_search.html").read_text()  # 2 cards (< 10)
+        calls = []
+
+        class FakeHttp:
+            def get(self, url, **kw):
+                calls.append(1)
+                return SimpleNamespace(status_code=200, text=page1)
+
+        cards, status = linkedin.search(FakeHttp(), "credit risk", "India", 86400, 5, common.Budget(60))
+        self.assertEqual((status["state"], status["pages"], status["capped"], len(cards), len(calls)), ("ok", 1, False, 2, 1))
+
+    def test_company_queries_are_batched_and_attributed(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.multiple(pipeline, DATA=Path(tmp) / "data", ARCHIVE=Path(tmp) / "state" / "archive.json"):
+                scan = pipeline.Scan(SimpleNamespace(max_queries=0))
+                emps = [
+                    ("barclays", "Barclays", "1426"),
+                    ("citi", "Citi", "11448"),
+                    ("deutsche-bank", "Deutsche Bank", "1262"),
+                    ("hsbc", "HSBC", "1241"),
+                    ("ubs", "UBS", "1053"),
+                    ("bny", "BNY", "1079"),
+                    ("wells-fargo", "Wells Fargo", "1235"),
+                    ("bank-of-america", "Bank of America", "1123"),
+                ]
+                queries = [
+                    {"id": f"C{i+1:02d}", "kind": "company", "label": name, "employer_id": eid,
+                     "keywords": '"credit risk"', "location": "India", "max_pages": 5,
+                     "mode": "company_filter", "company_ids": [cid], "company_names": [name]}
+                    for i, (eid, name, cid) in enumerate(emps)
+                ]
+                calls = []
+
+                def fake_search(http, kw, loc, secs, max_pages, budget, company_ids=None):
+                    calls.append(list(company_ids or []))
+                    if "1426" in (company_ids or []):
+                        return [
+                            {"job_id": "1", "title": "VP Credit Risk", "company": "Barclays", "location": "Pune", "posted_text": "2 hours ago", "url": "https://linkedin.com/jobs/view/1"},
+                            {"job_id": "2", "title": "AVP Credit Risk", "company": "Citi", "location": "Mumbai", "posted_text": "3 hours ago", "url": "https://linkedin.com/jobs/view/2"},
+                        ], {"state": "ok", "pages": 1, "returned": 2, "capped": False}
+                    return [], {"state": "ok", "pages": 1, "returned": 0, "capped": False}
+
+                with patch.object(linkedin, "search", side_effect=fake_search):
+                    done = scan.run_linkedin(queries, common.Budget(300))
+                self.assertEqual(done, 8)
+                self.assertEqual([len(c) for c in calls], [6, 2])
+                by_id = {q["employer_id"]: q for q in scan.queries}
+                self.assertEqual(len(scan.queries), 8)
+                self.assertEqual((by_id["barclays"]["returned"], by_id["citi"]["returned"], by_id["ubs"]["returned"]), (1, 1, 0))
+                self.assertTrue(all(q["state"] == "ok" and q["batched"] for q in scan.queries))
+                self.assertEqual({o["via"] for o in scan.observations}, {"C01", "C02"})
+
+    def test_capped_batch_splits_low_count_and_retries_straggler(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.multiple(pipeline, DATA=Path(tmp) / "data", ARCHIVE=Path(tmp) / "state" / "archive.json"):
+                scan = pipeline.Scan(SimpleNamespace(max_queries=0))
+                scan.guard = linkedin.ThrottleGuard(waits=(0,), cooloff=1, max_strikes=3)
+                queries = [
+                    {"id": "C01", "kind": "company", "label": "Barclays", "employer_id": "barclays",
+                     "keywords": '"credit risk"', "location": "India", "max_pages": 5,
+                     "mode": "company_filter", "company_ids": ["1426"], "company_names": ["Barclays"]},
+                    {"id": "C02", "kind": "company", "label": "Citi", "employer_id": "citi",
+                     "keywords": '"credit risk"', "location": "India", "max_pages": 5,
+                     "mode": "company_filter", "company_ids": ["11448"], "company_names": ["Citi"]},
+                ]
+
+                def fake_search(http, kw, loc, secs, max_pages, budget, company_ids=None):
+                    if len(company_ids or []) > 1:
+                        return [
+                            {"job_id": "10", "title": "VP Credit Risk", "company": "Barclays", "location": "Pune", "posted_text": "2 hours ago", "url": "https://linkedin.com/jobs/view/10"},
+                        ], {"state": "ok", "pages": 5, "returned": 1, "capped": True}
+                    if company_ids == ["11448"]:
+                        return [
+                            {"job_id": "20", "title": "AVP Model Risk", "company": "Citi", "location": "Mumbai", "posted_text": "1 hour ago", "url": "https://linkedin.com/jobs/view/20"},
+                        ], {"state": "ok", "pages": 1, "returned": 1, "capped": False}
+                    return [], {"state": "ok", "pages": 1, "returned": 0, "capped": False}
+
+                with patch.object(linkedin, "search", side_effect=fake_search):
+                    done = scan.run_linkedin(queries, common.Budget(300))
+                self.assertEqual(done, 2)
+                by_id = {q["employer_id"]: q for q in scan.queries}
+                self.assertEqual((by_id["barclays"]["returned"], by_id["citi"]["returned"]), (1, 1))
+
+                # Straggler retry on a skill query
+                scan2 = pipeline.Scan(SimpleNamespace(max_queries=0))
+                scan2.guard = linkedin.ThrottleGuard(waits=(0,), cooloff=1, max_strikes=3)
+                attempts = []
+
+                def flaky(http, kw, loc, secs, max_pages, budget, company_ids=None):
+                    attempts.append(kw)
+                    if len(attempts) <= 2:
+                        raise common.Throttled("HTTP 429")
+                    return [{"job_id": "99", "title": "Model Risk VP", "company": "Citi", "location": "Pune", "posted_text": "2 hours ago", "url": "https://linkedin.com/jobs/view/99"}], {"state": "ok", "pages": 1, "returned": 1, "capped": False}
+
+                with patch.object(linkedin, "search", side_effect=flaky):
+                    done2 = scan2.run_linkedin([{"id": "S13", "kind": "skill", "label": "MRM", "set": "Functional", "keywords": '"model risk"', "location": "India", "max_pages": 2}], common.Budget(300))
+                self.assertEqual(done2, 1)
+                self.assertEqual(len(scan2.queries), 1)
+                self.assertEqual((scan2.queries[0]["state"], scan2.queries[0]["retried"], scan2.queries[0]["returned"]), ("ok", True, 1))
 
     def test_search_raises_on_page_zero_throttle(self):
         class FakeHttp:
@@ -833,10 +946,14 @@ class PipelineTests(unittest.TestCase):
     def run_scan(self, cards_by_query, ats_rows=None, argv=("--max-details", "20"), warm_cache=True):
         def fake_search(http, keywords, location, seconds, max_pages, budget, company_ids=None):
             haystack = keywords + " | " + " ".join(company_ids or [])
+            matched, seen = [], set()
             for needle, cards in cards_by_query.items():
                 if needle in haystack:
-                    return [dict(c) for c in cards if c.get("_max_window", 0) <= 0 or seconds >= c["_max_window"] * 3600], {"state": "ok", "pages": 1, "returned": len(cards), "capped": False}
-            return [], {"state": "ok", "pages": 1, "returned": 0, "capped": False}
+                    for c in cards:
+                        if (c.get("_max_window", 0) <= 0 or seconds >= c["_max_window"] * 3600) and c["job_id"] not in seen:
+                            matched.append(dict(c))
+                            seen.add(c["job_id"])
+            return matched, {"state": "ok", "pages": 1, "returned": len(matched), "capped": False}
 
         def fake_detail(http, job_id):
             return {"description": RICH, "applicants_text": "Be among the first 25 applicants", "applicants_n": 24, "apply_url": f"https://apply.example/{job_id}"}

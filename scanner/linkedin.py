@@ -141,13 +141,16 @@ def search(http: Http, keywords: str, location: str, seconds: int, max_pages: in
                 break
             raise Throttled("login wall")
         pages += 1
-        page = [c for c in parse_cards(resp.text) if c["job_id"] not in seen]
+        raw_cards = parse_cards(resp.text)
+        page = [c for c in raw_cards if c["job_id"] not in seen]
         if not page:
             break
         for card in page:
             seen.add(card["job_id"])
         cards.extend(page)
         start += len(page)
+        if len(raw_cards) < 10:
+            break
         if pages == max_pages:
             status["capped"] = True
     status["pages"], status["returned"] = pages, len(cards)
@@ -224,7 +227,7 @@ def fetch_detail(http: Http, job_id: str) -> dict:
 class ThrottleGuard:
     """Back off when LinkedIn rate limits; stop the phase rather than hammer it."""
 
-    def __init__(self, waits=(15, 40), cooloff=120, max_strikes=3):
+    def __init__(self, waits=(10, 25), cooloff=120, max_strikes=3):
         self.waits, self.cooloff, self.max_strikes = waits, cooloff, max_strikes
         self.strikes = 0
         self.cooled = 0
