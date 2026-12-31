@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated": "2026-12-31T09:03:40.702Z",
- "unparsed": 0,
+ "updated": "2026-12-31T11:03:41.237Z",
+ "unparsed": 1,
  "rows": [
   {
    "platform": "linkedin",
@@ -491,6 +491,19 @@
   },
   {
    "platform": "naukri",
+   "job_id": "201126018835",
+   "url": "https://www.naukri.com/aurus/job-listings-201126018835",
+   "title": "Business Consulting - Regulatory Affairs",
+   "company": "Epam Systems",
+   "location": "Pune, Gurugram, Coimbatore",
+   "years": [
+    8,
+    12
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
+  },
+  {
+   "platform": "naukri",
    "job_id": "241226500404",
    "url": "https://www.naukri.com/aurus/job-listings-241226500404",
    "title": "Solutions Architect",
@@ -556,6 +569,19 @@
   },
   {
    "platform": "naukri",
+   "job_id": "280526031448",
+   "url": "https://www.naukri.com/aurus/job-listings-280526031448",
+   "title": "Business Analyst_Lending",
+   "company": "Leading IT Software Company",
+   "location": "Hybrid - Gurugram, Chennai, Bengaluru",
+   "years": [
+    8,
+    13
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
+  },
+  {
+   "platform": "naukri",
    "job_id": "281226016842",
    "url": "https://www.naukri.com/aurus/job-listings-281226016842",
    "title": "Business Intelligence Architect",
@@ -592,6 +618,71 @@
     10
    ],
    "received": "2026-12-29T18:59:05.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "281226904151",
+   "url": "https://www.naukri.com/aurus/job-listings-281226904151",
+   "title": "S&C Global Network - AI - Supply Chain Analytics - Manager",
+   "company": "Accenture",
+   "location": "Bengaluru",
+   "years": [
+    10,
+    12
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "291226010435",
+   "url": "https://www.naukri.com/aurus/job-listings-291226010435",
+   "title": "Senior Manager / Manager - Digital Analytics",
+   "company": "BOBCARD",
+   "location": "Mumbai(Goregaon West), Goregaon",
+   "years": [
+    5,
+    8
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "291226013447",
+   "url": "https://www.naukri.com/aurus/job-listings-291226013447",
+   "title": "Senior AI Business Analyst",
+   "company": "Crisil",
+   "location": "Mumbai",
+   "years": [
+    8,
+    13
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "291226503181",
+   "url": "https://www.naukri.com/aurus/job-listings-291226503181",
+   "title": "Sr Analyst (Data & Analytics)",
+   "company": "AMERICAN EXPRESS",
+   "location": "Gurugram",
+   "years": [
+    3,
+    8
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "301226501293",
+   "url": "https://www.naukri.com/aurus/job-listings-301226501293",
+   "title": "Senior Product Analyst - I/II (Posters)",
+   "company": "Lokal",
+   "location": "Bengaluru",
+   "years": [
+    5,
+    10
+   ],
+   "received": "2026-12-31T11:01:58.000Z"
   }
  ]
 }
