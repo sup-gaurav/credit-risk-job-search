@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-31T05:03:41.211Z",
+ "updated": "2026-12-31T07:03:40.450Z",
  "unparsed": 0,
  "rows": [
   {
@@ -47,15 +47,6 @@
    "location": "Noida",
    "url": "https://www.linkedin.com/jobs/view/4488503568",
    "received": "2026-12-31T02:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4489306659",
-   "title": "Manager - Business Consulting Risk - National - CNS - Risk - Risk Management - Gurgaon",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4489306659",
-   "received": "2026-12-28T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -221,6 +212,24 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4505332954",
+   "title": "VP Liquidity Methodology Implementation",
+   "company": "Barclays",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505332954",
+   "received": "2026-12-31T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4505369240",
+   "title": "FS-RISK CONSULTING-DIGITAL RISK-ITRR-MANAGER",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4505369240",
+   "received": "2026-12-31T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505581223",
    "title": "Fixed Income Division - Senior Manager, Asia Credit COO (Mumbai)",
    "company": "Morgan Stanley",
@@ -311,57 +320,21 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4506515717",
+   "title": "Project Manager",
+   "company": "Siemens",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506515717",
+   "received": "2026-12-31T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506525072",
    "title": "Credit Manager-Wholesale Banking",
    "company": "IDFC FIRST Bank",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506525072",
    "received": "2026-12-31T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506637638",
-   "title": "Data Engineer - Oficer",
-   "company": "State Street",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506637638",
-   "received": "2026-12-28T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506639579",
-   "title": "Recon Conversion Analyst-Senior Manager",
-   "company": "State Street",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506639579",
-   "received": "2026-12-28T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506641538",
-   "title": "Finance Risk Infrastructure Business Solutions - Manager",
-   "company": "State Street",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506641538",
-   "received": "2026-12-28T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506645518",
-   "title": "Data Analytics & Management - Manager",
-   "company": "State Street",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506645518",
-   "received": "2026-12-28T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506647440",
-   "title": "Transfer Agency Senior Business Analyst, Officer",
-   "company": "State Street",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4506647440",
-   "received": "2026-12-28T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -470,6 +443,33 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4507056740",
    "received": "2026-12-30T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507072410",
+   "title": "Sr Operations Manager",
+   "company": "Bank of America",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4507072410",
+   "received": "2026-12-31T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507340364",
+   "title": "Measurement and Report Associate Manager",
+   "company": "Accenture in India",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4507340364",
+   "received": "2026-12-31T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507359674",
+   "title": "Senior Manager - Project Management (VisionPLUS + Falcon)",
+   "company": "SBI Card",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4507359674",
+   "received": "2026-12-31T06:57:14.000Z"
   },
   {
    "platform": "linkedin",
