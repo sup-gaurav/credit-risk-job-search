@@ -443,12 +443,13 @@ async function checkRun() {
 /* ---------------------------------------------------------------- header */
 function nextRun() {
   const s = S.cfg?.search?.schedule; if (!s) return null;
-  const match = /^(\d+) (?:\*\/(\d+)|(\d+)) \* \* \*$/.exec(s.cron_utc);
+  const match = /^(\d+) (?:\*\/(\d+)|(\d+(?:,\d+)*)) \* \* \*$/.exec(s.cron_utc);
   if (!match) return null;
+  const hours = match[3] ? new Set(match[3].split(',').map(Number)) : null;
   const now = new Date(), d = new Date(now);
   d.setUTCMinutes(Number(match[1]), 0, 0);
   for (let i = 0; i <= 24; i++, d.setUTCHours(d.getUTCHours() + 1)) {
-    if (d > now && (match[2] ? d.getUTCHours() % Number(match[2]) === 0 : d.getUTCHours() === Number(match[3]))) return d;
+    if (d > now && (match[2] ? d.getUTCHours() % Number(match[2]) === 0 : hours.has(d.getUTCHours()))) return d;
   }
   return null;
 }
