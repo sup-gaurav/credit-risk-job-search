@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-31T03:03:40.814Z",
+ "updated": "2026-12-31T05:03:41.211Z",
  "unparsed": 0,
  "rows": [
   {
@@ -32,24 +32,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4446725506",
-   "title": "4604093-Assistant Vice President",
-   "company": "EXL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4446725506",
-   "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4446747258",
-   "title": "Offshore Delivery Lead",
-   "company": "EXL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4446747258",
-   "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4454153728",
    "title": "Associate Vice President-Business Consulting PI-TMT-CNS-BC-Marketing Sales & Service-Gurgaon",
    "company": "EY",
@@ -74,15 +56,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4489306659",
    "received": "2026-12-28T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4489311435",
-   "title": "Senior Manager - Business Consulting Risk - National - CNS - Risk - Risk Management - Gurgaon",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4489311435",
-   "received": "2026-12-28T04:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -248,33 +221,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4505513984",
-   "title": "Financial Spreading (Delivery Lead/ Manager)",
-   "company": "Acuity Analytics",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4505513984",
-   "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505516518",
-   "title": "Delivery Lead Manager",
-   "company": "Accenture services Pvt Ltd",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4505516518",
-   "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505523207",
-   "title": "Financial Plan & Analysis Assoc Manager",
-   "company": "Accenture services Pvt Ltd",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4505523207",
-   "received": "2026-12-28T04:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4505581223",
    "title": "Fixed Income Division - Senior Manager, Asia Credit COO (Mumbai)",
    "company": "Morgan Stanley",
@@ -353,6 +299,24 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506233555",
    "received": "2026-12-30T08:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506290921",
+   "title": "I&F Decision Sci Practitioner Specialist (Financial Risk Data & Analytics, 7-11 yrs)",
+   "company": "Archer",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4506290921",
+   "received": "2026-12-31T04:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506525072",
+   "title": "Credit Manager-Wholesale Banking",
+   "company": "IDFC FIRST Bank",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506525072",
+   "received": "2026-12-31T04:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -506,6 +470,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4507056740",
    "received": "2026-12-30T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507382192",
+   "title": "Analyst- Credit Risk",
+   "company": "HSBC",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4507382192",
+   "received": "2026-12-31T04:57:14.000Z"
   },
   {
    "platform": "naukri",
