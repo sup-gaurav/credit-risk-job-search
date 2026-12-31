@@ -9,6 +9,8 @@
  */
 const REPO = 'sup-gaurav/credit-risk-job-search';
 const PATH = 'inbox/alerts.json';
+const TRIGGER_PATH = 'inbox/scan_trigger.json';
+const SCAN_INTERVAL_HOURS = 4;
 const SENDERS = {
   linkedin: ['jobalerts-noreply@linkedin.com'],
   naukri: ['naukrialerts@naukri.com', 'jobalert@naukri.com'],
@@ -18,9 +20,54 @@ const HEARTBEAT_HOURS = 20; // write at least this often, so the dashboard can t
 
 function setup() {
   syncJobAlerts();
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'syncJobAlerts').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers()
+    .filter(t => ['syncJobAlerts', 'triggerScheduledScan'].includes(t.getHandlerFunction()))
+    .forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('syncJobAlerts').timeBased().everyHours(2).create();
-  console.log('Set up. Job alerts will be read every 2 hours.');
+  ScriptApp.newTrigger('triggerScheduledScan').timeBased().everyHours(SCAN_INTERVAL_HOURS).create();
+  const scanMsg = triggerScheduledScan();
+  console.log(`Set up. Job alerts every 2h, scan trigger every ${SCAN_INTERVAL_HOURS}h. ${scanMsg}`);
+}
+
+function triggerScheduledScan() {
+  const runsResp = UrlFetchApp.fetch(`https://api.github.com/repos/${REPO}/actions/workflows/scan.yml/runs?per_page=3`, {
+    method: 'get',
+    muteHttpExceptions: true,
+    headers: {Accept: 'application/vnd.github+json'},
+  });
+  if (runsResp.getResponseCode() === 200) {
+    const runs = (JSON.parse(runsResp.getContentText() || '{}').workflow_runs) || [];
+    if (runs.some(r => r.status === 'queued' || r.status === 'in_progress')) {
+      console.log('Scan already running or queued; skipping.');
+      return 'Scan already running or queued.';
+    }
+    if (runs.length) {
+      const ageHours = (Date.now() - Date.parse(runs[0].created_at)) / 36e5;
+      if (ageHours < SCAN_INTERVAL_HOURS - 0.75) {
+        const msg = `Last scan started ${ageHours.toFixed(1)}h ago; skipping.`;
+        console.log(msg);
+        return msg;
+      }
+    }
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = githubPath(TRIGGER_PATH, 'get');
+    const body = {triggered_at: new Date().toISOString(), source: 'apps_script_4h'};
+    const payload = {
+      message: 'Trigger scheduled 4h scan',
+      branch: 'main',
+      content: Utilities.base64Encode(JSON.stringify(body, null, 2) + '\n', Utilities.Charset.UTF_8),
+    };
+    if (current.code === 200 && current.body && current.body.sha) payload.sha = current.body.sha;
+    const saved = githubPath(TRIGGER_PATH, 'put', payload);
+    if (saved.code === 200 || saved.code === 201) {
+      console.log('Triggered scheduled 4h scan.');
+      return 'Triggered scan.';
+    }
+    if (saved.code !== 409 && saved.code !== 422) throw new Error(`GitHub answered ${saved.code}: ${saved.body.message}`);
+    Utilities.sleep(3000);
+  }
+  throw new Error('GitHub kept changing while triggering scan. The next run will try again.');
 }
 
 function syncJobAlerts() {
@@ -133,11 +180,15 @@ function publish(rows, unparsed) {
 }
 
 function github(method, payload) {
+  return githubPath(PATH, method, payload);
+}
+
+function githubPath(path, method, payload) {
   const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
   if (!token) throw new Error('Add a script property named GITHUB_TOKEN first (Project Settings > Script Properties).');
   const options = {method: method, muteHttpExceptions: true, headers: {Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json'}};
   if (payload) { options.contentType = 'application/json'; options.payload = JSON.stringify(payload); }
-  const response = UrlFetchApp.fetch(`https://api.github.com/repos/${REPO}/contents/${PATH}${payload ? '' : '?ref=main'}`, options);
+  const response = UrlFetchApp.fetch(`https://api.github.com/repos/${REPO}/contents/${path}${payload ? '' : '?ref=main'}`, options);
   const code = response.getResponseCode();
   if (code === 401 || code === 403) throw new Error('GitHub refused the token. It needs Contents: Read and write on this repository.');
   return {code: code, body: JSON.parse(response.getContentText() || '{}')};

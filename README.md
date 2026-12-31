@@ -1,6 +1,6 @@
 # Credit Risk Job Search System v1.0
 
-A free, self-refreshing dashboard for senior credit risk modeling roles in India. A GitHub Actions workflow runs the search every three hours and on demand, scores every role, and publishes a static dashboard on GitHub Pages. No paid API, server or AI model is involved in a refresh.
+A free, self-refreshing dashboard for senior credit risk modeling roles in India. A GitHub Actions workflow runs the search every four hours and on demand, scores every role, and publishes a static dashboard on GitHub Pages. No paid API, server or AI model is involved in a refresh.
 
 **Dashboard:** https://sup-gaurav.github.io/credit-risk-job-search/
 
@@ -39,7 +39,7 @@ Failed, capped, rate-limited or blocked sources are recorded as coverage gaps an
 
 | How | Steps |
 | --- | --- |
-| Automatic | Every three hours at 01:17, 04:17, 07:17, 10:17, 13:17, 16:17, 19:17 and 22:17 UTC (00:47, 03:47, 06:47, 09:47, 12:47, 15:47, 18:47 and 21:47 IST). No open browser is required. GitHub may start scheduled runs late. |
+| Automatic | Every four hours, triggered reliably by Google Apps Script via `inbox/scan_trigger.json`, with GitHub cron `17 1,5,9,13,17,21 * * *` (02:47, 06:47, 10:47, 14:47, 18:47 and 22:47 IST) as backup. No open browser is required. |
 | Dashboard, no setup | Refresh → Open scan request → press Create on GitHub. The workflow runs only for issues opened by the repository owner with a title starting `[SCAN]`, and closes the issue with the top-10 when it finishes. |
 | Dashboard, one click | Refresh → paste a fine-grained personal access token limited to this repository with **Actions: Read and write**. It is stored only in that browser. |
 | GitHub | Actions → Credit risk job scan → Run workflow. |

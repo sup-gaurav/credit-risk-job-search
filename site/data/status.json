@@ -135,11 +135,11 @@
   "irrelevant_titles": 65,
   "observations": 563,
   "roles_in_archive": 1767,
-  "published": 235,
-  "dropped_low_relevance": 1532,
-  "qualified_total": 174,
+  "published": 236,
+  "dropped_low_relevance": 1531,
+  "qualified_total": 175,
   "qualified_primary": 5,
-  "qualified_secondary": 28,
+  "qualified_secondary": 23,
   "tier1_primary": 0,
   "tier2_primary": 1,
   "tier3_primary": 4
@@ -7764,5 +7764,5 @@
    "observations": 563
   }
  ],
- "rescored_at": "2026-12-31T09:47:18Z"
+ "rescored_at": "2026-12-31T12:06:04Z"
 }
