@@ -1,6 +1,6 @@
 # Top 10 credit risk roles
 
-Scan finished 31 Dec 2026, 10:51 IST. Window: last 72 hours. 5 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 1 · Tier 3: 4.
+Scan finished 31 Dec 2026, 10:59 IST. Window: last 72 hours. 8 roles cleared the threshold in the last 30 hours. Tier 1: 0 · Tier 2: 1 · Tier 3: 7.
 
 1. **AVP-Portfolio Risk** · Credit Saison India · Bengaluru
    Score 90 · Tier 1 · 2d ago · recent · Be among the first 25 applicants
@@ -29,8 +29,8 @@ Scan finished 31 Dec 2026, 10:51 IST. Window: last 72 hours. 5 roles cleared the
 9. **Risk Manager_SUPPORT SERVICES_0898__1082225** · Kotak Mahindra Bank · Mumbai
    Score 77 · Tier 2 · 42h ago · recent · asks 5-10 yrs · Be among the first 25 applicants
    [Apply](https://www.linkedin.com/jobs/view/4505300054) · [Listing](https://www.linkedin.com/jobs/view/4505300054)
-10. **Senior Credit Risk Analyst** · CreditSea · Other India
-   Score 72 · Tier 3 · 2d ago · recent · asks 4-8 yrs · 30 applicants
-   [Apply](https://www.linkedin.com/jobs/view/4505008139) · [Listing](https://www.linkedin.com/jobs/view/4505008139)
+10. **Data Scientist - Credit Risk 1** · PayU · Delhi NCR
+   Score 72 · Tier 3 · 3h ago · verified fresh · asks 5+ yrs
+   [Apply](https://careers.payu.in/PayU/job/Gurgaon-Data-Scientist-Credit-Risk-1/53395680/) · [Listing](https://careers.payu.in/PayU/job/Gurgaon-Data-Scientist-Credit-Risk-1/53395680/)
 
-Coverage: LinkedIn 0/137 queries answered, career portals 486/524, job alert emails ok.
+Coverage: LinkedIn 0/137 queries answered, career portals 485/524, job alert emails ok.
