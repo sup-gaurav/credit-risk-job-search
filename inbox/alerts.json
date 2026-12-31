@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-31T07:03:40.450Z",
+ "updated": "2026-12-31T09:03:40.702Z",
  "unparsed": 0,
  "rows": [
   {
@@ -461,6 +461,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4507340364",
    "received": "2026-12-31T06:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507358858",
+   "title": "Lending Operations Manager",
+   "company": "Wells Fargo",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4507358858",
+   "received": "2026-12-31T08:57:13.000Z"
   },
   {
    "platform": "linkedin",
