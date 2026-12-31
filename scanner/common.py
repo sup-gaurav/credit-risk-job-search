@@ -111,17 +111,20 @@ class Budget:
 class Http:
     """Small polite client: per-host pacing, bounded retries, no bypass tricks."""
 
-    def __init__(self, min_gap=1.2, max_gap=2.6, timeout=25, *, vendor_gaps=None, retry_429=False):
+    def __init__(self, min_gap=1.2, max_gap=2.6, timeout=25, *, vendor_gaps=None, retry_429=False, retry_429_base=3.0, retry_429_cap=25.0):
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"})
         self.min_gap, self.max_gap, self.timeout = min_gap, max_gap, timeout
         self.vendor_gaps = dict(vendor_gaps or {})
         self.retry_429 = retry_429
+        self.retry_429_base = retry_429_base
+        self.retry_429_cap = retry_429_cap
         self._locks: dict[str, threading.Lock] = {}
         self._next: dict[str, float] = {}
         self._guard = threading.Lock()
         self.requests = 0
         self.failures = 0
+        self.throttle_events = 0
 
     def _pace_key(self, host: str) -> str:
         h = host.split(":")[0].lower()
@@ -167,17 +170,18 @@ class Http:
                 if is_challenge:
                     raise Throttled(f"HTTP {resp.status_code} (Cloudflare challenge)", challenge=True)
                 if use_retry_429 and attempt < retries:
+                    self.throttle_events += 1
                     retry_after = resp.headers.get("Retry-After")
                     wait = None
                     if retry_after:
                         try:
                             val = float(retry_after)
                             if val > 0:
-                                wait = min(25.0, max(2.0, val))
+                                wait = min(self.retry_429_cap, max(2.0, val))
                         except ValueError:
                             wait = None
                     if wait is None:
-                        wait = min(25.0, 3.0 * (2 ** attempt) + random.uniform(0.5, 1.5))
+                        wait = min(self.retry_429_cap, self.retry_429_base * (2 ** attempt) + random.uniform(0.5, 1.5))
                     time.sleep(wait)
                     continue
                 raise Throttled(f"HTTP {resp.status_code}", challenge=False)

@@ -80,7 +80,13 @@ class Scan:
         self.sources = {}
         self.funnel = {}
         self.windows = self.scoring["windows"]
-        self.li_http = Http(min_gap=float(os.environ.get("LI_MIN_GAP", 1.6)), max_gap=float(os.environ.get("LI_MAX_GAP", 3.2)))
+        self.li_http = Http(
+            min_gap=float(os.environ.get("LI_MIN_GAP", 1.8)),
+            max_gap=float(os.environ.get("LI_MAX_GAP", 3.4)),
+            retry_429=True,
+            retry_429_base=2.0,
+            retry_429_cap=12.0,
+        )
         self.guard = linkedin.ThrottleGuard()
         self.details = {"read": 0, "failed": 0, "unread": 0}
         self.touched = set()
@@ -985,7 +991,7 @@ class Scan:
         if finished:  # an offline rescore must preserve the original source counters
             self.sources.setdefault("linkedin", {}).update(
                 queries=len(li_queries), ok=li_ok, capped=sum(1 for q in li_queries if q.get("capped")),
-                throttle_events=self.guard.events, aborted=self.guard.aborted, requests=self.li_http.requests,
+                throttle_events=self.guard.events + self.li_http.throttle_events, aborted=self.guard.aborted, requests=self.li_http.requests,
                 state="not_run" if not li_queries else "ok" if li_ok == len(li_queries) else "partial" if li_ok else "failed",
             )
         self.sources["ats"] = {"configured": len(self.ats_status), "ok": ats_ok,

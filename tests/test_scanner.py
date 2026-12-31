@@ -86,6 +86,74 @@ class LinkedInTests(unittest.TestCase):
         self.assertEqual(kw, '"Citi" AND ("credit risk" OR "IFRS 9")')
         self.assertIn("f_TPR=r86400", linkedin.public_search_url(kw))
 
+    def test_search_preserves_earlier_pages_on_mid_query_throttle(self):
+        from types import SimpleNamespace
+        page1 = (FIX / "linkedin_search.html").read_text()
+        calls = []
+
+        class FakeHttp:
+            def get(self, url, **kw):
+                calls.append(kw.get("retries"))
+                if len(calls) == 1:
+                    return SimpleNamespace(status_code=200, text=page1)
+                raise common.Throttled("HTTP 429")
+
+        cards, status = linkedin.search(FakeHttp(), "credit risk", "India", 86400, 3, common.Budget(60))
+        self.assertEqual(status["state"], "ok")
+        self.assertEqual(status["pages"], 1)
+        self.assertTrue(status["capped"])
+        self.assertEqual([c["job_id"] for c in cards], ["4470000001", "4470000002"])
+        self.assertEqual(calls, [4, 2])
+
+    def test_search_raises_on_page_zero_throttle(self):
+        class FakeHttp:
+            def get(self, url, **kw):
+                raise common.Throttled("HTTP 429")
+
+        with self.assertRaises(common.Throttled):
+            linkedin.search(FakeHttp(), "credit risk", "India", 86400, 3, common.Budget(60))
+
+    def test_http_retry_429_custom_base_cap_counts_throttle_events(self):
+        from types import SimpleNamespace
+        http = common.Http(min_gap=0.0, max_gap=0.0, retry_429=True, retry_429_base=2.0, retry_429_cap=12.0)
+        seq = [
+            SimpleNamespace(status_code=429, headers={}),
+            SimpleNamespace(status_code=429, headers={}),
+            SimpleNamespace(status_code=200, headers={}, text="ok"),
+        ]
+        waits = []
+        with patch.object(http.session, "request", side_effect=seq), patch.object(common.time, "sleep", side_effect=waits.append):
+            resp = http.get("https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search", retries=4)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(http.throttle_events, 2)
+        self.assertEqual(len(waits), 2)
+        self.assertTrue(all(w <= 12.0 for w in waits))
+
+    def test_throttle_guard_allows_two_cooloffs_before_abort(self):
+        guard = linkedin.ThrottleGuard(waits=(0,), cooloff=1, max_strikes=3)
+        budget = common.Budget(600)
+
+        def fail():
+            raise common.Throttled("HTTP 429")
+
+        with patch.object(linkedin.time, "sleep") as slept:
+            # First 3 strikes -> cooloff #1 (not aborted)
+            for _ in range(3):
+                self.assertIsNone(guard.run(fail, budget))
+            self.assertEqual((guard.cooled, guard.aborted), (1, False))
+            # A success resets strikes
+            self.assertEqual(guard.run(lambda: "ok", budget), "ok")
+            self.assertEqual(guard.strikes, 0)
+            # Next 3 strikes -> cooloff #2 (not aborted)
+            for _ in range(3):
+                self.assertIsNone(guard.run(fail, budget))
+            self.assertEqual((guard.cooled, guard.aborted), (2, False))
+            # Next 3 strikes -> abort
+            for _ in range(3):
+                self.assertIsNone(guard.run(fail, budget))
+            self.assertTrue(guard.aborted)
+            self.assertEqual(slept.call_count, 2)
+
 
 class ScoringTests(unittest.TestCase):
     def test_tier1_needs_core_title_senior_grade_and_evidence(self):

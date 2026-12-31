@@ -119,15 +119,28 @@ def search(http: Http, keywords: str, location: str, seconds: int, max_pages: in
         params = {"keywords": keywords, "location": location, "f_TPR": f"r{seconds}", "sortBy": "DD", "start": start}
         if company_ids:
             params["f_C"] = ",".join(company_ids)
-        resp = http.get(SEARCH_API, params=params)
-        pages += 1
+        try:
+            resp = http.get(SEARCH_API, params=params, retries=4 if pages == 0 else 2)
+        except Throttled:
+            if pages > 0:
+                status["capped"] = True
+                break
+            raise
         if resp.status_code == 400 and start > 0:
             break  # LinkedIn answers 400 past the last page
         if resp.status_code != 200:
-            status["state"] = f"http_{resp.status_code}"
+            if pages > 0:
+                status["capped"] = True
+            else:
+                status["state"] = f"http_{resp.status_code}"
+                pages += 1
             break
         if looks_blocked(resp.text):
+            if pages > 0:
+                status["capped"] = True
+                break
             raise Throttled("login wall")
+        pages += 1
         page = [c for c in parse_cards(resp.text) if c["job_id"] not in seen]
         if not page:
             break
@@ -198,7 +211,7 @@ def parse_detail(markup: str) -> dict:
 
 
 def fetch_detail(http: Http, job_id: str) -> dict:
-    resp = http.get(DETAIL_API + str(job_id))
+    resp = http.get(DETAIL_API + str(job_id), retries=3)
     if resp.status_code == 404:
         return {"closed": True}
     if resp.status_code != 200:
@@ -211,10 +224,10 @@ def fetch_detail(http: Http, job_id: str) -> dict:
 class ThrottleGuard:
     """Back off when LinkedIn rate limits; stop the phase rather than hammer it."""
 
-    def __init__(self, waits=(25, 75), cooloff=150, max_strikes=3):
+    def __init__(self, waits=(15, 40), cooloff=120, max_strikes=3):
         self.waits, self.cooloff, self.max_strikes = waits, cooloff, max_strikes
         self.strikes = 0
-        self.cooled = False
+        self.cooled = 0
         self.aborted = False
         self.events = 0
 
@@ -235,10 +248,10 @@ class ThrottleGuard:
                 self.events += 1
         self.strikes += 1
         if self.strikes >= self.max_strikes:
-            if self.cooled or budget.left < self.cooloff + 30:
+            if self.cooled >= 2 or budget.left < self.cooloff + 30:
                 self.aborted = True
             else:
-                self.cooled = True
+                self.cooled += 1
                 self.strikes = 0
                 time.sleep(self.cooloff)
         return None
