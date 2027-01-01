@@ -1,26 +1,8 @@
 {
  "schema": 1,
- "updated": "2027-01-01T04:58:56.083Z",
+ "updated": "2027-01-01T06:58:56.305Z",
  "unparsed": 1,
  "rows": [
-  {
-   "platform": "linkedin",
-   "job_id": "4411672378",
-   "title": "Senior Analyst/Lead Analyst/Principal Analyst – Private Credit (Asset Management)",
-   "company": "D. E. Shaw India Private Limited",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4411672378",
-   "received": "2026-12-29T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4436510523",
-   "title": "GBM - Systematic Credit - Quantitative Engineering - VP - Bengaluru",
-   "company": "Goldman Sachs",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4436510523",
-   "received": "2026-12-29T06:57:13.000Z"
-  },
   {
    "platform": "linkedin",
    "job_id": "4446579527",
@@ -38,6 +20,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4454153728",
    "received": "2026-12-30T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4455797387",
+   "title": "Snr Business Analytics Manager, SWOTS [VRMO]",
+   "company": "Amazon",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4455797387",
+   "received": "2027-01-01T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -122,6 +113,24 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4497808928",
+   "title": "Senior Program Manager, Analytics, AOP (Analytics Operations and Programs)",
+   "company": "Amazon",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4497808928",
+   "received": "2027-01-01T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4497823230",
+   "title": "Senior Program Manager, Analytics, AOP (Analytics Operations and Programs)",
+   "company": "Amazon",
+   "location": "Hyderabad",
+   "url": "https://www.linkedin.com/jobs/view/4497823230",
+   "received": "2027-01-01T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4497825216",
    "title": "Business Head - India, Amazon Fuse",
    "company": "Amazon",
@@ -131,12 +140,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4498405799",
-   "title": "AVP - Credit Analytics",
-   "company": "OakNorth in India",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4498405799",
-   "received": "2026-12-29T06:57:13.000Z"
+   "job_id": "4497900058",
+   "title": "Manager - Business Consulting Risk -Business Intelligence - FSRM - Pan India",
+   "company": "EY",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4497900058",
+   "received": "2027-01-01T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -191,15 +200,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4500699235",
    "received": "2027-01-01T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505008139",
-   "title": "CreditSea",
-   "company": "Raipur",
-   "location": "Apply with resume & profile",
-   "url": "https://www.linkedin.com/jobs/view/4505008139",
-   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -263,15 +263,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505596343",
    "received": "2026-12-29T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505596349",
-   "title": "Credit Manager-Home Loans",
-   "company": "IDFC FIRST Bank",
-   "location": "Jaipur",
-   "url": "https://www.linkedin.com/jobs/view/4505596349",
-   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -398,15 +389,6 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506738557",
    "received": "2027-01-01T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506804281",
-   "title": "Senior Analyst/ AVP - Credit Underwriting",
-   "company": "SMBC Group",
-   "location": "Mumbai Metropolitan Region",
-   "url": "https://www.linkedin.com/jobs/view/4506804281",
-   "received": "2026-12-29T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
