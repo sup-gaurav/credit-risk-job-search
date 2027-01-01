@@ -1,17 +1,8 @@
 {
  "schema": 1,
- "updated": "2027-01-01T06:58:56.305Z",
+ "updated": "2027-01-01T08:58:56.474Z",
  "unparsed": 1,
  "rows": [
-  {
-   "platform": "linkedin",
-   "job_id": "4446579527",
-   "title": "Assistant Vice President",
-   "company": "EXL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4446579527",
-   "received": "2026-12-29T08:57:12.000Z"
-  },
   {
    "platform": "linkedin",
    "job_id": "4454153728",
@@ -203,15 +194,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4505028266",
-   "title": "AVP – Operations Lead",
-   "company": "Barclays",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4505028266",
-   "received": "2026-12-29T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4505047922",
    "title": "RightMatch HR Services Private Limited",
    "company": "Mumbai",
@@ -254,15 +236,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505369240",
    "received": "2026-12-31T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505596343",
-   "title": "Vice President, Data Analytics",
-   "company": "Portage Point Partners",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4505596343",
-   "received": "2026-12-29T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -347,15 +320,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4506665982",
-   "title": "Deputy Vice President - Banking & Treasury",
-   "company": "SBI Card",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4506665982",
-   "received": "2026-12-29T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4506701985",
    "title": "Senior Project Manager",
    "company": "Persistent Systems",
@@ -389,24 +353,6 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506738557",
    "received": "2027-01-01T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506819782",
-   "title": "Deputy Vice President - Platform (Statement)",
-   "company": "SBI Card",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4506819782",
-   "received": "2026-12-29T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506819964",
-   "title": "Service Delivery Manager, Director",
-   "company": "NatWest Group",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4506819964",
-   "received": "2026-12-29T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
