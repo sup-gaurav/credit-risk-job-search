@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2027-01-01T02:58:56.989Z",
+ "updated": "2027-01-01T04:58:56.083Z",
  "unparsed": 1,
  "rows": [
   {
@@ -86,6 +86,15 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4491311351",
+   "title": "Assistant Director - Manager - Global CS Strategy Execution Office",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4491311351",
+   "received": "2027-01-01T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4497428603",
    "title": "Deals Advisory - Value Consulting - Senior Manager",
    "company": "PwC Acceleration Center India",
@@ -110,6 +119,15 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4497495232",
    "received": "2026-12-31T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4497825216",
+   "title": "Business Head - India, Amazon Fuse",
+   "company": "Amazon",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4497825216",
+   "received": "2027-01-01T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -167,21 +185,21 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4500699235",
+   "title": "TR Sr Manager",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4500699235",
+   "received": "2027-01-01T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505008139",
    "title": "CreditSea",
    "company": "Raipur",
    "location": "Apply with resume & profile",
    "url": "https://www.linkedin.com/jobs/view/4505008139",
    "received": "2026-12-29T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505019638",
-   "title": "Liquidity Risk Reporting - Assistant Vice President",
-   "company": "Barclays",
-   "location": "Chennai",
-   "url": "https://www.linkedin.com/jobs/view/4505019638",
-   "received": "2026-12-29T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -236,15 +254,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505369240",
    "received": "2026-12-31T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505581223",
-   "title": "Fixed Income Division - Senior Manager, Asia Credit COO (Mumbai)",
-   "company": "Morgan Stanley",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4505581223",
-   "received": "2026-12-29T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -356,21 +365,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4506678507",
-   "title": "Data Analytics & Management - Senior Associate",
-   "company": "State Street",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506678507",
-   "received": "2026-12-29T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506692161",
-   "title": "Data Analysis, Manager",
-   "company": "State Street",
-   "location": "Pune Division",
-   "url": "https://www.linkedin.com/jobs/view/4506692161",
-   "received": "2026-12-29T04:57:13.000Z"
+   "job_id": "4506701985",
+   "title": "Senior Project Manager",
+   "company": "Persistent Systems",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506701985",
+   "received": "2027-01-01T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -425,24 +425,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4506819964",
    "received": "2026-12-29T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506830318",
-   "title": "Associate - Data Scientist",
-   "company": "JPMorganChase",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4506830318",
-   "received": "2026-12-29T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506831295",
-   "title": "Business Manager - Associate",
-   "company": "JPMorganChase",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506831295",
-   "received": "2026-12-29T04:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -509,12 +491,30 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4507566853",
+   "title": "Senior Manager, Finance, South Asia",
+   "company": "Radisson Hotel Group",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4507566853",
+   "received": "2027-01-01T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4507803001",
    "title": "Consultant Expert - Model Validation",
    "company": "Societe Generale Global Solution Centre",
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4507803001",
    "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507815290",
+   "title": "Senior Manager - Service Delivery (Enterprise Apps)",
+   "company": "SBI Card",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4507815290",
+   "received": "2027-01-01T04:57:13.000Z"
   },
   {
    "platform": "naukri",
