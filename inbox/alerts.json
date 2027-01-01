@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-31T11:03:41.237Z",
+ "updated": "2027-01-01T02:58:56.989Z",
  "unparsed": 1,
  "rows": [
   {
@@ -149,6 +149,24 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4499632344",
+   "title": "Wealth - Model Risk Management Intermediate Analyst",
+   "company": "Citi",
+   "location": "Gurgaon",
+   "url": "https://www.linkedin.com/jobs/view/4499632344",
+   "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4500498191",
+   "title": "Process Manager",
+   "company": "YES BANK",
+   "location": "Mumbai Metropolitan Region",
+   "url": "https://www.linkedin.com/jobs/view/4500498191",
+   "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505008139",
    "title": "CreditSea",
    "company": "Raipur",
@@ -164,15 +182,6 @@
    "location": "Chennai",
    "url": "https://www.linkedin.com/jobs/view/4505019638",
    "received": "2026-12-29T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505027305",
-   "title": "Head of Financial Crime BBPLC India & MLRO (Mumbai branch)",
-   "company": "Barclays",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4505027305",
-   "received": "2026-12-29T02:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -365,21 +374,39 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4506711860",
+   "title": "Senior Team Member - Credit & Collect",
+   "company": "American Express",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506711860",
+   "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506725274",
+   "title": "Sr.Team Member - Credit & Coll",
+   "company": "American Express",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4506725274",
+   "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4506738557",
+   "title": "Risk Reporting 2LOD Lead Analyst, Vice President",
+   "company": "Citi",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4506738557",
+   "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4506804281",
    "title": "Senior Analyst/ AVP - Credit Underwriting",
    "company": "SMBC Group",
    "location": "Mumbai Metropolitan Region",
    "url": "https://www.linkedin.com/jobs/view/4506804281",
    "received": "2026-12-29T06:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506817789",
-   "title": "Vice President AML Transformation Investigations Stream Lead",
-   "company": "BNP Paribas",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4506817789",
-   "received": "2026-12-29T02:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -398,15 +425,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4506819964",
    "received": "2026-12-29T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506828161",
-   "title": "Vice President AML Transformation : Change Management",
-   "company": "BNP Paribas",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4506828161",
-   "received": "2026-12-29T02:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -488,6 +506,28 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4507382192",
    "received": "2026-12-31T04:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507803001",
+   "title": "Consultant Expert - Model Validation",
+   "company": "Societe Generale Global Solution Centre",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4507803001",
+   "received": "2027-01-01T02:57:13.000Z"
+  },
+  {
+   "platform": "naukri",
+   "job_id": "200826018170",
+   "url": "https://www.naukri.com/aurus/job-listings-200826018170",
+   "title": "Data & AI Strategy/ Consulting/ Architect/Transformation - Fortune 500",
+   "company": "Posted by Mukul Consultants.",
+   "location": "Hybrid - Hyderabad, Pune, Chennai, Bengaluru, Delhi / NCR, Mumbai (All Areas)",
+   "years": [
+    5,
+    10
+   ],
+   "received": "2027-01-01T01:32:39.000Z"
   },
   {
    "platform": "naukri",
