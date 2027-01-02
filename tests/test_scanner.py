@@ -1127,7 +1127,7 @@ class PipelineTests(unittest.TestCase):
         with patch.object(pipeline.Scan, "run_linkedin", spy):
             self.run_scan({})
             self.run_scan({})
-        self.assertEqual(planned[0::2], [330, 330])  # 100 skill-search points planned pages
+        self.assertEqual(planned[0::2], [230, 230])  # 100 skill-search points planned pages (tuned max_pages=3)
         self.assertLessEqual(common.load_json(common.CONFIG / "search.json")["linkedin"]["max_pages_company"], 5)
 
     def test_cold_cache_searches_before_throttled_id_refresh(self):

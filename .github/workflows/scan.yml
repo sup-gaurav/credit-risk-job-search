@@ -32,7 +32,7 @@ jobs:
       github.event_name != 'issues' ||
       (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[SCAN]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 120
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -77,7 +77,7 @@ jobs:
       - name: Search, score and write results
         if: steps.gate.outputs.skip != 'true'
         env:
-          LINKEDIN_MINUTES: '55'
+          LINKEDIN_MINUTES: '70'
           ATS_MINUTES: '15'
           SCAN_TRIGGER: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'schedule' || github.event_name == 'issues' && 'dashboard request' || 'manual' }}
         run: python -m scanner.pipeline
