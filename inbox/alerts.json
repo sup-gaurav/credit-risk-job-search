@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2027-01-02T02:59:03.362Z",
+ "updated": "2027-01-02T04:58:56.057Z",
  "unparsed": 1,
  "rows": [
   {
@@ -11,6 +11,15 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4455797387",
    "received": "2027-01-01T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4455869812",
+   "title": "FS-RISK CONSULTING-FSRM - Credit Risk Modelling_QBB-SENIOR",
+   "company": "EY",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4455869812",
+   "received": "2027-01-02T04:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -29,6 +38,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4477408916",
    "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4477534018",
+   "title": "Sustainability Data & Analytics Senior Manager",
+   "company": "Boston Consulting Group (BCG)",
+   "location": "Gurgaon",
+   "url": "https://www.linkedin.com/jobs/view/4477534018",
+   "received": "2027-01-02T04:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -167,15 +185,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4499281168",
-   "title": "Senior Manager-Risk Management",
-   "company": "Mashreq",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4499281168",
-   "received": "2026-12-30T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4499632344",
    "title": "Wealth - Model Risk Management Intermediate Analyst",
    "company": "Citi",
@@ -221,6 +230,33 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4501255575",
+   "title": "Global People Analytics Senior Manager- Visualization Lead",
+   "company": "Boston Consulting Group (BCG)",
+   "location": "Gurgaon",
+   "url": "https://www.linkedin.com/jobs/view/4501255575",
+   "received": "2027-01-02T04:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4501340977",
+   "title": "Business Analyst II, SPTO Tools, Systems and Automation",
+   "company": "Amazon",
+   "location": "Hyderabad",
+   "url": "https://www.linkedin.com/jobs/view/4501340977",
+   "received": "2027-01-02T04:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4501467699",
+   "title": "Global People Analytics Manager",
+   "company": "Boston Consulting Group (BCG)",
+   "location": "Gurgaon",
+   "url": "https://www.linkedin.com/jobs/view/4501467699",
+   "received": "2027-01-02T04:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4505047922",
    "title": "RightMatch HR Services Private Limited",
    "company": "Mumbai",
@@ -235,7 +271,7 @@
    "company": "Barclays",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4505083371",
-   "received": "2026-12-30T04:57:13.000Z"
+   "received": "2026-12-30T06:57:14.000Z"
   },
   {
    "platform": "linkedin",
@@ -266,39 +302,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4505867686",
-   "title": "Risk Manager",
-   "company": "IDFC FIRST Bank",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4505867686",
-   "received": "2026-12-30T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4506217352",
    "title": "Senior Analyst-Risk Management",
    "company": "American Express",
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4506217352",
-   "received": "2026-12-30T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506220110",
-   "title": "Senior Analyst-Risk Management",
-   "company": "American Express",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4506220110",
-   "received": "2026-12-30T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506223650",
-   "title": "Senior Portfolio Analyst-Wholesale",
-   "company": "IDFC FIRST Bank",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4506223650",
-   "received": "2026-12-30T04:57:13.000Z"
+   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -443,6 +452,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4507815290",
    "received": "2027-01-01T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507898820",
+   "title": "Strategy & Business Intelligence - Associate/Senior Associate",
+   "company": "JPMorganChase",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4507898820",
+   "received": "2027-01-02T04:57:14.000Z"
   },
   {
    "platform": "naukri",
