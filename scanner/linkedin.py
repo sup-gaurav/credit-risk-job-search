@@ -107,7 +107,8 @@ def looks_blocked(markup: str) -> bool:
     )
 
 
-def search(http: Http, keywords: str, location: str, seconds: int, max_pages: int, budget: Budget, company_ids=None):
+def search(http: Http, keywords: str, location: str, seconds: int, max_pages: int, budget: Budget,
+           company_ids=None, experience_levels: str | None = None, sort_by: str = "DD"):
     """Run one query. Returns (cards, status) where status records coverage honestly."""
     cards, seen, pages = [], set(), 0
     status = {"state": "ok", "pages": 0, "returned": 0, "capped": False}
@@ -116,14 +117,23 @@ def search(http: Http, keywords: str, location: str, seconds: int, max_pages: in
         if budget.spent:
             status["state"] = "budget_exhausted"
             break
-        params = {"keywords": keywords, "location": location, "f_TPR": f"r{seconds}", "sortBy": "DD", "start": start}
+        params = {
+            "keywords": keywords,
+            "location": location,
+            "f_TPR": f"r{seconds}",
+            "sortBy": sort_by or "DD",
+            "start": start,
+        }
         if company_ids:
             params["f_C"] = ",".join(company_ids)
+        if experience_levels:
+            params["f_E"] = str(experience_levels)
         try:
-            resp = http.get(SEARCH_API, params=params, retries=4 if pages == 0 else 2)
+            resp = http.get(SEARCH_API, params=params, retries=4)
         except Throttled:
             if pages > 0:
                 status["capped"] = True
+                status["stopped_on_429"] = True
                 break
             raise
         if resp.status_code == 400 and start > 0:

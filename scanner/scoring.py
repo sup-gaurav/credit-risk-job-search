@@ -14,6 +14,28 @@ def _rx(pattern: str):
     return re.compile(pattern, re.I)
 
 
+_TITLE_YEARS_RANGE_RX = re.compile(r"\b(\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\s*\+?\s*(?:yrs?|years?)\b", re.I)
+_TITLE_YEARS_MIN_RX = re.compile(r"\b(\d{1,2})\s*\+\s*(?:yrs?|years?)\b", re.I)
+
+
+def _title_or_req_years(title: str, job: dict) -> tuple[int | None, int | None]:
+    """Return (years_min, years_max) from title text, extracted req, or years_hint."""
+    text = title or ""
+    m = _TITLE_YEARS_RANGE_RX.search(text)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    m = _TITLE_YEARS_MIN_RX.search(text)
+    if m:
+        return int(m.group(1)), None
+    req = job.get("req")
+    if isinstance(req, dict) and (req.get("years_min") is not None or req.get("years_max") is not None):
+        return req.get("years_min"), req.get("years_max")
+    yh = job.get("years_hint")
+    if isinstance(yh, (list, tuple)) and len(yh) == 2:
+        return yh[0], yh[1]
+    return None, None
+
+
 class Scorer:
     def __init__(self, scoring: dict, employers: dict):
         self.cfg = scoring
@@ -204,7 +226,10 @@ class Scorer:
                 and not re.search(role_cfg["context_title"], title.lower())):
             excluded = "no_credit_context"
         if not excluded and level and level.get("junior") and not top_tier:
-            excluded = "junior_grade"
+            y_min, y_max = _title_or_req_years(title, job)
+            senior_years = (y_min is not None and y_min >= 5) or (y_max is not None and y_max >= 8)
+            if not senior_years:
+                excluded = "junior_grade"
         if not excluded and total < cfg["threshold"]:
             excluded = "below_threshold"
 

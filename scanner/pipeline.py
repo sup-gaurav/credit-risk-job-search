@@ -21,7 +21,7 @@ from pathlib import Path
 
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import alerts, ats, linkedin, naukri, requirements
+from . import adzuna, alerts, ats, linkedin, naukri, requirements
 from .common import (CONFIG, DATA, STATE, Budget, Http, age_hours, iso, load_json, norm, norm_company, norm_title,
                      now_utc, parse_iso, posted_estimate, relative_bounds, save_json, stable_id)
 from .descriptions import save_descriptions
@@ -91,7 +91,11 @@ class Scan:
         )
         self.guard = linkedin.ThrottleGuard()
         self.details = {"read": 0, "failed": 0, "unread": 0}
+        self.ats_details = {"read": 0, "failed": 0, "unread": 0}
         self.touched = set()
+        self.li_req_offset = 0
+        self.li_throttle_offset = 0
+        self.li_aborted_override = False
 
     # ------------------------------------------------------------ helpers
     def phase(self, number, name):
@@ -197,8 +201,13 @@ class Scan:
                             "location": "India", "max_pages": li["max_pages_company"]})
         for q in li["skill_queries"]:
             for index, location in enumerate(q.get("locations") or ["India"]):
-                skill.append({"id": q["id"] + (chr(97 + index) if q.get("locations") else ""), "kind": "skill", "label": q["label"],
-                              "set": q["set"], "keywords": q["keywords"], "location": location, "max_pages": q.get("max_pages") or li["max_pages_skill"]})
+                entry = {"id": q["id"] + (chr(97 + index) if q.get("locations") else ""), "kind": "skill", "label": q["label"],
+                         "set": q["set"], "keywords": q["keywords"], "location": location, "max_pages": q.get("max_pages") or li["max_pages_skill"]}
+                if q.get("experience_levels"):
+                    entry["experience_levels"] = q["experience_levels"]
+                if q.get("sort_by"):
+                    entry["sort_by"] = q["sort_by"]
+                skill.append(entry)
         skill = self.oldest_first(skill)
         if self.args.max_queries:
             company, skill = company[: self.args.max_queries], skill[: max(1, self.args.max_queries // 3)]
@@ -267,8 +276,16 @@ class Scan:
                     self.queries.append(record)
                     continue
                 seen_at = now_utc()
+                def _call_search(q=q, seconds=seconds):
+                    kw = {}
+                    if q.get("experience_levels"):
+                        kw["experience_levels"] = q["experience_levels"]
+                    if q.get("sort_by") and q["sort_by"] != "DD":
+                        kw["sort_by"] = q["sort_by"]
+                    return linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids"), **kw)
+
                 try:
-                    result = self.guard.run(lambda q=q, seconds=seconds: linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids")), budget)
+                    result = self.guard.run(_call_search, budget)
                 except ConnectionError as exc:
                     result = [], {"state": "network_error", "error": str(exc)[:160], "returned": 0}
                 if result is None:
@@ -357,8 +374,16 @@ class Scan:
                     break
                 seen_at = now_utc()
                 seconds = int(hours * 3600)
+                def _call_search(q=q, seconds=seconds):
+                    kw = {}
+                    if q.get("experience_levels"):
+                        kw["experience_levels"] = q["experience_levels"]
+                    if q.get("sort_by") and q["sort_by"] != "DD":
+                        kw["sort_by"] = q["sort_by"]
+                    return linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids"), **kw)
+
                 try:
-                    result = self.guard.run(lambda q=q, seconds=seconds: linkedin.search(self.li_http, q["keywords"], q["location"], seconds, q["max_pages"], budget, q.get("company_ids")), budget)
+                    result = self.guard.run(_call_search, budget)
                 except ConnectionError as exc:
                     result = [], {"state": "network_error", "error": str(exc)[:160], "returned": 0}
                 if result is not None:
@@ -388,7 +413,7 @@ class Scan:
                 seen_ids.add(extra["id"])
 
         # Interleave by ATS vendor so parallel workers and --max-queries sample spread load across vendors.
-        order = ("oracle", "goldman", "beesite", "bofa", "wellsfargo", "amazon", "atlassian", "eightfold", "phenom", "radancy", "avature", "successfactors", "greenhouse", "lever", "smartrecruiters", "ashby", "public_listings", "workday")
+        order = ("oracle", "goldman", "beesite", "bofa", "wellsfargo", "amazon", "atlassian", "eightfold", "phenom", "radancy", "avature", "successfactors", "greenhouse", "lever", "smartrecruiters", "ashby", "darwinbox", "peoplestrong", "brassring", "icims", "workable", "jsonld_sitemap", "public_listings", "workday")
         buckets = {k: [] for k in order}
         other = []
         for emp in targets:
@@ -1037,6 +1062,53 @@ class Scan:
         self.details["unread"] = max(0, sum(not c[0] for c in candidates) - sum(not c[0] for c in candidates[:read + failed]))
         return dict(self.details)
 
+    def enrich_ats(self, budget, max_items=40):
+        """Fetch full ATS job descriptions for unread high-potential ATS roles."""
+        by_name = {e["name"].lower(): e.get("ats") or {} for e in self.employers["employers"]}
+        candidates = []
+        recent = self.windows["secondary_hours"]
+        for key, job in self.archive["jobs"].items():
+            if key not in self.touched:
+                seen = self.best_posted(job)
+                if not seen or age_hours(parse_iso(seen["posted_at"]), self.started) > recent:
+                    continue
+            if job.get("closed") or len(job.get("description") or "") >= 200 or job.get("skill_hits"):
+                continue
+            if job.get("ats_detail_tries", 0) >= 2:
+                continue
+            ats_srcs = [s for s in job["sources"].values() if s["platform"] not in ("linkedin", "naukri", "adzuna", "iimjobs", "hirist", "indeed", "efinancialcareers", "glassdoor", "foundit") and s.get("url")]
+            if not ats_srcs:
+                continue
+            best = self.best_posted(job)
+            age = age_hours(parse_iso(best["posted_at"]), self.started) if best else None
+            probe = self.scorer.score(dict(job), age)
+            if probe["excluded"] not in (None, "pending_description", "below_threshold"):
+                continue
+            if probe["excluded"] != "pending_description" and (not probe["score"] or probe["score"]["role"] < 20):
+                continue
+            src = ats_srcs[0]
+            candidates.append((probe["excluded"] != "pending_description", -(probe["score"]["base"] if probe["score"] else 40), key, src))
+        candidates.sort(key=lambda x: (x[0], x[1]))
+        http = Http(min_gap=0.25, max_gap=0.55, timeout=15)
+        read = failed = 0
+        for _, _, key, src in candidates[:max_items]:
+            if budget.spent:
+                break
+            job = self.archive["jobs"][key]
+            emp_ats = by_name.get((job.get("company") or "").lower())
+            detail = ats.fetch_detail(http, src.get("url", ""), src["platform"], src.get("job_id", ""), emp_ats)
+            if not detail:
+                job["ats_detail_tries"] = job.get("ats_detail_tries", 0) + 1
+                failed += 1
+                continue
+            job["description"] = detail["description"][:8000]
+            job["ats_detail_at"] = iso(now_utc())
+            read += 1
+        self.ats_details["read"] += read
+        self.ats_details["failed"] += failed
+        self.ats_details["unread"] = max(0, len(candidates) - (read + failed))
+        return dict(self.ats_details)
+
     # ------------------------------------------------------------ publish
     def publish(self, finished=True):
         now = now_utc()
@@ -1129,11 +1201,17 @@ class Scan:
         if finished:  # an offline rescore must preserve the original source counters
             self.sources.setdefault("linkedin", {}).update(
                 queries=len(li_queries), ok=li_ok, capped=sum(1 for q in li_queries if q.get("capped")),
-                throttle_events=self.guard.events + self.li_http.throttle_events, aborted=self.guard.aborted, requests=self.li_http.requests,
+                stopped_on_429=sum(1 for q in li_queries if q.get("stopped_on_429")),
+                throttle_events=self.guard.events + self.li_http.throttle_events + self.li_throttle_offset,
+                aborted=self.guard.aborted or self.li_aborted_override,
+                requests=self.li_http.requests + self.li_req_offset,
                 state="not_run" if not li_queries else "ok" if li_ok == len(li_queries) else "partial" if li_ok else "failed",
             )
-        self.sources["ats"] = {"configured": len(self.ats_status), "ok": ats_ok,
-                               "state": "not_run" if not self.ats_status else "ok" if ats_ok == len(self.ats_status) else "partial" if ats_ok else "failed"}
+        self.sources["ats"] = {
+            "configured": len(self.ats_status), "ok": ats_ok,
+            "details": dict(self.ats_details),
+            "state": "not_run" if not self.ats_status else "ok" if ats_ok == len(self.ats_status) else "partial" if ats_ok else "failed",
+        }
         keys = {self.ok_key(q) for q in li_queries}
         run_id = os.environ.get("GITHUB_RUN_ID")
         repo = os.environ.get("GITHUB_REPOSITORY")
@@ -1177,9 +1255,198 @@ class Scan:
         return {"categories": self.employers["categories"], "tiers": self.employers["tiers"], "employers": employers,
                 "scoring": self.scoring, "search": self.search}
 
+    @staticmethod
+    def _serialize_obs(obs):
+        out = dict(obs)
+        if isinstance(out.get("seen_at"), datetime):
+            out["seen_at"] = iso(out["seen_at"])
+        est = out.get("estimate")
+        if est and isinstance(est, (list, tuple)):
+            out["estimate"] = [iso(x) if isinstance(x, datetime) else x for x in est]
+        return out
+
+    @staticmethod
+    def _deserialize_obs(obs):
+        out = dict(obs)
+        if isinstance(out.get("seen_at"), str):
+            out["seen_at"] = parse_iso(out["seen_at"]) or now_utc()
+        est = out.get("estimate")
+        if est and isinstance(est, (list, tuple)) and len(est) == 4:
+            out["estimate"] = (
+                parse_iso(est[0]) if isinstance(est[0], str) else est[0],
+                parse_iso(est[1]) if isinstance(est[1], str) else est[1],
+                parse_iso(est[2]) if isinstance(est[2], str) else est[2],
+                est[3],
+            )
+        return out
+
+    def _attach_enriched_to_observations(self):
+        by_sid = {}
+        for job in self.archive["jobs"].values():
+            for sid in (job.get("sources") or {}):
+                by_sid[sid] = job
+        for obs in self.observations:
+            sid = f"{obs['platform']}:{obs['job_id']}"
+            job = by_sid.get(sid)
+            if not job:
+                continue
+            for field in ("description", "seniority_level", "employment_type", "job_function", "industries",
+                          "applicants_text", "applicants_n", "apply_url"):
+                if job.get(field) not in (None, "") and not obs.get(field):
+                    obs[field] = job[field]
+
+    def _run_shard(self, shard: str, out_path: Path):
+        args = self.args
+        company, skill = self.linkedin_queries()
+        li_budget = Budget(args.linkedin_minutes * 60)
+        detail_budget = Budget(args.detail_minutes * 60)
+        learned_out = {}
+        adzuna_status = None
+        ats_extra = None
+
+        if shard in ("li_skills_a", "li_skills_b"):
+            subset = skill[0::2] if shard == "li_skills_a" else skill[1::2]
+            p1 = self.phase(1, f"LinkedIn skill searches ({shard})")
+            with li_budget:
+                done = self.run_linkedin(subset, li_budget)
+            self.close(p1, "ok" if done == len(subset) else "partial" if done else "failed",
+                       queries=len(subset), completed=done, **self.search_counts(len(subset)))
+            p1b = self.phase("1b", f"Descriptions ({shard})")
+            self.merge()
+            with detail_budget:
+                detail = dict(self.enrich(detail_budget))
+            self.close(p1b, "ok" if not detail["failed"] and not detail["unread"] else "partial", **detail)
+            self._attach_enriched_to_observations()
+        elif shard == "companies_ats":
+            p2 = self.phase(2, "LinkedIn company scans")
+            ready = self.prepare_companies(company)
+            with li_budget:
+                done = self.run_linkedin(ready, li_budget)
+            waiting = sum(q["mode"] == "keyword" for q in company)
+            self.close(p2, "ok" if done == len(company) else "partial" if done else "failed",
+                       queries=len(ready), completed=done, company_filter=len(company) - waiting,
+                       no_company_id=waiting, **self.search_counts(len(ready)))
+            with li_budget, Budget(min(90, li_budget.left)) as lookup_budget:
+                self.refresh_company_ids(company, lookup_budget)
+            learned_out = self.archive.get("learned", {})
+
+            p4 = self.phase(4, "Career-portal (ATS) checks")
+            with Budget(args.ats_minutes * 60) as ats_budget:
+                ats_extra = self.run_ats(ats_budget) or {}
+            ok = sum(1 for s in self.ats_status.values() if s["state"] == "ok")
+            self.close(p4, "ok" if ok == len(self.ats_status) else "partial" if ok else "failed",
+                       portals=len(self.ats_status), responded=ok, **ats_extra)
+
+            p4b = self.phase("4b", "ATS descriptions")
+            self.merge()
+            with Budget(300) as ats_detail_budget:
+                ats_detail = dict(self.enrich_ats(ats_detail_budget))
+            self.close(p4b, "ok" if not ats_detail["failed"] else "partial", **ats_detail)
+            self._attach_enriched_to_observations()
+
+            ad_rows, adzuna_status = adzuna.scan(Http(min_gap=0.4, max_gap=0.8, timeout=15), self.search["ats"]["search_terms"])
+            seen_at = now_utc()
+            for row in ad_rows:
+                est = row.pop("estimate", None)
+                self.observe(row, seen_at, est, "adzuna", assume_india=True)
+
+        payload = {
+            "schema": 1,
+            "shard": shard,
+            "started": iso(self.started),
+            "finished": iso(now_utc()),
+            "observations": [self._serialize_obs(o) for o in self.observations],
+            "queries": self.queries,
+            "ats_status": self.ats_status,
+            "ats_extra": ats_extra,
+            "li_ok": self.archive.get("li_ok", {}),
+            "learned": learned_out,
+            "phases": [{k: v for k, v in p.items() if not k.startswith("_")} for p in self.phases],
+            "li_stats": {
+                "requests": self.li_http.requests,
+                "throttle_events": self.guard.events + self.li_http.throttle_events,
+                "aborted": self.guard.aborted,
+                "details": dict(self.details),
+                "ats_details": dict(self.ats_details),
+            },
+            "adzuna_status": adzuna_status,
+        }
+        save_json(out_path, payload)
+        print(f"Wrote shard {shard} to {out_path} ({len(self.observations)} observations, {len(self.queries)} queries)", flush=True)
+
+    def _merge_shards(self, shard_dir: Path):
+        files = sorted(Path(shard_dir).glob("*.json"))
+        if not files:
+            raise RuntimeError(f"No shard JSON files found in {shard_dir}")
+        for path in files:
+            data = load_json(path)
+            if not isinstance(data, dict):
+                continue
+            for o in data.get("observations") or []:
+                self.observations.append(self._deserialize_obs(o))
+            self.queries.extend(data.get("queries") or [])
+            self.ats_status.update(data.get("ats_status") or {})
+            for k, v in (data.get("li_ok") or {}).items():
+                if not self.archive["li_ok"].get(k) or v > self.archive["li_ok"][k]:
+                    self.archive["li_ok"][k] = v
+            for emp_id, entry in (data.get("learned") or {}).items():
+                cur = self.archive["learned"].setdefault(emp_id, {})
+                if entry.get("ids_at") and (not cur.get("ids_at") or entry["ids_at"] > cur["ids_at"]):
+                    cur.update(entry)
+                elif entry.get("linkedin_slug") and not cur.get("linkedin_slug"):
+                    cur["linkedin_slug"] = entry["linkedin_slug"]
+            self.phases.extend(data.get("phases") or [])
+            ls = data.get("li_stats") or {}
+            self.li_req_offset += int(ls.get("requests") or 0)
+            self.li_throttle_offset += int(ls.get("throttle_events") or 0)
+            self.li_aborted_override = self.li_aborted_override or bool(ls.get("aborted"))
+            for field in ("read", "failed", "unread"):
+                self.details[field] += int((ls.get("details") or {}).get(field) or 0)
+                self.ats_details[field] += int((ls.get("ats_details") or {}).get(field) or 0)
+            if data.get("adzuna_status"):
+                self.sources["adzuna"] = data["adzuna_status"]
+
+        seen_at = now_utc()
+        alert_rows, alert_status = alerts.read(seen_at, self.windows["secondary_hours"])
+        alerts.count_naukri(self.archive, alert_rows, alert_status, seen_at)
+        for row in alert_rows:
+            self.observe(row, seen_at, row.pop("estimate"), "alert:" + row["platform"], assume_india=True)
+        self.sources["alerts"] = alert_status
+        if self.search.get("naukri", {}).get("direct_scrape", False):
+            rows, nk = naukri.canary(Http(min_gap=1, max_gap=2))
+            for row in rows:
+                bounds = row.pop("_bounds", None)
+                self.observe(row, seen_at, posted_estimate(seen_at, bounds, 24), "naukri", assume_india=True)
+            self.sources["naukri"] = nk
+        else:
+            self.sources["naukri"] = {"state": "disabled", "note": "Direct scrape disabled; covered by job alert emails."}
+
+        p5 = self.phase(5, "Deduplication, enrichment and ranking")
+        touched = self.merge()
+        with Budget(180) as detail_budget:
+            detail = self.enrich(detail_budget)
+        with Budget(120) as ats_detail_budget:
+            self.enrich_ats(ats_detail_budget, max_items=25)
+        self.sources.setdefault("linkedin", {})["details"] = detail
+        self.sources["linkedin"]["no_company_id"] = sum(1 for q in self.queries if q.get("kind") == "company" and q.get("mode") == "keyword")
+        self.close(p5, "ok" if not detail["failed"] and not detail["unread"] else "partial", unique_roles=len(touched), descriptions=detail, ats_descriptions=dict(self.ats_details))
+
+        p6 = self.phase(6, "Scoring, top-10 digest and publication")
+        self.close(p6, "ok")
+        status = self.publish()
+        print("\nFunnel:", status["funnel"], flush=True)
+
     # ------------------------------------------------------------ run
     def run(self):
         args = self.args
+        if getattr(args, "shard", None):
+            if not getattr(args, "shard_out", None):
+                raise RuntimeError("--shard-out is required with --shard")
+            self._run_shard(args.shard, Path(args.shard_out))
+            return
+        if getattr(args, "merge_shards", None):
+            self._merge_shards(Path(args.merge_shards))
+            return
         if args.init or args.rescore:
             self.touched = set()
             status = load_json(DATA / "status.json")
@@ -1231,14 +1498,22 @@ class Scan:
                        company_filter=len(company) - waiting, no_company_id=waiting, **self.search_counts(len(ready)))
 
             p3 = self.phase(3, "Naukri.com and job alert emails")
-            rows, nk = naukri.canary(Http(min_gap=1, max_gap=2))
+            if self.search.get("naukri", {}).get("direct_scrape", False):
+                rows, nk = naukri.canary(Http(min_gap=1, max_gap=2))
+                seen_at = now_utc()
+                for row in rows:
+                    bounds = row.pop("_bounds", None)
+                    self.observe(row, seen_at, posted_estimate(seen_at, bounds, 24), "naukri", assume_india=True)
+            else:
+                nk = {"state": "disabled", "note": "Direct scrape disabled; covered by job alert emails."}
+            ad_rows, ad_status = adzuna.scan(Http(min_gap=0.4, max_gap=0.8, timeout=15), self.search["ats"]["search_terms"])
             seen_at = now_utc()
-            for row in rows:
-                bounds = row.pop("_bounds", None)
-                self.observe(row, seen_at, posted_estimate(seen_at, bounds, 24), "naukri", assume_india=True)
-            self.sources["naukri"], self.sources["alerts"] = nk, alert_status
-            self.close(p3, "ok" if "ok" in (nk["state"], alert_status["state"]) else "manual",
-                       naukri_search=nk["state"], alerts=alert_status["state"], alert_roles=len(alert_rows))
+            for row in ad_rows:
+                est = row.pop("estimate", None)
+                self.observe(row, seen_at, est, "adzuna", assume_india=True)
+            self.sources["naukri"], self.sources["alerts"], self.sources["adzuna"] = nk, alert_status, ad_status
+            self.close(p3, "ok" if "ok" in (nk["state"], alert_status["state"], ad_status["state"]) else "manual",
+                       naukri_search=nk["state"], alerts=alert_status["state"], alert_roles=len(alert_rows), adzuna=ad_status["state"])
 
         p4 = self.phase(4, "Career-portal (ATS) checks")
         with Budget(args.ats_minutes * 60) as ats_budget:
@@ -1257,7 +1532,9 @@ class Scan:
             with li_budget, Budget(min(90, li_budget.left)) as lookup_budget:
                 refresh = self.refresh_company_ids(company, lookup_budget)
             self.sources["linkedin"] = {"details": detail, "id_refresh": refresh, "no_company_id": waiting}
-        self.close(p5, "ok" if not detail["failed"] and not detail["unread"] else "partial", unique_roles=len(touched), descriptions=detail)
+        with Budget(300) as ats_detail_budget:
+            ats_detail = self.enrich_ats(ats_detail_budget)
+        self.close(p5, "ok" if not detail["failed"] and not detail["unread"] else "partial", unique_roles=len(touched), descriptions=detail, ats_descriptions=ats_detail)
 
         p6 = self.phase(6, "Scoring, top-10 digest and publication")
         self.close(p6, "ok")
@@ -1279,6 +1556,9 @@ def main():
     parser.add_argument("--max-queries", type=int, default=0, help="limit queries per phase (smoke test")
     parser.add_argument("--max-details", type=int, default=int(os.environ.get("MAX_DETAILS", 220)))
     parser.add_argument("--ats-only", action="store_true", help="skip LinkedIn and Naukri; run only career-portal (ATS) checks")
+    parser.add_argument("--shard", choices=("li_skills_a", "li_skills_b", "companies_ats"), help="run one parallel scan shard")
+    parser.add_argument("--shard-out", type=Path, help="output JSON path for --shard")
+    parser.add_argument("--merge-shards", type=Path, help="directory of shard JSON files to merge and publish")
     parser.add_argument("--linkedin-minutes", type=float, default=float(os.environ.get("LINKEDIN_MINUTES", 40)))
     parser.add_argument("--detail-minutes", type=float, default=float(os.environ.get("DETAIL_MINUTES", 15)))
     parser.add_argument("--ats-minutes", type=float, default=float(os.environ.get("ATS_MINUTES", 12)))

@@ -112,7 +112,7 @@ class LinkedInTests(unittest.TestCase):
         self.assertEqual(status["pages"], 1)
         self.assertTrue(status["capped"])
         self.assertEqual(len(cards), 10)
-        self.assertEqual(calls, [4, 2])
+        self.assertEqual(calls, [4, 4])
 
     def test_search_stops_early_on_partial_page(self):
         from types import SimpleNamespace
@@ -152,7 +152,7 @@ class LinkedInTests(unittest.TestCase):
                 ]
                 calls = []
 
-                def fake_search(http, kw, loc, secs, max_pages, budget, company_ids=None):
+                def fake_search(http, kw, loc, secs, max_pages, budget, company_ids=None, **kwargs):
                     calls.append(list(company_ids or []))
                     if "1426" in (company_ids or []):
                         return [
@@ -186,7 +186,7 @@ class LinkedInTests(unittest.TestCase):
                      "mode": "company_filter", "company_ids": ["11448"], "company_names": ["Citi"]},
                 ]
 
-                def fake_search(http, kw, loc, secs, max_pages, budget, company_ids=None):
+                def fake_search(http, kw, loc, secs, max_pages, budget, company_ids=None, **kwargs):
                     if len(company_ids or []) > 1:
                         return [
                             {"job_id": "10", "title": "VP Credit Risk", "company": "Barclays", "location": "Pune", "posted_text": "2 hours ago", "url": "https://linkedin.com/jobs/view/10"},
@@ -532,8 +532,11 @@ class AtsTests(unittest.TestCase):
 
             def get(self, url, **kwargs):
                 self.sent.append(url + json.dumps(kwargs))
-                return type("R", (), {"status_code": 200, "text": "<rss></rss>", "json": lambda self: {"data": {"positions": []}}})()
-        cfg = {"host": "h.example", "site": "s", "company": "c", "domain": "d", "path": "/p/search-results"}
+                return type("R", (), {"status_code": 200, "text": "<rss></rss>", "json": lambda self: {"data": {"positions": [], "roleSearch": {"items": []}}, "results": []}})()
+
+            def post(self, url, **kwargs):
+                return self.get(url, **kwargs)
+        cfg = {"host": "h.example", "site": "s", "company": "c", "domain": "d", "account": "a", "path": "/p/search-results"}
         for name in ats.EXTRA_TERM_TYPES:
             http = Recorder()
             ats.ADAPTERS[name](http, {"name": "X"}, cfg, ["credit risk"], {"only_terms": ["impairment"]}, common.Budget(60))
@@ -771,19 +774,20 @@ class AtsTests(unittest.TestCase):
         ))
         company_qs, _ = scan.linkedin_queries()
         q_ids = {q["employer_id"] for q in company_qs}
-        self.assertEqual(len(company_qs), 420)
+        self.assertEqual(len(company_qs), 595)
         self.assertIn("zurich-insurance", q_ids)
         self.assertIn("paypal", q_ids)
         self.assertIn("massmutual", q_ids)
-        self.assertNotIn("cloudbees", q_ids)
-        self.assertNotIn("cognition", q_ids)
+        self.assertIn("6sense", q_ids)
+        self.assertIn("cloudbees", q_ids)
+        self.assertIn("cognition", q_ids)
         ats_ids = {e["id"] for e in scan.employers["employers"] if e.get("ats") and not e.get("same_as")}
         self.assertIn("zurich-insurance", ats_ids)
         self.assertIn("paypal", ats_ids)
         self.assertIn("massmutual", ats_ids)
         self.assertIn("cloudbees", ats_ids)
         self.assertIn("cognition", ats_ids)
-        self.assertEqual(len(ats_ids), 524)
+        self.assertEqual(len(ats_ids), 523)
 
     def test_new_requested_adapters(self):
         class FakeResp:
@@ -950,7 +954,7 @@ class PipelineTests(unittest.TestCase):
         (linkedin.search, linkedin.fetch_detail, ats.scan_employer, naukri.canary, pipeline.now_utc, linkedin.resolve_company_ids) = self.orig
 
     def run_scan(self, cards_by_query, ats_rows=None, argv=("--max-details", "20"), warm_cache=True):
-        def fake_search(http, keywords, location, seconds, max_pages, budget, company_ids=None):
+        def fake_search(http, keywords, location, seconds, max_pages, budget, company_ids=None, **kwargs):
             haystack = keywords + " | " + " ".join(company_ids or [])
             matched, seen = [], set()
             for needle, cards in cards_by_query.items():
@@ -1016,7 +1020,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(barclays["band"], "Tier 1")
         self.assertEqual(barclays["apply_url"], "https://apply.example/1")
         self.assertEqual(status["state"], "complete")
-        self.assertEqual(status["sources"]["naukri"]["state"], "interaction_required")
+        self.assertEqual(status["sources"]["naukri"]["state"], "disabled")
         self.assertEqual(status["ats"]["barclays"]["state"], "ok")
         self.assertEqual(status["ats"]["deutsche-bank"]["state"], "error")
         self.assertEqual([p["id"] for p in status["phases"]], [1, "1b", 2, 3, 4, 5, 6])
@@ -1064,9 +1068,9 @@ class PipelineTests(unittest.TestCase):
         def main():
             search, detail = linkedin.search, linkedin.fetch_detail
 
-            def spy_search(*args):
+            def spy_search(*args, **kwargs):
                 order.append("company" if args[6] else "skill")
-                return search(*args)
+                return search(*args, **kwargs)
 
             def spy_detail(*args):
                 order.append("description")
@@ -1097,11 +1101,11 @@ class PipelineTests(unittest.TestCase):
         def main():
             search = linkedin.search
 
-            def blocked_after_three(http, keywords, *args):
+            def blocked_after_three(http, keywords, *args, **kwargs):
                 if len(ran) >= 3:
                     raise linkedin.Throttled("HTTP 429")
                 ran.append(keywords)
-                return search(http, keywords, *args)
+                return search(http, keywords, *args, **kwargs)
             linkedin.search = blocked_after_three
             real_main()
 
@@ -1127,7 +1131,7 @@ class PipelineTests(unittest.TestCase):
         with patch.object(pipeline.Scan, "run_linkedin", spy):
             self.run_scan({})
             self.run_scan({})
-        self.assertEqual(planned[0::2], [230, 230])  # 100 skill-search points planned pages (tuned max_pages=3)
+        self.assertEqual(planned[0::2], [254, 254])  # 108 skill-search points planned pages (100 + 8 relevance companions)
         self.assertLessEqual(common.load_json(common.CONFIG / "search.json")["linkedin"]["max_pages_company"], 5)
 
     def test_cold_cache_searches_before_throttled_id_refresh(self):
@@ -1154,7 +1158,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(phase["attempted"], phase["queries"])
         self.assertEqual(phase["completed"], phase["queries"])
         company = next(p for p in status["phases"] if p["id"] == 2)
-        self.assertEqual((company["state"], company["queries"], company["no_company_id"]), ("failed", 0, 420))
+        self.assertEqual((company["state"], company["queries"], company["no_company_id"]), ("failed", 0, 595))
         self.assertEqual(status["sources"]["linkedin"]["id_refresh"], {"attempted": 1, "refreshed": 0, "stopped": "HTTP 429"})
 
     def test_failed_search_is_attempted_but_not_completed(self):

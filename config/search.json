@@ -8,7 +8,15 @@
       "IFRS 9",
       "Basel",
       "model risk",
-      "model validation"
+      "model validation",
+      "stress testing",
+      "impairment",
+      "scorecard",
+      "portfolio risk",
+      "counterparty",
+      "CCAR",
+      "CECL",
+      "credit policy"
     ],
     "max_pages_company": 3,
     "company_name_reject": "stadium|plaza|foundation|chapter|lambda|hospital|changers|personal loan|\\bcares\\b|credit cards|\\batm\\b|charitable|university|small businesses|incubator|simpli|wi-?fi|insurance broker|first commonwealth|west state street|bahamas|indonesia|viet ?nam|polska|italia|brasil|france|philippines|sri lanka|canada|\\busa\\b|mobility|acuity, inc|ayco|\\bpage\\b|fort ?,",
@@ -24,37 +32,43 @@
         "id": "S05",
         "set": "Core credit risk",
         "label": "Model Development + Credit",
-        "keywords": "\"model development\" AND credit"
+        "keywords": "\"model development\" AND credit",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S14",
         "set": "Functional areas",
         "label": "Portfolio Risk + Credit",
-        "keywords": "\"portfolio risk\" AND credit"
+        "keywords": "\"portfolio risk\" AND credit",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S10",
         "set": "Technical skills",
         "label": "Stress Testing + Credit",
-        "keywords": "\"stress testing\" AND credit"
+        "keywords": "\"stress testing\" AND credit",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S15",
         "set": "Functional areas",
         "label": "Model Validation + Credit",
-        "keywords": "\"model validation\" AND credit"
+        "keywords": "\"model validation\" AND credit",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S13",
         "set": "Functional areas",
         "label": "Model Risk Management",
-        "keywords": "\"model risk management\" OR \"model risk\""
+        "keywords": "\"model risk management\" OR \"model risk\"",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S12",
         "set": "Technical skills",
         "label": "Expected Credit Loss",
-        "keywords": "\"expected credit loss\" OR ECL"
+        "keywords": "\"expected credit loss\" OR ECL",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S04",
@@ -66,7 +80,8 @@
         "id": "S07",
         "set": "Technical skills",
         "label": "Basel III / Basel IV",
-        "keywords": "\"Basel III\" OR \"Basel IV\" OR \"Basel 3\" OR \"Basel 4\""
+        "keywords": "\"Basel III\" OR \"Basel IV\" OR \"Basel 3\" OR \"Basel 4\"",
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S16",
@@ -105,28 +120,32 @@
         "set": "Technical skills",
         "label": "Impairment / Provisioning + Credit",
         "keywords": "(impairment OR provisioning) AND credit",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S18",
         "set": "Technical skills",
         "label": "Regulatory Capital / Quantitative Risk",
         "keywords": "\"regulatory capital\" OR \"quantitative risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S19",
         "set": "Functional areas",
         "label": "Credit Policy / Credit Strategy",
         "keywords": "\"credit policy\" OR \"credit strategy\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S20",
         "set": "Functional areas",
         "label": "Model Governance / AI Risk",
         "keywords": "\"model governance\" OR \"AI risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S21",
@@ -214,49 +233,56 @@
         "set": "IFRS 9 & Impairment",
         "label": "IFRS 9 / IFRS9",
         "keywords": "\"IFRS 9\" OR IFRS9",
-        "max_pages": 3
+        "max_pages": 3,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S31",
         "set": "IFRS 9 & Impairment",
         "label": "IFRS 9 Modeling / Validation",
         "keywords": "\"IFRS 9\" AND (modeling OR modelling OR validation OR risk OR ECL)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S32",
         "set": "IFRS 9 & Impairment",
         "label": "CECL Credit Modeling",
         "keywords": "CECL AND (credit OR risk OR model OR modeling OR modelling)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S33",
         "set": "IFRS 9 & Impairment",
         "label": "Ind AS Credit / ECL",
         "keywords": "\"Ind AS\" AND (credit OR ECL OR impairment OR risk)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S34",
         "set": "IFRS 9 & Impairment",
         "label": "Loss Forecasting / Credit Loss",
         "keywords": "\"loss forecasting\" OR \"credit loss\" OR \"loan loss\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S35",
         "set": "IFRS 9 & Impairment",
         "label": "Lifetime ECL / SICR / Staging",
         "keywords": "(\"lifetime ECL\" OR \"12-month ECL\" OR \"SICR\" OR \"credit staging\") AND (credit OR IFRS OR risk)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S36",
         "set": "IFRS 9 & Impairment",
         "label": "Credit Provisioning / Impairment",
         "keywords": "\"credit provisioning\" OR \"allowance for credit losses\" OR \"credit impairment\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S37",
@@ -270,35 +296,40 @@
         "set": "Basel, IRB & Capital",
         "label": "PD / LGD Modeling",
         "keywords": "(\"PD\" AND \"LGD\") OR \"probability of default\" OR \"loss given default\"",
-        "max_pages": 3
+        "max_pages": 3,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S39",
         "set": "Basel, IRB & Capital",
         "label": "EAD / Exposure at Default",
         "keywords": "(\"EAD\" AND \"credit risk\") OR \"exposure at default\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S40",
         "set": "Basel, IRB & Capital",
         "label": "IRB / Internal Ratings Based",
         "keywords": "(\"IRB\" OR \"A-IRB\" OR \"F-IRB\" OR \"internal ratings based\") AND (credit OR risk OR model)",
-        "max_pages": 3
+        "max_pages": 3,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S41",
         "set": "Basel, IRB & Capital",
         "label": "RWA / Risk Weighted Assets",
         "keywords": "(\"RWA\" OR \"risk weighted assets\") AND (credit OR Basel OR capital)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S42",
         "set": "Basel, IRB & Capital",
         "label": "ICAAP / Capital Adequacy",
         "keywords": "(\"capital adequacy\" OR \"ICAAP\") AND (credit OR risk)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S43",
@@ -312,70 +343,80 @@
         "set": "Basel, IRB & Capital",
         "label": "Basel IV / 3.1 / Endgame",
         "keywords": "\"Basel IV\" OR \"Basel 3.1\" OR \"Basel Endgame\" OR \"output floor\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S45",
         "set": "Basel, IRB & Capital",
         "label": "Economic / Credit Capital Modeling",
         "keywords": "\"economic capital\" OR \"credit capital\" OR \"capital modeling\" OR \"capital modelling\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S46",
         "set": "Basel, IRB & Capital",
         "label": "COREP / FINREP / Pillar 2 & 3",
         "keywords": "(\"COREP\" OR \"FINREP\" OR \"Pillar 2\" OR \"Pillar 3\") AND (credit OR risk OR capital)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S47",
         "set": "Basel, IRB & Capital",
         "label": "BCBS 239 / Credit Reporting",
         "keywords": "(\"BCBS 239\" OR \"credit risk reporting\" OR \"regulatory reporting\") AND credit",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S48",
         "set": "Stress Testing & Macro",
         "label": "CCAR / DFAST",
         "keywords": "CCAR OR DFAST",
-        "max_pages": 3
+        "max_pages": 3,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S49",
         "set": "Stress Testing & Macro",
         "label": "Stress Testing Modeling",
         "keywords": "\"stress testing\" AND (model OR modeling OR modelling OR validation OR risk)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S50",
         "set": "Stress Testing & Macro",
         "label": "PPNR / Macro Modeling",
         "keywords": "\"PPNR\" OR \"pre-provision net revenue\" OR \"macroeconomic modeling\" OR \"macroeconomic modelling\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S51",
         "set": "Stress Testing & Macro",
         "label": "Scenario Analysis + Credit",
         "keywords": "\"scenario analysis\" AND (credit OR risk OR stress)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S52",
         "set": "Stress Testing & Macro",
         "label": "Enterprise / Capital Stress Testing",
         "keywords": "\"enterprise stress testing\" OR \"capital stress testing\" OR \"credit stress testing\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S53",
         "set": "Stress Testing & Macro",
         "label": "Climate Credit Risk",
         "keywords": "\"climate credit risk\" OR (\"climate risk\" AND (credit OR stress OR modeling OR modelling))",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S54",
@@ -396,7 +437,8 @@
         "set": "Model Risk & Validation",
         "label": "SR 11-7 / SS1/23 / IMV",
         "keywords": "\"SR 11-7\" OR \"SR11-7\" OR \"SS1/23\" OR \"independent model validation\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S57",
@@ -410,105 +452,120 @@
         "set": "Model Risk & Validation",
         "label": "Model Monitoring / Backtesting",
         "keywords": "(\"model monitoring\" OR \"model backtesting\" OR \"model performance\") AND (credit OR risk)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S59",
         "set": "Model Risk & Validation",
         "label": "Model Audit / Inventory / Gov",
         "keywords": "\"model audit\" OR \"model inventory\" OR \"model risk governance\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S60",
         "set": "Model Risk & Validation",
         "label": "AI / ML / GenAI Model Risk",
         "keywords": "\"AI model risk\" OR \"ML model validation\" OR \"GenAI risk\" OR \"LLM risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S61",
         "set": "Model Risk & Validation",
         "label": "Credit Risk Model Validation",
         "keywords": "\"credit risk model\" AND (validation OR review OR governance OR audit)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S62",
         "set": "Model Risk & Validation",
         "label": "Quant / Risk Model Validation",
         "keywords": "\"quantitative model validation\" OR \"risk model validation\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S63",
         "set": "Model Risk & Validation",
         "label": "MRM + Banking / Basel / IFRS",
         "keywords": "\"model risk management\" AND (credit OR banking OR Basel OR IFRS)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S64",
         "set": "Wholesale & Retail Credit",
         "label": "Wholesale / Corporate Credit Risk",
         "keywords": "\"wholesale credit risk\" OR \"corporate credit risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S65",
         "set": "Wholesale & Retail Credit",
         "label": "Commercial / Institutional Credit",
         "keywords": "\"commercial credit risk\" OR \"institutional credit risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S66",
         "set": "Wholesale & Retail Credit",
         "label": "Retail / Consumer Credit Risk",
         "keywords": "\"retail credit risk\" OR \"consumer credit risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S67",
         "set": "Wholesale & Retail Credit",
         "label": "Cards / Unsecured Credit Risk",
         "keywords": "(\"credit cards\" OR \"unsecured\" OR \"personal loans\") AND (\"credit risk\" OR \"risk strategy\" OR \"risk analytics\")",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S68",
         "set": "Wholesale & Retail Credit",
         "label": "Mortgage / Auto Credit Risk",
         "keywords": "(\"mortgage\" OR \"home loans\" OR \"auto loans\") AND (\"credit risk\" OR \"risk modeling\" OR \"risk analytics\")",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S69",
         "set": "Wholesale & Retail Credit",
         "label": "SME / MSME Credit Risk",
         "keywords": "(\"SME credit\" OR \"MSME credit\" OR \"business banking\") AND (\"credit risk\" OR \"risk analytics\" OR \"credit policy\")",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S70",
         "set": "Wholesale & Retail Credit",
         "label": "Credit Rating / Obligor Models",
         "keywords": "\"credit rating model\" OR \"internal rating\" OR \"obligor rating\" OR \"default rating\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S71",
         "set": "Wholesale & Retail Credit",
         "label": "Private / Structured Credit Risk",
         "keywords": "(\"private credit\" OR \"leveraged finance\" OR \"structured credit\") AND risk",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S72",
         "set": "Wholesale & Retail Credit",
         "label": "Sovereign / Concentration Risk",
         "keywords": "\"sovereign risk\" OR \"country risk\" OR \"credit concentration\" OR \"large exposure\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S73",
@@ -522,42 +579,48 @@
         "set": "Scorecards & Collections",
         "label": "Credit / Application Scorecards",
         "keywords": "\"credit scorecard\" OR \"application scorecard\" OR \"behavioral scorecard\" OR \"behavioural scorecard\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S75",
         "set": "Scorecards & Collections",
         "label": "Credit Scoring / Scorecard Dev",
         "keywords": "\"credit scoring\" OR \"scorecard development\" OR \"scorecard modeling\" OR \"scorecard modelling\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S76",
         "set": "Scorecards & Collections",
         "label": "Collections / Recovery Analytics",
         "keywords": "\"collections analytics\" OR \"collections strategy\" OR \"recovery analytics\" OR \"collections risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S77",
         "set": "Scorecards & Collections",
         "label": "Roll Rate / Vintage / Delinquency",
         "keywords": "(\"roll rate\" OR \"vintage analysis\" OR \"delinquency\") AND (credit OR risk OR analytics)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S78",
         "set": "Scorecards & Collections",
         "label": "Early Warning / EWS / EWI",
         "keywords": "(\"early warning\" OR \"EWS\" OR \"EWI\") AND (credit OR risk OR banking)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S79",
         "set": "Scorecards & Collections",
         "label": "Decision Science + Credit",
         "keywords": "\"decision science\" AND (credit OR risk OR lending OR banking)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S80",
@@ -571,28 +634,32 @@
         "set": "Counterparty & Quant",
         "label": "CVA / XVA / PFE / SA-CCR",
         "keywords": "(\"CVA\" OR \"XVA\" OR \"PFE\" OR \"IMM\" OR \"SA-CCR\") AND (credit OR risk OR quant)",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S82",
         "set": "Counterparty & Quant",
         "label": "Traded / Wrong-Way / Margin Risk",
         "keywords": "\"traded credit risk\" OR \"wrong way risk\" OR \"settlement risk\" OR \"margin risk\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S83",
         "set": "Counterparty & Quant",
         "label": "Credit Quant / Risk Quant",
         "keywords": "\"credit quant\" OR \"quantitative credit\" OR \"risk quant\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S84",
         "set": "Counterparty & Quant",
         "label": "Credit Portfolio Management",
         "keywords": "\"credit portfolio management\" OR \"credit portfolio analytics\" OR \"credit portfolio strategy\"",
-        "max_pages": 2
+        "max_pages": 2,
+        "experience_levels": "4,5,6"
       },
       {
         "id": "S85",
@@ -614,6 +681,78 @@
         "label": "RCSA / Risk & Control Senior",
         "keywords": "(\"RCSA\" OR \"risk and control\" OR \"credit risk control\") AND (AVP OR VP OR Director OR \"Senior Manager\")",
         "max_pages": 2
+      },
+      {
+        "id": "S88",
+        "set": "Relevance companions",
+        "label": "Credit Risk (Relevance)",
+        "keywords": "\"credit risk\"",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S89",
+        "set": "Relevance companions",
+        "label": "Model Risk (Relevance)",
+        "keywords": "\"model risk\"",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S90",
+        "set": "Relevance companions",
+        "label": "IFRS 9 (Relevance)",
+        "keywords": "\"IFRS 9\" OR IFRS9",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S91",
+        "set": "Relevance companions",
+        "label": "Model Validation (Relevance)",
+        "keywords": "\"model validation\"",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S92",
+        "set": "Relevance companions",
+        "label": "Stress Testing + Credit (Relevance)",
+        "keywords": "\"stress testing\" AND credit",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S93",
+        "set": "Relevance companions",
+        "label": "CCAR / CECL (Relevance)",
+        "keywords": "CCAR OR CECL",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S94",
+        "set": "Relevance companions",
+        "label": "Counterparty Credit Risk (Relevance)",
+        "keywords": "\"counterparty credit risk\"",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
+      },
+      {
+        "id": "S95",
+        "set": "Relevance companions",
+        "label": "Basel + Credit (Relevance)",
+        "keywords": "Basel AND credit",
+        "experience_levels": "4,5,6",
+        "sort_by": "R",
+        "max_pages": 3
       }
     ]
   },
@@ -709,7 +848,8 @@
         "label": "Counterparty Credit Risk",
         "k": "counterparty credit risk"
       }
-    ]
+    ],
+    "direct_scrape": false
   },
   "manual_platforms": [
     {

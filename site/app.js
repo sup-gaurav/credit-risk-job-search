@@ -44,7 +44,7 @@ const store = (() => {
 
 const S = {
   tab: 'shortlist', jobs: [], status: null, cfg: null, loadError: null, loaded: false, run: null,
-  f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: true, onlyNew: false, second: false, excluded: false, q: ''},
+  f: {window: 30, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, atsOnly: false, indiaOnly: true, hideDone: true, hideReposts: true, onlyNew: false, second: false, excluded: false, q: ''},
   sort: {key: 'posted', dir: -1}, limit: 50,
   marks: store.get('marks', {}), markFps: store.get('mark_fps', {}), markAt: store.get('mark_at', {}), _sharedUrls: new Set(), checks: store.get('checks', {}),
   tracker: store.get('tracker', {}), skipReasons: store.get('skip_reasons', {}), skipAsk: null, profile: store.get('profile', null), sync: store.get('sync', null),
@@ -387,7 +387,7 @@ function live(j) {
 const bandCls = b => b === 'Tier 1' ? 't1' : b === 'Tier 2' ? 't2' : b === 'Tier 3' ? 't3' : 'x';
 const scoreBox = (j, L) => `<span class="score ${bandCls(L.band)}" title="${esc(L.band || 'Filtered out')}">${L.total}<small>${L.band ? L.band.replace('Tier ', 'T') : 'OUT'}</small></span>`;
 const applyUrl = j => safeUrl(j.apply_url) || safeUrl((j.sources.find(s => s.platform === 'linkedin') || j.sources[0] || {}).url);
-const PLATFORM = {linkedin: 'LinkedIn', naukri: 'Naukri', workday: 'Workday', greenhouse: 'Greenhouse', lever: 'Lever', smartrecruiters: 'SmartRecruiters', oracle: 'Oracle HCM', ashby: 'Ashby', eightfold: 'Eightfold', phenom: 'Phenom', radancy: 'Radancy', avature: 'Avature', beesite: 'Deutsche Bank Careers', bofa: 'BofA Careers', wellsfargo: 'Wells Fargo Careers', amazon: 'Amazon Jobs', atlassian: 'Atlassian Careers', successfactors: 'SuccessFactors', goldman: 'Goldman Careers', career_portal: 'Career Portal'};
+const PLATFORM = {linkedin: 'LinkedIn', naukri: 'Naukri', workday: 'Workday', greenhouse: 'Greenhouse', lever: 'Lever', smartrecruiters: 'SmartRecruiters', oracle: 'Oracle HCM', ashby: 'Ashby', eightfold: 'Eightfold', phenom: 'Phenom', radancy: 'Radancy', avature: 'Avature', beesite: 'Deutsche Bank Careers', bofa: 'BofA Careers', wellsfargo: 'Wells Fargo Careers', amazon: 'Amazon Jobs', atlassian: 'Atlassian Careers', successfactors: 'SuccessFactors', goldman: 'Goldman Careers', career_portal: 'Career Portal', darwinbox: 'Darwinbox', peoplestrong: 'PeopleStrong', brassring: 'BrassRing', icims: 'iCIMS', workable: 'Workable', jsonld_sitemap: 'Career Sitemap', adzuna: 'Adzuna', iimjobs: 'iimjobs', hirist: 'Hirist', indeed: 'Indeed', efinancialcareers: 'eFinancialCareers', glassdoor: 'Glassdoor', foundit: 'Foundit'};
 const pname = p => PLATFORM[p] || p;
 const exLabel = id => id === 'irrelevant' ? 'Not relevant' : ((S.cfg.scoring.exclusions.find(x => x.id === id) || {}).label || id);
 const emp = id => S.cfg.employers.find(e => e.id === id);
@@ -499,6 +499,7 @@ function matchesFilters({j, L}, opts = {}) {
   if (f.platform && !j.platforms.includes(f.platform)) return false;
   if (f.target && !j.employer_id) return false;
   if (f.verified && L.fs.k !== 'verified') return false;
+  if (f.atsOnly && !j.ats_only) return false;
   if (!opts.ignoreHideDone && f.hideDone && isDone(j)) return false;
   if (q && !(`${j.title} ${j.company} ${j.location} ${(j.cities || []).join(' ')} ${Object.values(j.matched || {}).flat().join(' ')}`.toLowerCase().includes(q))) return false;
   return true;
@@ -513,18 +514,20 @@ function filtered() {
 const freshTag = L => `<span class="tag ${L.fs.cls}" title="${esc(L.fs.why)}">${ico(L.fs.icon)}${esc(L.fs.label)}</span>`;
 const GRADE_RX = [
   [/\b(?:managing director|md)\b/i, 'MD'],
-  [/\bsvp\b/i, 'SVP'],
+  [/\bsvp\b|senior vice president|\bc14\b/i, 'SVP'],
   [/\bevp\b/i, 'EVP'],
-  [/\bavp\b|assistant vice president/i, 'AVP'],
+  [/\bexecutive director\b|\bed\b/i, 'ED'],
+  [/\bavp\b|assistant vice president|\bc12\b/i, 'AVP'],
   [/\bdvp\b|deputy vice president/i, 'DVP'],
-  [/\bvp\b|vice president/i, 'VP'],
+  [/\bvp\b|vice president|\bc13\b|\bgcb4\b/i, 'VP'],
+  [/\bgeneral manager\b|\bgm\b/i, 'GM'],
   [/\bassociate director\b/i, 'Associate Director'],
   [/\bdirector\b/i, 'Director'],
   [/\bhead\b/i, 'Head'],
   [/\bprincipal\b/i, 'Principal'],
-  [/\bsenior manager\b|\bsr\.?\s*manager\b/i, 'Senior Manager'],
+  [/\bsenior manager\b|\bsr\.?\s*manager\b|\bgcb5\b/i, 'Senior Manager'],
   [/\bassistant manager\b/i, 'Assistant Manager'],
-  [/\bmanager\b/i, 'Manager'],
+  [/\bmanager\b|\bc11\b/i, 'Manager'],
   [/\bsenior consultant\b|\bsr\.?\s*consultant\b/i, 'Senior Consultant'],
   [/\bsenior (?:\w+ ){0,2}analyst\b|\bsr\.?\s*(?:\w+ ){0,2}analyst\b/i, 'Senior Analyst'],
   [/\blead\b/i, 'Lead'],
@@ -665,17 +668,18 @@ function dailyPanel() {
 function viewShortlist() {
   const st = S.status, sc = S.cfg.scoring, w = sc.windows;
   if (st.state === 'never_run') {
-    return `<section class="view"><div class="panel empty" data-testid="empty-never-run"><h3>No scan has run yet</h3><p>The first scan runs at 9:00 AM IST, or start one now. It takes about 15 to 40 minutes.</p><button class="btn primary" data-act="refresh" data-testid="button-first-scan">${ico('refresh')} Run first scan</button></div></section>`;
+    return `<section class="view"><div class="panel empty" data-testid="empty-never-run"><h3>No scan has run yet</h3><p>Scans run automatically every 4 hours, or start one now. A sharded scan takes about 20 to 30 minutes.</p><button class="btn primary" data-act="refresh" data-testid="button-first-scan">${ico('refresh')} Run first scan</button></div></section>`;
   }
   const f = S.f;
   const base = shortlistBase().filter(x => !x.L.excluded && !isDone(x.j) && (!f.indiaOnly || isIndia(x.j)) && (!f.hideReposts || !x.j.reposted));
   const in30 = base.filter(x => x.L.age != null && x.L.age <= w.primary_hours), in72 = base.filter(x => x.L.age != null && x.L.age <= w.secondary_hours);
   const li = st.sources?.linkedin || {}, at = st.sources?.ats || {};
+  const t1Band = sc.bands.find(b => b.label === 'Tier 1'), t2Band = sc.bands.find(b => b.label === 'Tier 2');
   const kpis = [
     ['lead', in30.length, `Fresh roles, last ${w.primary_hours}h`, `${in72.length} within ${w.secondary_hours}h`],
     ['', in30.filter(x => x.L.fs.k === 'verified').length, 'Verified fresh', '2+ platforms or under 12h'],
-    ['', in30.filter(x => x.L.band === 'Tier 1').length, 'Tier 1', 'Score 90+'],
-    ['', in30.filter(x => x.L.band === 'Tier 2').length, 'Tier 2', 'Score 75–89'],
+    ['', in30.filter(x => x.L.band === 'Tier 1').length, 'Tier 1', t1Band ? `Score ${t1Band.min}+` : 'Score 85+'],
+    ['', in30.filter(x => x.L.band === 'Tier 2').length, 'Tier 2', t2Band ? `Score ${t2Band.range}` : 'Score 72–84'],
     ['', new Set(in72.map(x => x.j.employer_id).filter(Boolean)).size, 'Target employers hiring', `of ${S.cfg.employers.filter(e => !e.same_as).length} tracked, ${w.secondary_hours}h`],
     ['', `${li.ok ?? 0}/${li.queries ?? 0}`, 'LinkedIn queries answered', `${at.ok ?? 0}/${at.configured ?? 0} career portals`],
   ];
@@ -728,6 +732,7 @@ function viewShortlist() {
     <label class="check"><input type="checkbox" data-t="indiaOnly" data-testid="toggle-india-only"${f.indiaOnly ? ' checked' : ''}>India only</label>
     <label class="check"><input type="checkbox" data-t="target" data-testid="toggle-target"${f.target ? ' checked' : ''}>Target employers</label>
     <label class="check"><input type="checkbox" data-t="verified" data-testid="toggle-verified"${f.verified ? ' checked' : ''}>Verified fresh</label>
+    <label class="check"><input type="checkbox" data-t="atsOnly" data-testid="toggle-ats-only"${f.atsOnly ? ' checked' : ''}>ATS only</label>
     <label class="check"><input type="checkbox" data-t="onlyNew" data-testid="toggle-only-new"${f.onlyNew ? ' checked' : ''}>New in 24h</label>
     <label class="check" title="Skipped roles that are still open, first seen in the last ${SECOND_LOOK_DAYS} days and scoring ${STRONG_SCORE}+"><input type="checkbox" data-t="second" data-testid="toggle-second-look"${f.second ? ' checked' : ''}>Second look (${secondN})</label>
     <label class="check"><input type="checkbox" data-t="hideReposts" data-testid="toggle-hide-reposts"${f.hideReposts ? ' checked' : ''}>Hide reposts</label>
@@ -953,10 +958,10 @@ function viewCoverage() {
   return `<section class="view">
     <div class="head"><h2 class="h2">Last scan</h2><span class="sub">${esc(fmtIST(st.started))} · ${Math.round((st.duration_seconds || 0) / 60)} min · trigger: ${esc(st.trigger || '—')}${st.run_url ? ' · ' + ext(st.run_url, 'run log') : ''}</span></div>
     <div class="kpis">
-      <div class="kpi"><div class="v">${li.ok ?? 0}/${li.queries ?? 0}</div><div class="l">LinkedIn queries</div><div class="d">${li.throttle_events || 0} rate-limit event${li.throttle_events === 1 ? '' : 's'}${li.aborted ? ', stopped early' : ''}</div></div>
-      <div class="kpi"><div class="v">${d.read ?? 0}</div><div class="l">Descriptions read</div><div class="d">${d.unread ?? 0} promising roles unread</div></div>
+      <div class="kpi"><div class="v">${li.ok ?? 0}/${li.queries ?? 0}</div><div class="l">LinkedIn queries</div><div class="d">${li.throttle_events || 0} rate-limit event${li.throttle_events === 1 ? '' : 's'}${li.stopped_on_429 ? `, ${li.stopped_on_429} stopped on 429` : ''}${li.aborted ? ', stopped early' : ''}</div></div>
+      <div class="kpi"><div class="v">${d.read ?? 0}</div><div class="l">Descriptions read</div><div class="d">${d.unread ?? 0} promising roles unread${at.details?.read ? ` · ${at.details.read} ATS` : ''}</div></div>
       <div class="kpi"><div class="v">${at.ok ?? 0}/${at.configured ?? 0}</div><div class="l">Career portals</div><div class="d">Public job feeds answering</div></div>
-      <div class="kpi"><div class="v">${al.state === 'ok' ? al.returned : al.state === 'stale' ? 'Stopped' : al.state === 'unreadable' ? 'Error' : 'Off'}</div><div class="l">Job alert emails</div><div class="d">${al.state === 'ok' ? `${al.naukri} Naukri, ${al.linkedin} LinkedIn${al.unparsed ? `, ${al.unparsed} not understood` : ''}` : al.state === 'stale' ? `Last read ${esc(rel(al.updated))}` : ext(`${GH}#job-alert-emails`, 'Set up to cover Naukri')}</div></div>
+      <div class="kpi"><div class="v">${al.state === 'ok' ? al.returned : al.state === 'stale' ? 'Stopped' : al.state === 'unreadable' ? 'Error' : 'Off'}</div><div class="l">Job alert emails</div><div class="d">${al.state === 'ok' ? `${al.by_platform ? Object.entries(al.by_platform).map(([k, v]) => `${v} ${pname(k)}`).join(', ') : `${al.naukri} Naukri, ${al.linkedin} LinkedIn`}${al.unparsed ? `, ${al.unparsed} not understood` : ''}` : al.state === 'stale' ? `Last read ${esc(rel(al.updated))}` : ext(`${GH}#job-alert-emails`, 'Set up to cover Naukri')}</div></div>
       <div class="kpi"><div class="v">${fn.observations ?? 0}</div><div class="l">Listings seen</div><div class="d">Before deduplication</div></div>
       <div class="kpi"><div class="v">${fn.qualified_primary ?? 0}</div><div class="l">Cleared threshold, ${S.cfg.scoring.windows.primary_hours}h</div><div class="d">${fn.qualified_secondary ?? 0} within ${S.cfg.scoring.windows.secondary_hours}h</div></div>
     </div>
@@ -1055,7 +1060,7 @@ function openRefresh() {
   const running = S.run && S.run.status !== 'completed', token = store.get('token', '');
   const m = $('#modal');
   m.innerHTML = `<div class="in" data-testid="modal-refresh">
-    <div class="dhead"><div><h2 class="h2">Refresh the scan</h2><p class="sub">A scan takes 15 to 40 minutes on GitHub Actions. This page updates itself when it finishes.</p></div><button class="btn ghost icon x" data-act="close-modal" data-testid="button-close-modal" aria-label="Close">${ico('x')}</button></div>
+    <div class="dhead"><div><h2 class="h2">Refresh the scan</h2><p class="sub">A sharded scan takes about 20 to 30 minutes on GitHub Actions. This page updates itself when it finishes.</p></div><button class="btn ghost icon x" data-act="close-modal" data-testid="button-close-modal" aria-label="Close">${ico('x')}</button></div>
     ${running ? `<div class="note">${ico('info')}<span>A scan is already running. ${ext(S.run.html_url, 'Watch it on GitHub')}</span></div>` : ''}
     <div class="steps">
       ${token ? `<div class="step"><h3>Start now</h3><p>Uses the access token saved in this browser.</p><div class="row"><button class="btn primary" data-act="dispatch" data-testid="button-dispatch"${running ? ' disabled' : ''}>${ico('refresh')} Start scan</button><button class="btn" data-act="forget-token" data-testid="button-forget-token">Forget token</button></div></div>` : ''}
@@ -1153,7 +1158,7 @@ document.addEventListener('click', async e => {
     case 'no-reason': S.skipAsk = null; return renderSkipBar();
     case 'more': S.limit += 50; return render();
     case 'clear-selection': S.selected.clear(); return syncSelection();
-    case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, indiaOnly: true, hideDone: true, hideReposts: false, onlyNew: false, second: false, excluded: false, q: ''}; return render();
+    case 'clear': S.f = {window: 0, bands: new Set(), category: '', city: '', platform: '', target: false, verified: false, atsOnly: false, indiaOnly: true, hideDone: true, hideReposts: false, onlyNew: false, second: false, excluded: false, q: ''}; return render();
     case 'csv': return csv();
     case 'close-drawer': return $('#drawer').close();
     case 'close-modal': return $('#modal').close();

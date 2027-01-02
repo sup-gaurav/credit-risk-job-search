@@ -1,6 +1,6 @@
 name: Credit risk job scan
 
-# Four ways in, one scan:
+# Four ways in, one sharded scan (3 parallel runners + 1 merge/publish runner):
 #   push               inbox/scan_trigger.json updated every 4 hours by Google Apps Script (primary, reliable)
 #   schedule           backup every 4 hours at 01:17, 05:17, 09:17, 13:17, 17:17 and 21:17 UTC (02:47, 06:47, 10:47, 14:47, 18:47 and 22:47 IST)
 #   workflow_dispatch  "Run workflow" on GitHub, or the dashboard Refresh button with a saved token
@@ -27,15 +27,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scan:
+  gate:
     if: >-
       github.event_name != 'issues' ||
       (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[SCAN]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 10
+    outputs:
+      skip: ${{ steps.gate.outputs.skip }}
     env:
       GH_TOKEN: ${{ github.token }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -74,16 +73,82 @@ jobs:
         run: |
           gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Scan started. Progress: $RUN_URL"
 
-      - name: Search, score and write results
-        if: steps.gate.outputs.skip != 'true'
-        env:
-          LINKEDIN_MINUTES: '70'
-          ATS_MINUTES: '15'
-          SCAN_TRIGGER: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'schedule' || github.event_name == 'issues' && 'dashboard request' || 'manual' }}
-        run: python -m scanner.pipeline
+  shard:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [li_skills_a, li_skills_b, companies_ats]
+    env:
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      LINKEDIN_MINUTES: '42'
+      DETAIL_MINUTES: '10'
+      ATS_MINUTES: '15'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Run shard ${{ matrix.shard }}
+        run: python -m scanner.pipeline --shard "${{ matrix.shard }}" --shard-out "shard-${{ matrix.shard }}.json"
+
+      - name: Upload shard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+  merge-publish:
+    needs: [gate, shard]
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true' && (needs.shard.result == 'success' || needs.shard.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      ISSUE: ${{ github.event.issue.number }}
+      SCAN_TRIGGER: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'schedule' || github.event_name == 'issues' && 'dashboard request' || 'manual' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Download shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: shards
+          pattern: shard-*
+          merge-multiple: true
+
+      - name: Merge shards, score and publish results
+        run: python -m scanner.pipeline --merge-shards shards
 
       - name: Commit results
-        if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -114,23 +179,18 @@ jobs:
           done
           exit 1
 
-      - if: steps.gate.outputs.skip != 'true'
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
 
-      - if: steps.gate.outputs.skip != 'true'
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
       - name: Publish dashboard
-        if: steps.gate.outputs.skip != 'true'
         id: deploy
         uses: actions/deploy-pages@v4
 
       - name: Daily top-10 alert
-        # GitHub emails the owner about the new issue: the free replacement for an SMTP alert.
-        # Turn off with repository variable DIGEST_ISSUE=off.
-        if: (github.event_name == 'schedule' || github.event_name == 'push') && steps.gate.outputs.skip != 'true' && vars.DIGEST_ISSUE != 'off'
+        if: (github.event_name == 'schedule' || github.event_name == 'push') && vars.DIGEST_ISSUE != 'off'
         run: |
           gh label create digest --repo "$GITHUB_REPOSITORY" --color 0d5c4a --description "Daily top-10 alert" --force
           for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --label digest --state open --json number --jq '.[].number'); do

@@ -14,6 +14,12 @@ const SCAN_INTERVAL_HOURS = 4;
 const SENDERS = {
   linkedin: ['jobalerts-noreply@linkedin.com'],
   naukri: ['naukrialerts@naukri.com', 'jobalert@naukri.com'],
+  iimjobs: ['alerts@iimjobs.com', 'noreply@iimjobs.com', 'jobalerts@iimjobs.com'],
+  hirist: ['alerts@hirist.tech', 'noreply@hirist.tech', 'alerts@hirist.com'],
+  indeed: ['alert@indeed.com', 'do-not-reply@indeed.com'],
+  efinancialcareers: ['alerts@efinancialcareers.com', 'noreply@efinancialcareers.com', 'jobalerts@efinancialcareers.com'],
+  glassdoor: ['noreply@glassdoor.com', 'jobalerts@glassdoor.com'],
+  foundit: ['alerts@foundit.in', 'noreply@foundit.in', 'jobalerts@foundit.in'],
 };
 const DAYS = 3;
 const HEARTBEAT_HOURS = 20; // write at least this often, so the dashboard can tell "no new roles" from "stopped"
@@ -70,6 +76,22 @@ function triggerScheduledScan() {
   throw new Error('GitHub kept changing while triggering scan. The next run will try again.');
 }
 
+function parseEmail(platform, payload) {
+  const htmlBody = bodyOf(payload, 'text/html');
+  const textBody = bodyOf(payload, 'text/plain');
+  switch (platform) {
+    case 'linkedin': return parseLinkedIn(textBody);
+    case 'naukri': return parseNaukri(htmlBody);
+    case 'iimjobs': return parseIimjobs(htmlBody || textBody);
+    case 'hirist': return parseHirist(htmlBody || textBody);
+    case 'indeed': return parseIndeed(htmlBody || textBody);
+    case 'efinancialcareers': return parseEfinancial(htmlBody || textBody);
+    case 'glassdoor': return parseGlassdoor(htmlBody || textBody);
+    case 'foundit': return parseFoundit(htmlBody || textBody);
+    default: return {rows: [], unparsed: 0};
+  }
+}
+
 function syncJobAlerts() {
   const found = {};
   let unparsed = 0;
@@ -79,7 +101,7 @@ function syncJobAlerts() {
     for (const {id} of list) {
       const message = Gmail.Users.Messages.get('me', id, {format: 'full'});
       const received = new Date(Number(message.internalDate)).toISOString();
-      const result = platform === 'linkedin' ? parseLinkedIn(bodyOf(message.payload, 'text/plain')) : parseNaukri(bodyOf(message.payload, 'text/html'));
+      const result = parseEmail(platform, message.payload);
       unparsed += result.unparsed;
       for (const row of result.rows) {
         const key = `${platform}:${row.job_id}`;
@@ -151,11 +173,95 @@ function naukriJob(href) {
 
 function naukriCard(lines) {
   const at = lines.findIndex(l => /^\d{1,2}\s*(-|to)\s*\d{1,2}\s*(yrs?|years?)$/i.test(l));
-  if (at < 0) return null;
-  const facts = lines.slice(0, at).filter(l => !/^\d(\.\d)?$/.test(l) && !/^\(?[\d,.k+]+\s*reviews?\)?$/i.test(l) && !/^not disclosed$|\blacs?\b|\blpa\b|₹/i.test(l));
-  if (facts.length < 3) return null;
-  const [company, title, location] = facts.slice(-3);
-  return {title: title, company: company, location: location, years: lines[at].match(/\d+/g).map(Number)};
+  if (at >= 0) {
+    const facts = lines.slice(0, at).filter(l => !/^\d(\.\d)?$/.test(l) && !/^\(?[\d,.k+]+\s*reviews?\)?$/i.test(l) && !/^not disclosed$|\blacs?\b|\blpa\b|₹/i.test(l));
+    if (facts.length >= 3) {
+      const [company, title, location] = facts.slice(-3);
+      return {title: title, company: company, location: location, years: lines[at].match(/\d+/g).map(Number)};
+    }
+  }
+  // Alternate Naukri alert layout without an explicit years line
+  const alt = lines.filter(l => !/^\d(\.\d)?$/.test(l) && !/^\(?[\d,.k+]+\s*reviews?\)?$/i.test(l) && !/^view\s*&\s*apply$/i.test(l) && !/^not disclosed$|\blacs?\b|\blpa\b|₹/i.test(l));
+  if (alt.length >= 3) {
+    const [title, company, location] = alt.slice(-3);
+    if (title && company && !/^\d+\s*days?\s*ago$/i.test(location)) return {title: title, company: company, location: location};
+  }
+  return null;
+}
+
+/** Generic HTML job-link extractor for email alerts whose cards wrap title, company and location around a job link. */
+function parseAlertHtml(html, linkMatcher, normalizeUrl) {
+  const rows = [], seen = {};
+  let unparsed = 0;
+  const rx = /<a\b[^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = rx.exec(String(html || ''))) !== null) {
+    let href = m[1].replace(/&amp;/g, '&');
+    try { href = decodeURIComponent(href); } catch (e) { /* keep raw */ }
+    const hit = linkMatcher(href);
+    if (!hit || seen[hit.id]) continue;
+    const anchorText = clean(m[2].replace(/<[^>]+>/g, ' '));
+    const afterText = clean(String(html).slice(m.index + m[0].length, m.index + m[0].length + 400).replace(/<[^>]+>/g, '\n'));
+    const parts = afterText.split(/\n+|\s{2,}|\s[·|]\s/).map(clean).filter(Boolean);
+    const title = anchorText && anchorText.length >= 4 && !/^(view|apply|see)\b/i.test(anchorText) ? anchorText : (parts[0] || '');
+    const company = title === anchorText ? (parts[0] || '') : (parts[1] || '');
+    const location = title === anchorText ? (parts[1] || 'India') : (parts[2] || 'India');
+    if (title && company) {
+      seen[hit.id] = true;
+      rows.push({job_id: hit.id, title: title, company: company, location: location, url: normalizeUrl(hit)});
+    } else {
+      unparsed++;
+    }
+  }
+  return {rows: rows, unparsed: unparsed};
+}
+
+function parseIimjobs(html) {
+  return parseAlertHtml(
+    html,
+    u => { const h = /https:\/\/www\.iimjobs\.com\/j\/[\w-]*?(\d{5,12})(?=[?&#/]|$)/i.exec(u); return h ? {id: h[1], url: h[0]} : null; },
+    h => h.url
+  );
+}
+
+function parseHirist(html) {
+  return parseAlertHtml(
+    html,
+    u => { const h = /https:\/\/www\.hirist\.(?:tech|com)\/j\/[\w-]*?(\d{5,12})(?=[?&#/]|$)/i.exec(u); return h ? {id: h[1], url: h[0]} : null; },
+    h => h.url
+  );
+}
+
+function parseIndeed(html) {
+  return parseAlertHtml(
+    html,
+    u => { const h = /https:\/\/(?:in\.)?indeed\.com\/(?:rc\/clk|viewjob)\?[^"'\s]*?\bjk=([A-Za-z0-9]{10,20})/i.exec(u); return h ? {id: h[1], url: `https://in.indeed.com/viewjob?jk=${h[1]}`} : null; },
+    h => h.url
+  );
+}
+
+function parseEfinancial(html) {
+  return parseAlertHtml(
+    html,
+    u => { const h = /https:\/\/www\.efinancialcareers\.(?:com|in|co\.uk)\/jobs-[\w/-]+?(?:id|j)-?(\d{5,15})/i.exec(u); return h ? {id: h[1], url: h[0].split('?')[0]} : null; },
+    h => h.url
+  );
+}
+
+function parseGlassdoor(html) {
+  return parseAlertHtml(
+    html,
+    u => { const h = /https:\/\/www\.glassdoor\.(?:com|co\.in)\/partner\/jobListing\.htm\?[^"'\s]*?\bjobListingId=(\d{6,15})/i.exec(u) || /https:\/\/www\.glassdoor\.(?:com|co\.in)\/job-listing\/[\w-]+-JV_[\w]*?(\d{6,15})/i.exec(u); return h ? {id: h[1], url: `https://www.glassdoor.co.in/job-listing/j-JV_IC1154532_KO0,1_KE2,3.htm?jl=${h[1]}`} : null; },
+    h => h.url
+  );
+}
+
+function parseFoundit(html) {
+  return parseAlertHtml(
+    html,
+    u => { const h = /https:\/\/www\.foundit\.in\/job\/[\w-]*?-(\d{5,15})(?=[?&#/]|$)/i.exec(u); return h ? {id: h[1], url: h[0]} : null; },
+    h => h.url
+  );
 }
 
 function clean(text) {

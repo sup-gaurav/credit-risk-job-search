@@ -12,20 +12,20 @@
  "bands": [
   {
    "label": "Tier 1",
-   "min": 90,
-   "range": "90-100",
+   "min": 85,
+   "range": "85-100",
    "meaning": "Apply first"
   },
   {
    "label": "Tier 2",
-   "min": 75,
-   "range": "75-89",
+   "min": 72,
+   "range": "72-84",
    "meaning": "Strong match"
   },
   {
    "label": "Tier 3",
    "min": 60,
-   "range": "60-74",
+   "range": "60-71",
    "meaning": "Consider selectively"
   }
  ],
@@ -134,8 +134,8 @@
     "fixed income",
     "\\brisk\\b"
    ],
-   "cap": 74,
-   "boost_cap": 89,
+   "cap": 71,
+   "boost_cap": 84,
    "context_core_hits": 2,
    "context_title": "risk|credit|quant|lending|loan"
   },
@@ -147,7 +147,7 @@
     "\\blending\\b",
     "\\bunderwrit"
    ],
-   "cap": 74
+   "cap": 71
   },
   "generic": {
    "label": "Generic grade title, classified from the description",
@@ -254,7 +254,31 @@
    "boston-consulting-group",
    "bcg",
    "bain-company",
-   "bain"
+   "bain",
+   "citi",
+   "barclays",
+   "ubs",
+   "blackrock",
+   "hsbc",
+   "deutsche-bank",
+   "bank-of-america",
+   "wells-fargo",
+   "american-express",
+   "amex",
+   "bny",
+   "state-street",
+   "moodys",
+   "sp-global",
+   "oliver-wyman",
+   "nomura",
+   "bnp-paribas",
+   "societe-generale",
+   "dbs",
+   "standard-chartered",
+   "lloyds-banking-group",
+   "natwest-group",
+   "macquarie-group",
+   "fidelity"
   ],
   "tier1_firm_tiers": [
    "A1",
@@ -267,28 +291,28 @@
    {
     "label": "VP / AVP / Director",
     "points": 10,
-    "pattern": "\\bsvp\\b|\\bevp\\b|\\bavp\\b|\\bvp\\b|vice president|\\bdirector\\b|\\bhead\\b|\\bprincipal\\b|\\bpartner\\b|\\bchief\\b|managing director|\\bmd\\b",
+    "pattern": "\\bsvp\\b|\\bevp\\b|\\bavp\\b|\\bvp\\b|vice president|senior vice president|executive director|\\bed\\b|\\bdirector\\b|\\bhead\\b|\\bprincipal\\b|\\bpartner\\b|\\bchief\\b|managing director|\\bmd\\b|\\bgcb4\\b|\\bc13\\b|\\bc14\\b|general manager|\\bgm\\b",
     "cap": 100
    },
    {
     "label": "Senior Manager / Lead",
     "points": 9,
-    "pattern": "senior manager|sr\\.? manager|\\blead\\b|associate director|deputy general manager|\\bdgm\\b|\\bagm\\b|chief manager|deputy vice president|\\bdvp\\b|senior principal|engagement manager|staff data scien",
-    "cap": 89
+    "pattern": "senior manager|sr\\.? manager|\\blead\\b|associate director|deputy general manager|\\bdgm\\b|\\bagm\\b|chief manager|deputy vice president|\\bdvp\\b|senior principal|engagement manager|staff data scien|\\bc12\\b|\\bgcb5\\b|band ?[78]",
+    "cap": 84
    },
    {
     "label": "Manager / Senior Consultant",
     "points": 7,
-    "pattern": "\\bmanager\\b|senior consultant|sr\\.? consultant|senior data scien|sr\\.? data scien|senior quant|\\bspecialist\\b|\\bexpert\\b|team lead",
-    "cap": 89
+    "pattern": "\\bmanager\\b|senior consultant|sr\\.? consultant|senior data scien|sr\\.? data scien|senior quant|\\bspecialist\\b|\\bexpert\\b|team lead|\\bc11\\b|band ?6|intermediate analyst",
+    "cap": 84
    },
    {
     "label": "Senior Analyst / Consultant",
     "points": 4,
     "tier1_points": 6,
     "pattern": "senior (\\w+ ){0,3}analyst|sr\\.? (\\w+ ){0,3}analyst|senior (\\w+ ){0,3}associate|sr\\.? (\\w+ ){0,3}associate|\\bconsultant\\b|assistant manager|deputy manager|data scien|\\bquant",
-    "cap": 74,
-    "tier1_cap": 89
+    "cap": 71,
+    "tier1_cap": 84
    },
    {
     "label": "Analyst / Associate",
@@ -296,11 +320,11 @@
     "top_tier_points": 5,
     "junior": true,
     "pattern": "\\banalyst\\b|\\bassociate\\b|\\bexecutive\\b|\\bofficer\\b",
-    "cap": 74
+    "cap": 71
    }
   ],
   "unknown_points": 5,
-  "unknown_cap": 89,
+  "unknown_cap": 84,
   "overrides": [
    {
     "pattern": "assistant manager|deputy manager|associate manager",
@@ -392,15 +416,22 @@
    "id": "other_risk",
    "label": "Operational, market, fraud or other non-credit risk",
    "title": "operational risk|\\bop ?risk\\b|market risk|fraud|\\baml\\b|anti.money|financial crime|\\bkyc\\b|cyber|information security|\\bit risk\\b|technology risk|liquidity risk|compliance|internal audit|\\baudit\\b|third.party risk|vendor risk|climate risk|insurance risk|actuar|conduct risk|treasury risk|\\balm\\b|non.financial risk|business continuity|\\besg\\b|traded risk|trading risk|asset.{0,6}liabilit|pricing model|liquidity",
-   "unless_title": "credit|ifrs|\\becl\\b|basel|scorecard|\\bcecl\\b|\\bccar\\b|\\bpd\\b|\\blgd\\b|impairment",
-   "kept_when": "Kept when the title also names credit, IFRS 9, ECL, Basel, CCAR or impairment."
+   "unless_title": "credit|ifrs|\\becl\\b|basel|scorecard|\\bcecl\\b|\\bccar\\b|\\bpd\\b|\\blgd\\b|impairment|\\birb\\b|\\brwa\\b",
+   "kept_when": "Kept when the title also names credit, IFRS 9, ECL, Basel, CCAR, IRB, RWA or impairment."
   },
   {
    "id": "engineering",
    "label": "Software engineering or delivery role without a modeling component",
-   "title": "software engineer|\\bdeveloper\\b|devops|full.?stack|\\bjava\\b|\\b\\.net\\b|\\bsre\\b|\\bqa\\b|test engineer|automation engineer|data engineer|platform engineer|cloud engineer|\\barchitect\\b|business analyst|product manager|product owner|project manager|program manager|scrum|\\bpmo\\b",
+   "title": "software engineer|\\bdeveloper\\b|devops|full.?stack|\\bjava\\b|\\b\\.net\\b|\\bsre\\b|\\bqa\\b|test engineer|automation engineer|data engineer|platform engineer|cloud engineer|\\barchitect\\b|product manager|product owner|project manager|program manager|scrum|\\bpmo\\b",
    "unless_title": "model|quant|data scien|strateg|scorecard",
    "kept_when": "Kept when the title also names modeling, quant, data science or strategy work."
+  },
+  {
+   "id": "business_analyst",
+   "label": "Business analyst role without a credit-risk or modeling focus",
+   "title": "business analyst",
+   "unless_title": "model|quant|data scien|strateg|scorecard|credit risk|counterparty|basel|ifrs|\\becl\\b|cecl|ccar|stress test|impairment|\\birb\\b|\\brwa\\b|\\bmrm\\b|validation|portfolio risk",
+   "kept_when": "Kept when the title names credit risk, counterparty, Basel, IFRS 9, ECL, CCAR, stress testing, impairment, IRB, RWA, MRM, validation, portfolio risk or modeling."
   },
   {
    "id": "operations",
@@ -428,7 +459,7 @@
   {
    "id": "junior_grade",
    "label": "Analyst or Associate grade below a top-tier firm",
-   "kept_when": "Kept at GS, JPM, MS, McKinsey, BCG and Bain, capped at Tier 3."
+   "kept_when": "Kept at top-tier global banks, asset managers and MBB/OW, or when the role explicitly asks for 5+ years (or max 8+ years) of experience."
   },
   {
    "id": "below_threshold",
@@ -456,5 +487,5 @@
    "Stakeholder management": "stakeholder"
   }
  },
- "junior_title_cap": 74
+ "junior_title_cap": 71
 }
