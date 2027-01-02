@@ -1,17 +1,8 @@
 {
  "schema": 1,
- "updated": "2027-01-01T20:58:56.228Z",
+ "updated": "2027-01-02T02:59:03.362Z",
  "unparsed": 1,
  "rows": [
-  {
-   "platform": "linkedin",
-   "job_id": "4454153728",
-   "title": "Associate Vice President-Business Consulting PI-TMT-CNS-BC-Marketing Sales & Service-Gurgaon",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4454153728",
-   "received": "2026-12-30T02:57:12.000Z"
-  },
   {
    "platform": "linkedin",
    "job_id": "4455797387",
@@ -20,6 +11,33 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4455797387",
    "received": "2027-01-01T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4467507614",
+   "title": "Global IT Configuration Engineer Manager",
+   "company": "Boston Consulting Group (BCG)",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4467507614",
+   "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4477408916",
+   "title": "Service Line Lead - Finance",
+   "company": "McKinsey & Company",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4477408916",
+   "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4482543134",
+   "title": "EY GDS - Risk Consulting - Revenue Assurance - Senior Manager",
+   "company": "EY",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4482543134",
+   "received": "2027-01-02T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -38,15 +56,6 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4490184702",
    "received": "2026-12-30T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4490278937",
-   "title": "Agile - EY-GDS Consulting-AI And DATA-Metadata-Senior",
-   "company": "EY",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4490278937",
-   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -77,12 +86,12 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4497428603",
-   "title": "Deals Advisory - Value Consulting - Senior Manager",
-   "company": "PwC Acceleration Center India",
+   "job_id": "4491377210",
+   "title": "Manager - Forensics - National - ASU - Forensics - Investigations & Compliance - Gurgaon",
+   "company": "EY",
    "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4497428603",
-   "received": "2026-12-30T02:57:12.000Z"
+   "url": "https://www.linkedin.com/jobs/view/4491377210",
+   "received": "2027-01-02T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -176,6 +185,24 @@
   },
   {
    "platform": "linkedin",
+   "job_id": "4500118695",
+   "title": "Senior Sales Manager (Current Account)",
+   "company": "IDFC FIRST Bank",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4500118695",
+   "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4500287413",
+   "title": "Assistant Vice President Business Development, Premium Cards",
+   "company": "HSBC",
+   "location": "Gurugram",
+   "url": "https://www.linkedin.com/jobs/view/4500287413",
+   "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
    "job_id": "4500498191",
    "title": "Process Manager",
    "company": "YES BANK",
@@ -245,15 +272,6 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4505867686",
    "received": "2026-12-30T04:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505877390",
-   "title": "Head of KAM Management, Warehousing & E2E Clients (AVP/VP)",
-   "company": "Prozo",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4505877390",
-   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -353,24 +371,6 @@
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4506738557",
    "received": "2027-01-01T02:57:13.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506894909",
-   "title": "Mobilization Associate Manager",
-   "company": "Accenture in India",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4506894909",
-   "received": "2026-12-30T02:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4507056740",
-   "title": "Leader - Credit & Commercial",
-   "company": "LIXIL",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4507056740",
-   "received": "2026-12-30T02:57:12.000Z"
   },
   {
    "platform": "linkedin",
