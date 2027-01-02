@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2027-01-02T06:58:56.136Z",
+ "updated": "2027-01-02T08:58:56.543Z",
  "unparsed": 1,
  "rows": [
   {
@@ -83,15 +83,6 @@
    "location": "Noida",
    "url": "https://www.linkedin.com/jobs/view/4488503568",
    "received": "2026-12-31T02:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4490184702",
-   "title": "External Reporting Controllers - Market Risk Associate",
-   "company": "JPMorganChase",
-   "location": "Bengaluru",
-   "url": "https://www.linkedin.com/jobs/view/4490184702",
-   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -203,15 +194,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4498496445",
-   "title": "Index Calculation and Distribution Analyst (ICAD Analyst)",
-   "company": "S&P Global",
-   "location": "Ghaziabad",
-   "url": "https://www.linkedin.com/jobs/view/4498496445",
-   "received": "2026-12-30T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4499068322",
    "title": "Wealth - Loss Forecasting and Stress Testing Analytics - Assistant Vice President",
    "company": "Citi",
@@ -302,24 +284,6 @@
   },
   {
    "platform": "linkedin",
-   "job_id": "4505083371",
-   "title": "Quant Analytics Counterparty Credit Risk (CCR) - Vice President",
-   "company": "Barclays",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4505083371",
-   "received": "2026-12-30T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4505300703",
-   "title": "Assistant Manager - Data & Risk Management",
-   "company": "Barclays",
-   "location": "Noida",
-   "url": "https://www.linkedin.com/jobs/view/4505300703",
-   "received": "2026-12-30T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
    "job_id": "4505332954",
    "title": "VP Liquidity Methodology Implementation",
    "company": "Barclays",
@@ -335,24 +299,6 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4505369240",
    "received": "2026-12-31T06:57:14.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506217352",
-   "title": "Senior Analyst-Risk Management",
-   "company": "American Express",
-   "location": "Gurugram",
-   "url": "https://www.linkedin.com/jobs/view/4506217352",
-   "received": "2026-12-30T08:57:12.000Z"
-  },
-  {
-   "platform": "linkedin",
-   "job_id": "4506233555",
-   "title": "DART Market Risk Reporting- Vice President",
-   "company": "Citi",
-   "location": "Mumbai",
-   "url": "https://www.linkedin.com/jobs/view/4506233555",
-   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
