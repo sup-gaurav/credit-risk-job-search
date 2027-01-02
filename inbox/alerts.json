@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2027-01-02T04:58:56.057Z",
+ "updated": "2027-01-02T06:58:56.136Z",
  "unparsed": 1,
  "rows": [
   {
@@ -20,6 +20,15 @@
    "location": "Bengaluru",
    "url": "https://www.linkedin.com/jobs/view/4455869812",
    "received": "2027-01-02T04:57:14.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4458250028",
+   "title": "AVP/ VP-Analytics & Modeling",
+   "company": "Moody's Corporation",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4458250028",
+   "received": "2027-01-02T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -56,6 +65,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4482543134",
    "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4486067873",
+   "title": "Senior Analyst- BCG Vantage",
+   "company": "Boston Consulting Group (BCG)",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4486067873",
+   "received": "2027-01-02T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -110,6 +128,24 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4491377210",
    "received": "2027-01-02T02:57:12.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4492118917",
+   "title": "Corporate Credit Underwriter - Commodities - Senior Vice President",
+   "company": "Citi",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4492118917",
+   "received": "2027-01-02T06:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4492480846",
+   "title": "Senior Associate, Private Investments, Brio India",
+   "company": "Revantage, A Blackstone Portfolio Company",
+   "location": "Bengaluru",
+   "url": "https://www.linkedin.com/jobs/view/4492480846",
+   "received": "2027-01-02T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
@@ -271,7 +307,7 @@
    "company": "Barclays",
    "location": "Mumbai",
    "url": "https://www.linkedin.com/jobs/view/4505083371",
-   "received": "2026-12-30T06:57:14.000Z"
+   "received": "2026-12-30T08:57:12.000Z"
   },
   {
    "platform": "linkedin",
@@ -452,6 +488,15 @@
    "location": "Gurugram",
    "url": "https://www.linkedin.com/jobs/view/4507815290",
    "received": "2027-01-01T04:57:13.000Z"
+  },
+  {
+   "platform": "linkedin",
+   "job_id": "4507892012",
+   "title": "Senior Manager/AVP- Credit Portfolio Monitoring -Construction finance - Bank",
+   "company": "The Premier Consultants ( Recruitment Company )",
+   "location": "Mumbai",
+   "url": "https://www.linkedin.com/jobs/view/4507892012",
+   "received": "2027-01-02T06:57:13.000Z"
   },
   {
    "platform": "linkedin",
