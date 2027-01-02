@@ -1,66 +1,808 @@
 {
   "linkedin": {
-    "company_terms": ["credit risk", "risk analytics", "risk modeling", "risk modelling", "IFRS 9", "Basel", "model risk", "model validation"],
+    "company_terms": [
+      "credit risk",
+      "risk analytics",
+      "risk modeling",
+      "risk modelling",
+      "IFRS 9",
+      "Basel",
+      "model risk",
+      "model validation"
+    ],
     "max_pages_company": 5,
     "company_name_reject": "stadium|plaza|foundation|chapter|lambda|hospital|changers|personal loan|\\bcares\\b|credit cards|\\batm\\b|charitable|university|small businesses|incubator|simpli|wi-?fi|insurance broker|first commonwealth|west state street|bahamas|indonesia|viet ?nam|polska|italia|brasil|france|philippines|sri lanka|canada|\\busa\\b|mobility|acuity, inc|ayco|\\bpage\\b|fort ?,",
     "max_pages_skill": 8,
     "skill_queries": [
-      {"id": "S03", "set": "Core credit risk", "label": "Credit Risk Modeling + VP", "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\") AND (VP OR \"Vice President\")"},
-      {"id": "S05", "set": "Core credit risk", "label": "Model Development + Credit", "keywords": "\"model development\" AND credit"},
-      {"id": "S14", "set": "Functional areas", "label": "Portfolio Risk + Credit", "keywords": "\"portfolio risk\" AND credit"},
-      {"id": "S10", "set": "Technical skills", "label": "Stress Testing + Credit", "keywords": "\"stress testing\" AND credit"},
-      {"id": "S15", "set": "Functional areas", "label": "Model Validation + Credit", "keywords": "\"model validation\" AND credit"},
-      {"id": "S13", "set": "Functional areas", "label": "Model Risk Management", "keywords": "\"model risk management\" OR \"model risk\""},
-      {"id": "S12", "set": "Technical skills", "label": "Expected Credit Loss", "keywords": "\"expected credit loss\" OR ECL"},
-      {"id": "S04", "set": "Core credit risk", "label": "Risk Analytics + VP / AVP / Director", "keywords": "\"risk analytics\" AND (VP OR AVP OR Director)"},
-      {"id": "S07", "set": "Technical skills", "label": "Basel III / Basel IV", "keywords": "\"Basel III\" OR \"Basel IV\" OR \"Basel 3\" OR \"Basel 4\""},
-      {"id": "S16", "set": "Core credit risk", "label": "Counterparty Credit Risk", "keywords": "\"counterparty credit risk\" OR (\"counterparty risk\" AND (VP OR AVP OR Director OR senior))"},
-      {"id": "S01", "set": "Core credit risk", "label": "Credit Risk + AVP", "keywords": "\"credit risk\" AND AVP", "locations": ["Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India", "Pune, Maharashtra, India", "Gurugram, Haryana, India", "Hyderabad, Telangana, India"]},
-      {"id": "S02", "set": "Core credit risk", "label": "Credit Risk + Director", "keywords": "\"credit risk\" AND Director", "locations": ["Mumbai, Maharashtra, India", "Bengaluru, Karnataka, India", "Pune, Maharashtra, India", "Gurugram, Haryana, India", "Hyderabad, Telangana, India"]},
-      {"id": "S17", "set": "Technical skills", "label": "Impairment / Provisioning + Credit", "keywords": "(impairment OR provisioning) AND credit", "max_pages": 2},
-      {"id": "S18", "set": "Technical skills", "label": "Regulatory Capital / Quantitative Risk", "keywords": "\"regulatory capital\" OR \"quantitative risk\"", "max_pages": 2},
-      {"id": "S19", "set": "Functional areas", "label": "Credit Policy / Credit Strategy", "keywords": "\"credit policy\" OR \"credit strategy\"", "max_pages": 2},
-      {"id": "S20", "set": "Functional areas", "label": "Model Governance / AI Risk", "keywords": "\"model governance\" OR \"AI risk\"", "max_pages": 2}
+      {
+        "id": "S03",
+        "set": "Core credit risk",
+        "label": "Credit Risk Modeling + VP",
+        "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\") AND (VP OR \"Vice President\")"
+      },
+      {
+        "id": "S05",
+        "set": "Core credit risk",
+        "label": "Model Development + Credit",
+        "keywords": "\"model development\" AND credit"
+      },
+      {
+        "id": "S14",
+        "set": "Functional areas",
+        "label": "Portfolio Risk + Credit",
+        "keywords": "\"portfolio risk\" AND credit"
+      },
+      {
+        "id": "S10",
+        "set": "Technical skills",
+        "label": "Stress Testing + Credit",
+        "keywords": "\"stress testing\" AND credit"
+      },
+      {
+        "id": "S15",
+        "set": "Functional areas",
+        "label": "Model Validation + Credit",
+        "keywords": "\"model validation\" AND credit"
+      },
+      {
+        "id": "S13",
+        "set": "Functional areas",
+        "label": "Model Risk Management",
+        "keywords": "\"model risk management\" OR \"model risk\""
+      },
+      {
+        "id": "S12",
+        "set": "Technical skills",
+        "label": "Expected Credit Loss",
+        "keywords": "\"expected credit loss\" OR ECL"
+      },
+      {
+        "id": "S04",
+        "set": "Core credit risk",
+        "label": "Risk Analytics + VP / AVP / Director",
+        "keywords": "\"risk analytics\" AND (VP OR AVP OR Director)"
+      },
+      {
+        "id": "S07",
+        "set": "Technical skills",
+        "label": "Basel III / Basel IV",
+        "keywords": "\"Basel III\" OR \"Basel IV\" OR \"Basel 3\" OR \"Basel 4\""
+      },
+      {
+        "id": "S16",
+        "set": "Core credit risk",
+        "label": "Counterparty Credit Risk",
+        "keywords": "\"counterparty credit risk\" OR (\"counterparty risk\" AND (VP OR AVP OR Director OR senior))"
+      },
+      {
+        "id": "S01",
+        "set": "Core credit risk",
+        "label": "Credit Risk + AVP",
+        "keywords": "\"credit risk\" AND AVP",
+        "locations": [
+          "Mumbai, Maharashtra, India",
+          "Bengaluru, Karnataka, India",
+          "Pune, Maharashtra, India",
+          "Gurugram, Haryana, India",
+          "Hyderabad, Telangana, India"
+        ]
+      },
+      {
+        "id": "S02",
+        "set": "Core credit risk",
+        "label": "Credit Risk + Director",
+        "keywords": "\"credit risk\" AND Director",
+        "locations": [
+          "Mumbai, Maharashtra, India",
+          "Bengaluru, Karnataka, India",
+          "Pune, Maharashtra, India",
+          "Gurugram, Haryana, India",
+          "Hyderabad, Telangana, India"
+        ]
+      },
+      {
+        "id": "S17",
+        "set": "Technical skills",
+        "label": "Impairment / Provisioning + Credit",
+        "keywords": "(impairment OR provisioning) AND credit",
+        "max_pages": 2
+      },
+      {
+        "id": "S18",
+        "set": "Technical skills",
+        "label": "Regulatory Capital / Quantitative Risk",
+        "keywords": "\"regulatory capital\" OR \"quantitative risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S19",
+        "set": "Functional areas",
+        "label": "Credit Policy / Credit Strategy",
+        "keywords": "\"credit policy\" OR \"credit strategy\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S20",
+        "set": "Functional areas",
+        "label": "Model Governance / AI Risk",
+        "keywords": "\"model governance\" OR \"AI risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S21",
+        "set": "Core credit risk",
+        "label": "Credit Risk + VP",
+        "keywords": "\"credit risk\" AND (VP OR \"Vice President\")",
+        "locations": [
+          "Mumbai, Maharashtra, India",
+          "Bengaluru, Karnataka, India",
+          "Pune, Maharashtra, India",
+          "Gurugram, Haryana, India",
+          "Hyderabad, Telangana, India"
+        ],
+        "max_pages": 3
+      },
+      {
+        "id": "S22",
+        "set": "Core credit risk",
+        "label": "Credit Risk + Senior Manager / AD",
+        "keywords": "\"credit risk\" AND (\"Senior Manager\" OR \"Associate Director\")",
+        "locations": [
+          "Mumbai, Maharashtra, India",
+          "Bengaluru, Karnataka, India",
+          "Gurugram, Haryana, India"
+        ],
+        "max_pages": 2
+      },
+      {
+        "id": "S23",
+        "set": "Core credit risk",
+        "label": "Credit Risk + Head / ED / SVP / MD",
+        "keywords": "\"credit risk\" AND (\"Head of\" OR \"Executive Director\" OR SVP OR \"Managing Director\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S24",
+        "set": "Core credit risk",
+        "label": "Credit Risk Senior (Emerging Hubs)",
+        "keywords": "\"credit risk\" AND (AVP OR VP OR Director OR \"Senior Manager\")",
+        "locations": [
+          "Chennai, Tamil Nadu, India",
+          "Kolkata, West Bengal, India",
+          "Ahmedabad, Gujarat, India",
+          "Noida, Uttar Pradesh, India"
+        ],
+        "max_pages": 2
+      },
+      {
+        "id": "S25",
+        "set": "Core credit risk",
+        "label": "Credit Risk Modeling + AVP/Dir/SM",
+        "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\") AND (AVP OR Director OR \"Senior Manager\" OR Manager OR Lead)",
+        "max_pages": 3
+      },
+      {
+        "id": "S26",
+        "set": "Core credit risk",
+        "label": "Credit Risk Analytics Senior",
+        "keywords": "(\"credit risk analytics\" OR \"credit analytics\") AND (VP OR AVP OR Director OR \"Senior Manager\" OR Lead)",
+        "max_pages": 2
+      },
+      {
+        "id": "S27",
+        "set": "Core credit risk",
+        "label": "Credit Risk Management Senior",
+        "keywords": "\"credit risk management\" AND (VP OR AVP OR Director OR \"Senior Manager\" OR Head)",
+        "max_pages": 2
+      },
+      {
+        "id": "S28",
+        "set": "Core credit risk",
+        "label": "Credit Risk Lead / Principal",
+        "keywords": "\"credit risk\" AND (\"Principal\" OR \"Lead\" OR \"Specialist\" OR \"Architect\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S29",
+        "set": "Core credit risk",
+        "label": "Risk Modeling Senior",
+        "keywords": "(\"risk modeling\" OR \"risk modelling\") AND (VP OR AVP OR Director OR \"Senior Manager\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S30",
+        "set": "IFRS 9 & Impairment",
+        "label": "IFRS 9 / IFRS9",
+        "keywords": "\"IFRS 9\" OR IFRS9",
+        "max_pages": 3
+      },
+      {
+        "id": "S31",
+        "set": "IFRS 9 & Impairment",
+        "label": "IFRS 9 Modeling / Validation",
+        "keywords": "\"IFRS 9\" AND (modeling OR modelling OR validation OR risk OR ECL)",
+        "max_pages": 2
+      },
+      {
+        "id": "S32",
+        "set": "IFRS 9 & Impairment",
+        "label": "CECL Credit Modeling",
+        "keywords": "CECL AND (credit OR risk OR model OR modeling OR modelling)",
+        "max_pages": 2
+      },
+      {
+        "id": "S33",
+        "set": "IFRS 9 & Impairment",
+        "label": "Ind AS Credit / ECL",
+        "keywords": "\"Ind AS\" AND (credit OR ECL OR impairment OR risk)",
+        "max_pages": 2
+      },
+      {
+        "id": "S34",
+        "set": "IFRS 9 & Impairment",
+        "label": "Loss Forecasting / Credit Loss",
+        "keywords": "\"loss forecasting\" OR \"credit loss\" OR \"loan loss\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S35",
+        "set": "IFRS 9 & Impairment",
+        "label": "Lifetime ECL / SICR / Staging",
+        "keywords": "(\"lifetime ECL\" OR \"12-month ECL\" OR \"SICR\" OR \"credit staging\") AND (credit OR IFRS OR risk)",
+        "max_pages": 2
+      },
+      {
+        "id": "S36",
+        "set": "IFRS 9 & Impairment",
+        "label": "Credit Provisioning / Impairment",
+        "keywords": "\"credit provisioning\" OR \"allowance for credit losses\" OR \"credit impairment\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S37",
+        "set": "IFRS 9 & Impairment",
+        "label": "IFRS 9 Senior",
+        "keywords": "\"IFRS 9\" AND (VP OR AVP OR Director OR \"Senior Manager\" OR Manager)",
+        "max_pages": 2
+      },
+      {
+        "id": "S38",
+        "set": "Basel, IRB & Capital",
+        "label": "PD / LGD Modeling",
+        "keywords": "(\"PD\" AND \"LGD\") OR \"probability of default\" OR \"loss given default\"",
+        "max_pages": 3
+      },
+      {
+        "id": "S39",
+        "set": "Basel, IRB & Capital",
+        "label": "EAD / Exposure at Default",
+        "keywords": "(\"EAD\" AND \"credit risk\") OR \"exposure at default\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S40",
+        "set": "Basel, IRB & Capital",
+        "label": "IRB / Internal Ratings Based",
+        "keywords": "(\"IRB\" OR \"A-IRB\" OR \"F-IRB\" OR \"internal ratings based\") AND (credit OR risk OR model)",
+        "max_pages": 3
+      },
+      {
+        "id": "S41",
+        "set": "Basel, IRB & Capital",
+        "label": "RWA / Risk Weighted Assets",
+        "keywords": "(\"RWA\" OR \"risk weighted assets\") AND (credit OR Basel OR capital)",
+        "max_pages": 2
+      },
+      {
+        "id": "S42",
+        "set": "Basel, IRB & Capital",
+        "label": "ICAAP / Capital Adequacy",
+        "keywords": "(\"capital adequacy\" OR \"ICAAP\") AND (credit OR risk)",
+        "max_pages": 2
+      },
+      {
+        "id": "S43",
+        "set": "Basel, IRB & Capital",
+        "label": "Basel + Credit Risk Senior",
+        "keywords": "(\"Basel\" AND \"credit risk\") AND (VP OR AVP OR Director OR Manager OR Lead)",
+        "max_pages": 2
+      },
+      {
+        "id": "S44",
+        "set": "Basel, IRB & Capital",
+        "label": "Basel IV / 3.1 / Endgame",
+        "keywords": "\"Basel IV\" OR \"Basel 3.1\" OR \"Basel Endgame\" OR \"output floor\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S45",
+        "set": "Basel, IRB & Capital",
+        "label": "Economic / Credit Capital Modeling",
+        "keywords": "\"economic capital\" OR \"credit capital\" OR \"capital modeling\" OR \"capital modelling\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S46",
+        "set": "Basel, IRB & Capital",
+        "label": "COREP / FINREP / Pillar 2 & 3",
+        "keywords": "(\"COREP\" OR \"FINREP\" OR \"Pillar 2\" OR \"Pillar 3\") AND (credit OR risk OR capital)",
+        "max_pages": 2
+      },
+      {
+        "id": "S47",
+        "set": "Basel, IRB & Capital",
+        "label": "BCBS 239 / Credit Reporting",
+        "keywords": "(\"BCBS 239\" OR \"credit risk reporting\" OR \"regulatory reporting\") AND credit",
+        "max_pages": 2
+      },
+      {
+        "id": "S48",
+        "set": "Stress Testing & Macro",
+        "label": "CCAR / DFAST",
+        "keywords": "CCAR OR DFAST",
+        "max_pages": 3
+      },
+      {
+        "id": "S49",
+        "set": "Stress Testing & Macro",
+        "label": "Stress Testing Modeling",
+        "keywords": "\"stress testing\" AND (model OR modeling OR modelling OR validation OR risk)",
+        "max_pages": 2
+      },
+      {
+        "id": "S50",
+        "set": "Stress Testing & Macro",
+        "label": "PPNR / Macro Modeling",
+        "keywords": "\"PPNR\" OR \"pre-provision net revenue\" OR \"macroeconomic modeling\" OR \"macroeconomic modelling\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S51",
+        "set": "Stress Testing & Macro",
+        "label": "Scenario Analysis + Credit",
+        "keywords": "\"scenario analysis\" AND (credit OR risk OR stress)",
+        "max_pages": 2
+      },
+      {
+        "id": "S52",
+        "set": "Stress Testing & Macro",
+        "label": "Enterprise / Capital Stress Testing",
+        "keywords": "\"enterprise stress testing\" OR \"capital stress testing\" OR \"credit stress testing\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S53",
+        "set": "Stress Testing & Macro",
+        "label": "Climate Credit Risk",
+        "keywords": "\"climate credit risk\" OR (\"climate risk\" AND (credit OR stress OR modeling OR modelling))",
+        "max_pages": 2
+      },
+      {
+        "id": "S54",
+        "set": "Stress Testing & Macro",
+        "label": "Stress Testing Senior",
+        "keywords": "\"stress testing\" AND (VP OR AVP OR Director OR \"Senior Manager\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S55",
+        "set": "Model Risk & Validation",
+        "label": "Model Validation Senior",
+        "keywords": "\"model validation\" AND (VP OR AVP OR Director OR \"Senior Manager\" OR Lead)",
+        "max_pages": 2
+      },
+      {
+        "id": "S56",
+        "set": "Model Risk & Validation",
+        "label": "SR 11-7 / SS1/23 / IMV",
+        "keywords": "\"SR 11-7\" OR \"SR11-7\" OR \"SS1/23\" OR \"independent model validation\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S57",
+        "set": "Model Risk & Validation",
+        "label": "Model Risk Senior",
+        "keywords": "\"model risk\" AND (VP OR AVP OR Director OR \"Senior Manager\" OR Head)",
+        "max_pages": 2
+      },
+      {
+        "id": "S58",
+        "set": "Model Risk & Validation",
+        "label": "Model Monitoring / Backtesting",
+        "keywords": "(\"model monitoring\" OR \"model backtesting\" OR \"model performance\") AND (credit OR risk)",
+        "max_pages": 2
+      },
+      {
+        "id": "S59",
+        "set": "Model Risk & Validation",
+        "label": "Model Audit / Inventory / Gov",
+        "keywords": "\"model audit\" OR \"model inventory\" OR \"model risk governance\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S60",
+        "set": "Model Risk & Validation",
+        "label": "AI / ML / GenAI Model Risk",
+        "keywords": "\"AI model risk\" OR \"ML model validation\" OR \"GenAI risk\" OR \"LLM risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S61",
+        "set": "Model Risk & Validation",
+        "label": "Credit Risk Model Validation",
+        "keywords": "\"credit risk model\" AND (validation OR review OR governance OR audit)",
+        "max_pages": 2
+      },
+      {
+        "id": "S62",
+        "set": "Model Risk & Validation",
+        "label": "Quant / Risk Model Validation",
+        "keywords": "\"quantitative model validation\" OR \"risk model validation\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S63",
+        "set": "Model Risk & Validation",
+        "label": "MRM + Banking / Basel / IFRS",
+        "keywords": "\"model risk management\" AND (credit OR banking OR Basel OR IFRS)",
+        "max_pages": 2
+      },
+      {
+        "id": "S64",
+        "set": "Wholesale & Retail Credit",
+        "label": "Wholesale / Corporate Credit Risk",
+        "keywords": "\"wholesale credit risk\" OR \"corporate credit risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S65",
+        "set": "Wholesale & Retail Credit",
+        "label": "Commercial / Institutional Credit",
+        "keywords": "\"commercial credit risk\" OR \"institutional credit risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S66",
+        "set": "Wholesale & Retail Credit",
+        "label": "Retail / Consumer Credit Risk",
+        "keywords": "\"retail credit risk\" OR \"consumer credit risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S67",
+        "set": "Wholesale & Retail Credit",
+        "label": "Cards / Unsecured Credit Risk",
+        "keywords": "(\"credit cards\" OR \"unsecured\" OR \"personal loans\") AND (\"credit risk\" OR \"risk strategy\" OR \"risk analytics\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S68",
+        "set": "Wholesale & Retail Credit",
+        "label": "Mortgage / Auto Credit Risk",
+        "keywords": "(\"mortgage\" OR \"home loans\" OR \"auto loans\") AND (\"credit risk\" OR \"risk modeling\" OR \"risk analytics\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S69",
+        "set": "Wholesale & Retail Credit",
+        "label": "SME / MSME Credit Risk",
+        "keywords": "(\"SME credit\" OR \"MSME credit\" OR \"business banking\") AND (\"credit risk\" OR \"risk analytics\" OR \"credit policy\")",
+        "max_pages": 2
+      },
+      {
+        "id": "S70",
+        "set": "Wholesale & Retail Credit",
+        "label": "Credit Rating / Obligor Models",
+        "keywords": "\"credit rating model\" OR \"internal rating\" OR \"obligor rating\" OR \"default rating\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S71",
+        "set": "Wholesale & Retail Credit",
+        "label": "Private / Structured Credit Risk",
+        "keywords": "(\"private credit\" OR \"leveraged finance\" OR \"structured credit\") AND risk",
+        "max_pages": 2
+      },
+      {
+        "id": "S72",
+        "set": "Wholesale & Retail Credit",
+        "label": "Sovereign / Concentration Risk",
+        "keywords": "\"sovereign risk\" OR \"country risk\" OR \"credit concentration\" OR \"large exposure\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S73",
+        "set": "Wholesale & Retail Credit",
+        "label": "Corp / IB / Wealth Credit Risk",
+        "keywords": "\"credit risk\" AND (\"corporate banking\" OR \"investment banking\" OR \"wealth\") AND (VP OR AVP OR Director)",
+        "max_pages": 2
+      },
+      {
+        "id": "S74",
+        "set": "Scorecards & Collections",
+        "label": "Credit / Application Scorecards",
+        "keywords": "\"credit scorecard\" OR \"application scorecard\" OR \"behavioral scorecard\" OR \"behavioural scorecard\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S75",
+        "set": "Scorecards & Collections",
+        "label": "Credit Scoring / Scorecard Dev",
+        "keywords": "\"credit scoring\" OR \"scorecard development\" OR \"scorecard modeling\" OR \"scorecard modelling\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S76",
+        "set": "Scorecards & Collections",
+        "label": "Collections / Recovery Analytics",
+        "keywords": "\"collections analytics\" OR \"collections strategy\" OR \"recovery analytics\" OR \"collections risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S77",
+        "set": "Scorecards & Collections",
+        "label": "Roll Rate / Vintage / Delinquency",
+        "keywords": "(\"roll rate\" OR \"vintage analysis\" OR \"delinquency\") AND (credit OR risk OR analytics)",
+        "max_pages": 2
+      },
+      {
+        "id": "S78",
+        "set": "Scorecards & Collections",
+        "label": "Early Warning / EWS / EWI",
+        "keywords": "(\"early warning\" OR \"EWS\" OR \"EWI\") AND (credit OR risk OR banking)",
+        "max_pages": 2
+      },
+      {
+        "id": "S79",
+        "set": "Scorecards & Collections",
+        "label": "Decision Science + Credit",
+        "keywords": "\"decision science\" AND (credit OR risk OR lending OR banking)",
+        "max_pages": 2
+      },
+      {
+        "id": "S80",
+        "set": "Scorecards & Collections",
+        "label": "Credit Underwriting Analytics",
+        "keywords": "\"credit underwriting\" AND (analytics OR strategy OR policy OR model OR VP OR AVP)",
+        "max_pages": 2
+      },
+      {
+        "id": "S81",
+        "set": "Counterparty & Quant",
+        "label": "CVA / XVA / PFE / SA-CCR",
+        "keywords": "(\"CVA\" OR \"XVA\" OR \"PFE\" OR \"IMM\" OR \"SA-CCR\") AND (credit OR risk OR quant)",
+        "max_pages": 2
+      },
+      {
+        "id": "S82",
+        "set": "Counterparty & Quant",
+        "label": "Traded / Wrong-Way / Margin Risk",
+        "keywords": "\"traded credit risk\" OR \"wrong way risk\" OR \"settlement risk\" OR \"margin risk\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S83",
+        "set": "Counterparty & Quant",
+        "label": "Credit Quant / Risk Quant",
+        "keywords": "\"credit quant\" OR \"quantitative credit\" OR \"risk quant\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S84",
+        "set": "Counterparty & Quant",
+        "label": "Credit Portfolio Management",
+        "keywords": "\"credit portfolio management\" OR \"credit portfolio analytics\" OR \"credit portfolio strategy\"",
+        "max_pages": 2
+      },
+      {
+        "id": "S85",
+        "set": "Tech Stack & Control",
+        "label": "Credit Risk + SAS",
+        "keywords": "\"credit risk\" AND (\"SAS\" OR \"SAS Studio\") AND (VP OR AVP OR Manager OR Lead OR Director)",
+        "max_pages": 2
+      },
+      {
+        "id": "S86",
+        "set": "Tech Stack & Control",
+        "label": "Credit Risk + Python & SQL",
+        "keywords": "\"credit risk\" AND (\"Python\" AND \"SQL\") AND (VP OR AVP OR Manager OR Lead OR Director)",
+        "max_pages": 2
+      },
+      {
+        "id": "S87",
+        "set": "Tech Stack & Control",
+        "label": "RCSA / Risk & Control Senior",
+        "keywords": "(\"RCSA\" OR \"risk and control\" OR \"credit risk control\") AND (AVP OR VP OR Director OR \"Senior Manager\")",
+        "max_pages": 2
+      }
     ]
   },
   "ats": {
-    "search_terms": ["credit risk", "risk model", "risk analytics", "model validation", "IFRS 9", "counterparty risk"],
-    "extra_terms": ["credit policy", "credit strategy", "portfolio analytics", "model governance", "AI risk governance", "impairment", "regulatory capital", "quantitative risk"],
+    "search_terms": [
+      "credit risk",
+      "risk model",
+      "risk analytics",
+      "model validation",
+      "IFRS 9",
+      "counterparty risk"
+    ],
+    "extra_terms": [
+      "credit policy",
+      "credit strategy",
+      "portfolio analytics",
+      "model governance",
+      "AI risk governance",
+      "impairment",
+      "regulatory capital",
+      "quantitative risk"
+    ],
     "extra_terms_per_scan": 2,
-    "workday_search_terms": ["credit risk", "risk analytics", "model risk"],
+    "workday_search_terms": [
+      "credit risk",
+      "risk analytics",
+      "model risk"
+    ],
     "max_pages": 2,
     "workday_max_pages": 1,
     "max_details_per_employer": 12,
     "workday_max_details": 6
   },
   "naukri": {
-    "alerts_wanted": ["credit risk modelling", "model validation", "model risk management", "IFRS 9", "ECL", "credit policy", "credit strategy"],
+    "alerts_wanted": [
+      "credit risk modelling",
+      "model validation",
+      "model risk management",
+      "IFRS 9",
+      "ECL",
+      "credit policy",
+      "credit strategy"
+    ],
     "alerts_min_per_week": 5,
     "skill_searches": [
-      {"label": "Credit Risk AVP, Mumbai, 10-15 yrs, 25-50 LPA", "k": "credit risk avp", "l": "mumbai", "experience": 10, "ctc": ["25to50"]},
-      {"label": "IFRS 9", "k": "ifrs 9"},
-      {"label": "Basel III", "k": "basel iii"},
-      {"label": "Credit Risk Modeling", "k": "credit risk modeling"},
-      {"label": "PD LGD", "k": "pd lgd"},
-      {"label": "ECL", "k": "ecl expected credit loss"},
-      {"label": "Stress Testing", "k": "stress testing credit risk"},
-      {"label": "Model Risk Management", "k": "model risk management"},
-      {"label": "Model Validation", "k": "model validation credit risk"},
-      {"label": "Risk Analytics VP / Director", "k": "risk analytics vice president director", "experience": 10},
-      {"label": "Counterparty Credit Risk", "k": "counterparty credit risk"}
+      {
+        "label": "Credit Risk AVP, Mumbai, 10-15 yrs, 25-50 LPA",
+        "k": "credit risk avp",
+        "l": "mumbai",
+        "experience": 10,
+        "ctc": [
+          "25to50"
+        ]
+      },
+      {
+        "label": "IFRS 9",
+        "k": "ifrs 9"
+      },
+      {
+        "label": "Basel III",
+        "k": "basel iii"
+      },
+      {
+        "label": "Credit Risk Modeling",
+        "k": "credit risk modeling"
+      },
+      {
+        "label": "PD LGD",
+        "k": "pd lgd"
+      },
+      {
+        "label": "ECL",
+        "k": "ecl expected credit loss"
+      },
+      {
+        "label": "Stress Testing",
+        "k": "stress testing credit risk"
+      },
+      {
+        "label": "Model Risk Management",
+        "k": "model risk management"
+      },
+      {
+        "label": "Model Validation",
+        "k": "model validation credit risk"
+      },
+      {
+        "label": "Risk Analytics VP / Director",
+        "k": "risk analytics vice president director",
+        "experience": 10
+      },
+      {
+        "label": "Counterparty Credit Risk",
+        "k": "counterparty credit risk"
+      }
     ]
   },
   "manual_platforms": [
-    {"id": "iimjobs", "name": "iimjobs.com", "cadence": "Weekly, Monday 9 AM", "cadence_days": 7, "why": "Premium VP, Director and Head roles; 5-8% coverage", "params": "Credit Risk, Risk Analytics, IFRS, Basel, Model Risk · VP/AVP/Director/Head · 10+ yrs · 30 LPA+", "links": [
-      {"label": "Credit risk", "url": "https://www.iimjobs.com/k/credit-risk-jobs"}, {"label": "Risk analytics", "url": "https://www.iimjobs.com/k/risk-analytics-jobs"}, {"label": "IFRS 9", "url": "https://www.iimjobs.com/k/ifrs-9-jobs"}, {"label": "Basel", "url": "https://www.iimjobs.com/k/basel-jobs"}, {"label": "Model risk", "url": "https://www.iimjobs.com/k/model-risk-jobs"}]},
-    {"id": "efc", "name": "eFinancialCareers", "cadence": "Weekly", "cadence_days": 7, "why": "Investment banking and trading risk roles", "params": "Credit Risk India · Senior · Last 7 days", "links": [
-      {"label": "Credit risk, India", "url": "https://www.efinancialcareers.com/jobs/credit-risk/in/india"}]},
-    {"id": "instahyre", "name": "Instahyre", "cadence": "Weekly", "cadence_days": 7, "why": "Fintech and analytics firms", "params": "Credit Risk Data Science · India", "links": [
-      {"label": "Credit risk", "url": "https://www.instahyre.com/search-jobs/?q=credit%20risk"}]},
-    {"id": "wellfound", "name": "Wellfound (AngelList)", "cadence": "Weekly", "cadence_days": 7, "why": "Fintech startups and neobanks", "params": "Credit Risk · India · Remote OK", "links": [
-      {"label": "Risk roles, India", "url": "https://wellfound.com/jobs?q=credit%20risk&location=india"}]},
-    {"id": "cutshort", "name": "Cutshort", "cadence": "Monthly", "cadence_days": 30, "why": "Risk analytics and data science in finance", "params": "Credit risk analytics", "links": [
-      {"label": "Credit risk", "url": "https://cutshort.io/jobs/credit-risk-jobs"}]}
+    {
+      "id": "iimjobs",
+      "name": "iimjobs.com",
+      "cadence": "Weekly, Monday 9 AM",
+      "cadence_days": 7,
+      "why": "Premium VP, Director and Head roles; 5-8% coverage",
+      "params": "Credit Risk, Risk Analytics, IFRS, Basel, Model Risk · VP/AVP/Director/Head · 10+ yrs · 30 LPA+",
+      "links": [
+        {
+          "label": "Credit risk",
+          "url": "https://www.iimjobs.com/k/credit-risk-jobs"
+        },
+        {
+          "label": "Risk analytics",
+          "url": "https://www.iimjobs.com/k/risk-analytics-jobs"
+        },
+        {
+          "label": "IFRS 9",
+          "url": "https://www.iimjobs.com/k/ifrs-9-jobs"
+        },
+        {
+          "label": "Basel",
+          "url": "https://www.iimjobs.com/k/basel-jobs"
+        },
+        {
+          "label": "Model risk",
+          "url": "https://www.iimjobs.com/k/model-risk-jobs"
+        }
+      ]
+    },
+    {
+      "id": "efc",
+      "name": "eFinancialCareers",
+      "cadence": "Weekly",
+      "cadence_days": 7,
+      "why": "Investment banking and trading risk roles",
+      "params": "Credit Risk India · Senior · Last 7 days",
+      "links": [
+        {
+          "label": "Credit risk, India",
+          "url": "https://www.efinancialcareers.com/jobs/credit-risk/in/india"
+        }
+      ]
+    },
+    {
+      "id": "instahyre",
+      "name": "Instahyre",
+      "cadence": "Weekly",
+      "cadence_days": 7,
+      "why": "Fintech and analytics firms",
+      "params": "Credit Risk Data Science · India",
+      "links": [
+        {
+          "label": "Credit risk",
+          "url": "https://www.instahyre.com/search-jobs/?q=credit%20risk"
+        }
+      ]
+    },
+    {
+      "id": "wellfound",
+      "name": "Wellfound (AngelList)",
+      "cadence": "Weekly",
+      "cadence_days": 7,
+      "why": "Fintech startups and neobanks",
+      "params": "Credit Risk · India · Remote OK",
+      "links": [
+        {
+          "label": "Risk roles, India",
+          "url": "https://wellfound.com/jobs?q=credit%20risk&location=india"
+        }
+      ]
+    },
+    {
+      "id": "cutshort",
+      "name": "Cutshort",
+      "cadence": "Monthly",
+      "cadence_days": 30,
+      "why": "Risk analytics and data science in finance",
+      "params": "Credit risk analytics",
+      "links": [
+        {
+          "label": "Credit risk",
+          "url": "https://cutshort.io/jobs/credit-risk-jobs"
+        }
+      ]
+    }
   ],
-  "schedule": {"cron_utc": "17 1,5,9,13,17,21 * * *", "label": "Every 4 hours, at 02:47, 06:47, 10:47, 14:47, 18:47 and 22:47 IST", "hour_ist": null, "minute_ist": 47}
+  "schedule": {
+    "cron_utc": "17 1,5,9,13,17,21 * * *",
+    "label": "Every 4 hours, at 02:47, 06:47, 10:47, 14:47, 18:47 and 22:47 IST",
+    "hour_ist": null,
+    "minute_ist": 47
+  }
 }

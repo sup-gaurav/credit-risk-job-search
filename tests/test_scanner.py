@@ -141,6 +141,8 @@ class LinkedInTests(unittest.TestCase):
                     ("bny", "BNY", "1079"),
                     ("wells-fargo", "Wells Fargo", "1235"),
                     ("bank-of-america", "Bank of America", "1123"),
+                    ("goldman-sachs", "Goldman Sachs", "1382"),
+                    ("morgan-stanley", "Morgan Stanley", "497017"),
                 ]
                 queries = [
                     {"id": f"C{i+1:02d}", "kind": "company", "label": name, "employer_id": eid,
@@ -161,10 +163,10 @@ class LinkedInTests(unittest.TestCase):
 
                 with patch.object(linkedin, "search", side_effect=fake_search):
                     done = scan.run_linkedin(queries, common.Budget(300))
-                self.assertEqual(done, 8)
-                self.assertEqual([len(c) for c in calls], [6, 2])
+                self.assertEqual(done, 10)
+                self.assertEqual([len(c) for c in calls], [8, 2])
                 by_id = {q["employer_id"]: q for q in scan.queries}
-                self.assertEqual(len(scan.queries), 8)
+                self.assertEqual(len(scan.queries), 10)
                 self.assertEqual((by_id["barclays"]["returned"], by_id["citi"]["returned"], by_id["ubs"]["returned"]), (1, 1, 0))
                 self.assertTrue(all(q["state"] == "ok" and q["batched"] for q in scan.queries))
                 self.assertEqual({o["via"] for o in scan.observations}, {"C01", "C02"})
@@ -769,14 +771,18 @@ class AtsTests(unittest.TestCase):
         ))
         company_qs, _ = scan.linkedin_queries()
         q_ids = {q["employer_id"] for q in company_qs}
-        self.assertEqual(len(company_qs), 190)  # all 190 original entries remain in Phase 1
-        self.assertNotIn("zurich-insurance", q_ids)
-        self.assertNotIn("paypal", q_ids)
+        self.assertEqual(len(company_qs), 420)
+        self.assertIn("zurich-insurance", q_ids)
+        self.assertIn("paypal", q_ids)
+        self.assertIn("massmutual", q_ids)
+        self.assertNotIn("cloudbees", q_ids)
+        self.assertNotIn("cognition", q_ids)
         ats_ids = {e["id"] for e in scan.employers["employers"] if e.get("ats") and not e.get("same_as")}
         self.assertIn("zurich-insurance", ats_ids)
         self.assertIn("paypal", ats_ids)
         self.assertIn("massmutual", ats_ids)
-        self.assertNotIn("massmutual", q_ids)
+        self.assertIn("cloudbees", ats_ids)
+        self.assertIn("cognition", ats_ids)
         self.assertEqual(len(ats_ids), 524)
 
     def test_new_requested_adapters(self):
@@ -1121,7 +1127,7 @@ class PipelineTests(unittest.TestCase):
         with patch.object(pipeline.Scan, "run_linkedin", spy):
             self.run_scan({})
             self.run_scan({})
-        self.assertEqual(planned[0::2], [168, 168])  # skill-search pages planned on 27 Dec 2026
+        self.assertEqual(planned[0::2], [330, 330])  # 100 skill-search points planned pages
         self.assertLessEqual(common.load_json(common.CONFIG / "search.json")["linkedin"]["max_pages_company"], 5)
 
     def test_cold_cache_searches_before_throttled_id_refresh(self):
@@ -1148,7 +1154,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(phase["attempted"], phase["queries"])
         self.assertEqual(phase["completed"], phase["queries"])
         company = next(p for p in status["phases"] if p["id"] == 2)
-        self.assertEqual((company["state"], company["queries"], company["no_company_id"]), ("failed", 0, 190))
+        self.assertEqual((company["state"], company["queries"], company["no_company_id"]), ("failed", 0, 420))
         self.assertEqual(status["sources"]["linkedin"]["id_refresh"], {"attempted": 1, "refreshed": 0, "stopped": "HTTP 429"})
 
     def test_failed_search_is_attempted_but_not_completed(self):

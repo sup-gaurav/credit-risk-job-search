@@ -35,8 +35,8 @@ DETAIL_FIELDS = ("description", "seniority_level", "employment_type", "job_funct
                  "applicants_text", "applicants_n", "apply_url", "closed")
 
 IDS_RULE = 2  # bump to re-resolve LinkedIn company ids after the matching rule changes
-COMPANY_BATCH_SIZE = 6
-COMPANY_BATCH_MAX_IDS = 25
+COMPANY_BATCH_SIZE = 8
+COMPANY_BATCH_MAX_IDS = 30
 
 
 class _CountingHttp:
@@ -162,7 +162,7 @@ class Scan:
         reject = re.compile(self.search["linkedin"].get("company_name_reject") or r"(?!)", re.I)
         # Employers with no id yet come first (until one is found they have no company scan), technology firms last.
         for q in sorted(queries, key=lambda q: (q.get("mode") == "company_filter", employers[q["employer_id"]]["tier"] == "E1")):
-            if budget.spent or self.guard.aborted or stats["attempted"] >= 8:
+            if budget.spent or self.guard.aborted or stats["attempted"] >= 25:
                 break
             emp = employers[q["employer_id"]]
             entry = self.archive["learned"].setdefault(emp["id"], {})

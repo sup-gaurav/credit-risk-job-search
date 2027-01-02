@@ -10,9 +10,9 @@ Each scan runs in this order, so that the most productive steps are done before 
 
 | Phase | What runs | Source |
 | --- | --- | --- |
-| 1 | The skill queries (core credit risk, technical skills, functional areas), India, longest since its last success first, up to 8 pages (2 for the four narrowest) | LinkedIn public job search |
+| 1 | 100 credit-risk skill queries (core credit risk, IFRS 9/Ind AS/CECL, PD/LGD/EAD & IRB, Basel III/IV/RWA/ICAAP, CCAR/DFAST/stress testing, MRM/SR 11-7/AI risk, wholesale/retail/cards/SME, scorecards/collections/EWS, CCR/XVA, SAS/Python/SQL/RCSA across India and key hubs), longest since last success first | LinkedIn public job search |
 | 1b | Descriptions, applicant counts and apply links for the most promising unread roles found so far | LinkedIn job pages |
-| 2 | One query per target employer, restricted with LinkedIn's company filter: `"credit risk" OR "risk analytics" OR "risk modeling" OR "IFRS 9" OR "Basel" OR "model risk" OR "model validation"`, India, up to 5 pages, longest-waiting employer first | LinkedIn public job search |
+| 2 | 420 India GCC & MNC target employers, restricted with LinkedIn's exact company filter (`f_C`), batched up to 8 employers per request (with automatic overflow split when capped), longest-waiting first | LinkedIn public job search |
 | 3 | One Naukri probe, and the roles from your LinkedIn and Naukri job alert emails when connected | Naukri.com, `inbox/alerts.json` |
 | 4 | Public job feeds for 524 India-based GCC and MNC employers, searched for credit risk terms and filtered strictly to India. Portals that answer and take a search term are then asked for two more terms, which take turns so that all eight run every four scans | Workday, Oracle HCM, Eightfold, Phenom, Radancy, Avature, SuccessFactors, Greenhouse, Lever, SmartRecruiters, Ashby, Goldman Careers, Deutsche Bank Beesite, BofA Careers, Wells Fargo Careers, Amazon Jobs, Atlassian Careers, public listings |
 | 5 | Matching and deduplication, descriptions of the remaining promising roles, then lookups of missing LinkedIn company ids | LinkedIn job pages |
@@ -88,7 +88,7 @@ because those searches used most of the request allowance for few results. Their
 still come from the skill searches and career portals.
 
 After the job searches and description reads, the scanner uses leftover LinkedIn time
-to look up missing ids (at most eight employers a scan). Results update the next scan's
+to look up missing ids (at most 25 employers a scan). Results update the next scan's
 cache. An offline dashboard rescore preserves the original request counters.
 
 ### Career-portal (ATS) coverage and throttling

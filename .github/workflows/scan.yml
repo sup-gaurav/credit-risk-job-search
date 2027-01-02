@@ -77,7 +77,7 @@ jobs:
       - name: Search, score and write results
         if: steps.gate.outputs.skip != 'true'
         env:
-          LINKEDIN_MINUTES: '45'
+          LINKEDIN_MINUTES: '55'
           ATS_MINUTES: '15'
           SCAN_TRIGGER: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'schedule' || github.event_name == 'issues' && 'dashboard request' || 'manual' }}
         run: python -m scanner.pipeline
